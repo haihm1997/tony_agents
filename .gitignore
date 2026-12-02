@@ -1,0 +1,13 @@
+# Dữ liệu dự án và file tạm không lên repo lõi
+.DS_Store
+*_NHAP*
+_cu/
+_export/
+tmp/
+.env
+.env.*
+*.key
+*.pem
+# Hồ sơ dự án đã điền nằm ngoài repo; chỉ giữ mẫu
+profiles/*/
+!profiles/_mau/
