@@ -228,13 +228,13 @@ Cổng qua đợt 3 (bản thiết kế v0.6): story Jira và test case qua rubr
 
 Đọc trong 1 phút: năm bot mới đều tắt mặc định, bật bot nào thì điền khối của bot đó rồi chạy lại lệnh cài. Thứ tự em đề xuất: Pepper Potts và Dum-E trên máy công ty trước (việc hằng tuần), Friday thử ở máy cá nhân, Tony ở máy anh sửa kit, Jarvis bật sau cùng khi anh bắt đầu phải chép đường dẫn giữa các bot.
 
-| Bot | Làm gì | Skill | Model em đề xuất (anh chốt) |
+| Bot | Làm gì | Skill | Model (anh chốt 03/12/2026) |
 |---|---|---|---|
 | Dum-E · Prototype builder | Nhận hợp đồng dựng của Vision, dựng HTML chạy được bằng ui-ux-pro-max với dữ liệu giả, tự mở trình duyệt kiểm, ghi báo cáo dựng. Vision nghiệm thu, anh duyệt | `dume-hop-dong-dung`, `dume-dung-prototype`, `dume-tu-nghiem-thu` | Sonnet |
 | Friday | Quét Techmeme, Hacker News, This Week in Startups, Product Hunt; Pinterest cho UX; bản tin có link nguồn; report tuần mỗi thứ Sáu để anh tự đẩy lên NotebookLM | `friday-quet-tin`, `friday-ban-tin-tuan`, `friday-tim-tuong-tu` | Gemini qua Antigravity CLI (`agy`); dự phòng Sonnet |
 | Pepper Potts | Chuẩn bị họp BO; tổng hợp yêu cầu và pain point, lời BO nguyên văn, tách triệu chứng và nguyên nhân gốc; gửi Vision | `pepper-chuan-bi-hop`, `pepper-tong-hop-yeu-cau` | Opus |
 | Jarvis | Nhận việc từ anh, chọn bot theo bảng định tuyến, giao phiếu, theo dõi, chỉ gọi anh ở cổng | `jarvis-nhan-viec`, `jarvis-dieu-phoi` | Sonnet |
-| Tony | Làm trong repo lõi: gom bài học thành sửa skill hoặc script, dựng bot mới, soát sức khoẻ đội; commit cục bộ, anh push | `tony-ra-bai-hoc`, `tony-dung-bot`, `tony-soat-doi` | Opus |
+| Tony | Làm trong repo lõi: gom bài học thành sửa skill hoặc script, dựng bot mới, soát sức khoẻ đội; commit cục bộ, anh push | `tony-ra-bai-hoc`, `tony-dung-bot`, `tony-soat-doi` | Fable, dự phòng Opus |
 | Vision (sửa) | Viết hợp đồng dựng, nghiệm thu prototype; đọc bản tổng hợp của Pepper, gửi câu hỏi research cho Friday; nhận việc từ Jarvis | `vision-giao-prototype` (mới) | Giữ Opus |
 
 ### 16. Kéo bản mới và sửa hồ sơ
@@ -247,7 +247,7 @@ Chép thêm vào hồ sơ các khối mới từ `profiles\_mau\ho-so-du-an.yaml
 
 **Việc anh làm ở bước này:**
 
-- [ ] Khối `model`: chốt model cho năm bot mới (bảng trên là đề xuất của em). Muốn đổi thì sửa hồ sơ trước khi cài.
+- [ ] Khối `model`: chép năm dòng model mới (anh chốt 03/12/2026: Dum-E Sonnet, Pepper Potts Opus, Jarvis Sonnet, Tony Fable, Friday Gemini). Máy chưa có Fable thì ghi `model_co_san.tony: khong`, Tony lùi về Opus.
 - [ ] Dum-E: cài skill ui-ux-pro-max vào `~\.claude\skills\` ở máy công ty (anh đã định cài). `prototype.duong`: `html` cho OneID; `tat` cho Simplus (Simplus có quy tắc không dựng prototype HTML). `prototype.design_system`: link Figma hoặc token của dự án nếu có. `prototype.figma_cho_phep` để `false` cho tới khi anh muốn trả tiền Figma AI Agent.
 - [ ] Pepper Potts: `pepper.bo` ghi BO theo vai (OneID: giám đốc sản phẩm khối, giám đốc công nghệ khối); `so_sach.nguon_bien_ban` trỏ nơi để biên bản (Notion Notes hoặc thư mục Drive).
 - [ ] Friday (máy cá nhân): tạo một hồ sơ riêng, ví dụ `ca-nhan.yaml`, chỉ bật `friday` (và `tony` nếu máy này sửa kit), `co_prism: false`, `thu_muc.phase0` trỏ thư mục Lab. `friday.tu_cam`: tên dự án, tên khách, tên app nội bộ để script chặn nếu lọt vào bản tin. `friday.goi_y_dung_cho`: nhãn anh muốn Friday dùng thay tên dự án.

@@ -676,7 +676,7 @@ class TestCaiDatDot4(CoRepoGia):
         self.assertEqual(doc(self.tam / "du-an-gia-jarvis/.claude/settings.json"), "sonnet")
         kit_tony = self.tam / "kit-tony"
         self.assertIn("Tony (bot)", (kit_tony / "CLAUDE.local.md").read_text(encoding="utf-8"))
-        self.assertEqual(doc(kit_tony / ".claude/settings.local.json"), "opus")
+        self.assertEqual(doc(kit_tony / ".claude/settings.local.json"), "claude-fable-5-2")
         self.assertNotIn("CLAUDE.local.md", git(kit_tony, "status", "--porcelain", "--untracked-files=all"))
         for ten in ("dume-hop-dong-dung", "dume-dung-prototype", "dume-tu-nghiem-thu", "friday-quet-tin",
                     "friday-ban-tin-tuan", "friday-tim-tuong-tu", "pepper-tong-hop-yeu-cau", "pepper-chuan-bi-hop",
@@ -709,7 +709,7 @@ class TestCaiDatDot4(CoRepoGia):
             self.assertFalse(cai_dat.bot_bat(hs, bot), bot)
             self.assertIsNotNone(cai_dat.lay(hs, f"thu_muc.{bot}", None), bot)
         self.assertEqual(cai_dat.chon_model(hs, "friday"), ("agy", ""))
-        self.assertEqual(cai_dat.chon_model(hs, "tony")[0], "opus")
+        self.assertEqual(cai_dat.chon_model(hs, "tony"), ("claude-fable-5-2", ""))
         self.assertEqual(cai_dat.lay(hs, "prototype.skill_dung"), "ui-ux-pro-max")
         self.assertEqual(len(cai_dat.lay(hs, "friday.linh_vuc")), 4)
         self.assertEqual(cai_dat.thu_muc_bot(hs, "tony"), cai_dat.KIT)

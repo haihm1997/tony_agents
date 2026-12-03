@@ -86,13 +86,13 @@ MODEL_MAC_DINH = {
     "foreign_minister": "sonnet",
     "karen": "sonnet",
     "happy_hogan": "claude-fable-5-2",
-    # đợt 4: em đề xuất 03/12/2026, chờ anh chốt
+    # đợt 4: anh chốt 03/12/2026
     "dum_e": "sonnet",
     "pepper_potts": "opus",
     "jarvis": "sonnet",
-    "tony": "opus",
+    "tony": "claude-fable-5-2",
 }
-MODEL_DU_PHONG = {"happy_hogan": "opus", "friday": "sonnet"}
+MODEL_DU_PHONG = {"happy_hogan": "opus", "tony": "opus", "friday": "sonnet"}
 TRUONG_PRISM = ["thu_muc.repo_prism", "prism.nhanh_sprint", "prism.lenh_import", "commit.mau_subject"]
 
 

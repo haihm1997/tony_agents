@@ -189,13 +189,15 @@ model:
   karen: sonnet
   happy_hogan: claude-fable-5-2             # Giám khảo suy luận mạnh, khác model bot viết
   happy_hogan_du_phong: opus                # dùng khi tài khoản chưa có Fable
-  # Đợt 4: em đề xuất 03/12/2026, chờ anh chốt
+  # Đợt 4: anh chốt 03/12/2026
   dum_e: sonnet                             # dựng UI khối lượng lớn, nhiều vòng sửa
   pepper_potts: opus                        # tách triệu chứng và nguyên nhân gốc, giữ nguyên văn: đầu vào của cả chuỗi
   jarvis: sonnet                            # định tuyến và theo dõi, nhiều lượt ngắn
-  tony: opus                                # sửa luật và skill của cả đội, ít lượt nhưng sai thì lan rộng
+  tony: claude-fable-5-2                    # sửa luật và skill của cả đội: anh chọn Fable như Giám khảo
+  tony_du_phong: opus
   friday_du_phong: sonnet                   # chỉ dùng khi friday.agent = claude; Friday mặc định chạy Gemini
 model_co_san:
+  tony: co                                  # cùng tài khoản có Fable như Happy Hogan
   happy_hogan: co                           # anh xác nhận 03/12/2026 cả tài khoản công ty và cá nhân có Fable. khong = dùng model dự phòng; kiem báo rõ
 
 # Bot nào bật cho dự án này
