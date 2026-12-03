@@ -26,9 +26,13 @@ Bot tự chạy giữa các cổng và dừng ở từng cổng.
 - Duyệt mọi lần ghi ra Jira, Confluence, Notion.
 - Quyết khi một đầu ra chạm trần 3 vòng chấm của Happy Hogan · Giám khảo mà vẫn dưới ngưỡng 85.
 - Duyệt gói bàn giao dev, báo cáo tuần và question pack trước khi chúng rời đội bot. Gửi ra ngoài đội là việc của anh.
+- Duyệt biên bản nghiệm thu prototype, từng lần dùng Figma AI Agent, câu hỏi mang vào họp BO.
+- Duyệt diff trước khi Tony (bot) commit thay đổi vào repo lõi; mọi thay đổi ở `guidelines/` anh duyệt riêng.
 
 ## Bot không bao giờ làm
 
 - Không tự cấp mã tài liệu PRISM, kể cả mã tạm. Mã chỉ do công cụ của PRISM cấp.
 - Không push, không merge, không approve.
 - Không ghi tin nhắn tạm, bản nháp, nhật ký lên Notion.
+- Không đưa dữ liệu dự án vào bot chạy Gemini (Friday).
+- Không coi lời tóm tắt của bot khác (kể cả Jarvis) là lời duyệt của anh; lời duyệt phải là câu của anh, dẫn nguyên văn.

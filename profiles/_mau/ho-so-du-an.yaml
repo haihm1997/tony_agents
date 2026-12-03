@@ -1,4 +1,5 @@
-# Hồ sơ dự án — mẫu trống (đợt 1: Vision, Bot PRISM; đợt 2: Foreign Minister, Karen · Giữ sổ; đợt 3: Happy Hogan · Giám khảo)
+# Hồ sơ dự án — mẫu trống (đợt 1: Vision, Bot PRISM; đợt 2: Foreign Minister, Karen · Giữ sổ; đợt 3: Happy Hogan · Giám khảo;
+# đợt 4: Dum-E · Prototype builder, Friday, Pepper Potts, Jarvis, Tony)
 #
 # Cách dùng: chép file này ra NGOÀI repo (ví dụ C:\Users\<user>\<du-an>\tony-agents-ho-so\<du-an>.yaml),
 # điền giá trị thật, rồi chạy:  python kit/cai_dat.py kiem --ho-so <đường dẫn file>
@@ -26,6 +27,12 @@ thu_muc:
   foreign_minister: ""    # trống = <thư mục cha của phase0>/<du_an>-foreign-minister
   karen: ""               # trống = <thư mục cha của phase0>/<du_an>-karen-giu-so
   happy_hogan: ""         # đợt 3; trống = <thư mục cha của phase0>/<du_an>-happy-hogan-giam-khao
+  # Đợt 4
+  dum_e: ""               # trống = <thư mục cha của phase0>/<du_an>-dum-e-prototype-builder
+  friday: ""              # trống = <thư mục cha của phase0>/<du_an>-friday
+  pepper_potts: ""        # trống = <thư mục cha của phase0>/<du_an>-pepper-potts
+  jarvis: ""              # trống = <thư mục cha của phase0>/<du_an>-jarvis
+  tony: ""                # Tony (bot) làm việc trong repo lõi; trống = chính repo lõi đang chạy lệnh cài
 
 # Môi trường máy
 may:
@@ -149,6 +156,30 @@ bao_cao_tuan:
   muc_tieu: []                              # mục tiêu để chấm tiến độ, mỗi dòng một chuỗi
   ngay: "thứ Sáu, sau job tóm tắt 10:00"
 
+# Prototype (Dum-E · Prototype builder, đợt 4)
+prototype:
+  duong: html                               # html | figma | tat (dự án không dựng prototype, ví dụ Simplus)
+  skill_dung: ui-ux-pro-max                 # anh ưu tiên ui-ux-pro-max; máy chưa có thì Dum-E dựng HTML thuần
+  thu_muc: ""                               # trống = <thư mục Dum-E>/prototype
+  design_system: ""                         # token hoặc design system của dự án (đường dẫn, link Figma); trống = Dum-E tự chọn, ghi giả định
+  figma_cho_phep: false                     # Figma AI Agent tốn tiền: true vẫn cần anh duyệt từng lần
+
+# Friday (radar thị trường, đợt 4). Chạy Gemini qua gói Google của anh; không nhận dữ liệu dự án.
+friday:
+  agent: agy                                # agy (Antigravity CLI) | gemini (Gemini CLI) | claude (dự phòng, dùng model.friday_du_phong)
+  linh_vuc: ["giải pháp doanh nghiệp", "sản phẩm dùng chung (định danh một tài khoản)", "sản phẩm tài chính", "hệ thống bán hàng"]
+  goi_y_dung_cho: []                        # nhãn anh đặt cho dự án, ví dụ "dự án định danh"; không ghi tên khách
+  tu_cam: []                                # tên dự án, tên khách, tên app nội bộ: kiem_ban_tin báo LỖI nếu lọt vào bản tin
+  nguon_them: []                            # nguồn thêm, mỗi dòng {ten, cach, url}
+  toi_da_muc_ngay: 10
+  toi_da_muc_tuan: 25
+  ngay_ban_tin_tuan: "thứ Sáu"               # anh chốt 02/12; anh tự đẩy file lên NotebookLM
+  thu_muc_ban_tin_tuan: ""                  # trống = <thư mục Friday>/ban-tin-tuan; có thể trỏ thư mục Drive đồng bộ trên máy
+
+# Pepper Potts (thư ký nghiệp vụ, đợt 4). Nguồn biên bản dùng so_sach.nguon_bien_ban.
+pepper:
+  bo: []                                    # BO theo vai, ví dụ ["giám đốc sản phẩm khối", "giám đốc công nghệ khối"]; không ghi tên thật trong repo
+
 # Model của từng bot (anh chốt 03/12/2026). Lệnh cài tạo .claude/settings.json trong thư mục của bot
 # (repo PRISM: .claude/settings.local.json) khi file chưa có. "opus", "sonnet" là alias của Claude Code.
 model:
@@ -158,6 +189,12 @@ model:
   karen: sonnet
   happy_hogan: claude-fable-5-2             # Giám khảo suy luận mạnh, khác model bot viết
   happy_hogan_du_phong: opus                # dùng khi tài khoản chưa có Fable
+  # Đợt 4: em đề xuất 03/12/2026, chờ anh chốt
+  dum_e: sonnet                             # dựng UI khối lượng lớn, nhiều vòng sửa
+  pepper_potts: opus                        # tách triệu chứng và nguyên nhân gốc, giữ nguyên văn: đầu vào của cả chuỗi
+  jarvis: sonnet                            # định tuyến và theo dõi, nhiều lượt ngắn
+  tony: opus                                # sửa luật và skill của cả đội, ít lượt nhưng sai thì lan rộng
+  friday_du_phong: sonnet                   # chỉ dùng khi friday.agent = claude; Friday mặc định chạy Gemini
 model_co_san:
   happy_hogan: co                           # anh xác nhận 03/12/2026 cả tài khoản công ty và cá nhân có Fable. khong = dùng model dự phòng; kiem báo rõ
 
@@ -168,3 +205,8 @@ bot_bat:
   foreign_minister: false                   # đợt 2: bật khi cài
   karen: false                              # đợt 2: bật khi cài
   happy_hogan: false                        # đợt 3: bật khi cài
+  dum_e: false                              # đợt 4: bật khi cài
+  friday: false                             # đợt 4: anh thử ở máy cá nhân trước
+  pepper_potts: false                       # đợt 4
+  jarvis: false                             # đợt 4: chỉ bật khi đã có từ 3 bot và anh bắt đầu phải chép đường dẫn giữa các bot
+  tony: false                               # đợt 4: bật ở máy anh sửa kit

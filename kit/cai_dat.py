@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cài bộ kit tony_agents cho một dự án (đợt 1: Vision, Bot PRISM; đợt 2: Foreign Minister, Karen · Giữ sổ;
-đợt 3: Happy Hogan · Giám khảo, gói bàn giao dev, question pack, báo cáo tuần).
+đợt 3: Happy Hogan · Giám khảo, gói bàn giao dev, question pack, báo cáo tuần;
+đợt 4: Dum-E · Prototype builder, Friday, Pepper Potts, Jarvis, Tony).
 
 Hai lệnh:
     python kit/cai_dat.py kiem --ho-so <hồ sơ dự án .yaml>
@@ -15,6 +16,10 @@ Hai lệnh:
         - Chọn model cho từng bot theo khối `model` của hồ sơ: tạo .claude/settings.json trong thư mục của bot
           (repo PRISM: .claude/settings.local.json, đã exclude). Chỉ tạo khi chưa có; đã có thì báo anh tự thêm.
           Happy Hogan rơi về model dự phòng khi model_co_san.happy_hogan = khong.
+        - Đợt 4: Dum-E, Pepper Potts, Jarvis như bot đợt 2, 3. Friday thêm AGENTS.md và GEMINI.md cùng nội dung
+          (agent Gemini không đọc CLAUDE.md) và chép skill của Friday thêm vào ~/.agents/skills/; chỉ tạo
+          .claude/settings.json khi friday.agent = claude (dự phòng). Tony (bot) nạp qua CLAUDE.local.md ở gốc
+          repo lõi (thu_muc.tony), file đã nằm trong .gitignore.
         - Chép skill của dùng chung và của các bot đang bật vào ~/.claude/skills/.
         - Tạo thư mục bàn giao.
 
@@ -45,18 +50,34 @@ BOT = {
     "foreign_minister": ("foreign-minister", False),
     "karen": ("karen-giu-so", False),
     "happy_hogan": ("happy-hogan-giam-khao", False),
+    "dum_e": ("dum-e-prototype-builder", False),
+    "friday": ("friday", False),
+    "pepper_potts": ("pepper-potts", False),
+    "jarvis": ("jarvis", False),
+    "tony": ("tony", False),
 }
 # bot chạy thường trực trong thư mục riêng, cạnh thư mục Phase 0 → tên hiển thị
 BOT_RIENG = {
     "foreign_minister": "Foreign Minister",
     "karen": "Karen · Giữ sổ",
     "happy_hogan": "Happy Hogan · Giám khảo",
+    "dum_e": "Dum-E · Prototype builder",
+    "friday": "Friday",
+    "pepper_potts": "Pepper Potts",
+    "jarvis": "Jarvis",
 }
 THU_MUC_CON = {
     "foreign_minister": ["hang-doi", "the", "soat-dor", "goi-ban-giao", "question-pack"],
     "karen": ["lo-ghi", "doi-chieu", "trang", "bao-cao-tuan"],
     "happy_hogan": ["cham", "de-xuat-luat"],
+    "dum_e": ["prototype"],
+    "friday": ["ban-tin", "ban-tin-tuan", "research", "moodboard"],
+    "pepper_potts": ["tong-hop", "hop"],
+    "jarvis": ["viec"],
 }
+# Friday chạy agent Gemini (anh chốt 02/12): ghi thêm hai tên file ngữ cảnh mà agent Gemini đọc
+FRIDAY_AGENT_HOP_LE = ("agy", "gemini", "claude")
+FRIDAY_FILE_NGU_CANH = ["AGENTS.md", "GEMINI.md"]
 TRUONG_BAT_BUOC = ["du_an", "ten_hien_thi", "thu_muc.phase0"]
 # Model mặc định anh chốt 03/12/2026 khi hồ sơ không ghi khối `model`
 MODEL_MAC_DINH = {
@@ -65,8 +86,13 @@ MODEL_MAC_DINH = {
     "foreign_minister": "sonnet",
     "karen": "sonnet",
     "happy_hogan": "claude-fable-5-2",
+    # đợt 4: em đề xuất 03/12/2026, chờ anh chốt
+    "dum_e": "sonnet",
+    "pepper_potts": "opus",
+    "jarvis": "sonnet",
+    "tony": "opus",
 }
-MODEL_DU_PHONG = {"happy_hogan": "opus"}
+MODEL_DU_PHONG = {"happy_hogan": "opus", "friday": "sonnet"}
 TRUONG_PRISM = ["thu_muc.repo_prism", "prism.nhanh_sprint", "prism.lenh_import", "commit.mau_subject"]
 
 
@@ -105,10 +131,13 @@ def skill_nguon(hs: dict) -> list[Path]:
 
 
 def thu_muc_bot(hs: dict, bot: str) -> Path:
-    """Thư mục làm việc của bot chạy riêng (đợt 2, 3). Trống thì đặt cạnh thư mục Phase 0."""
+    """Thư mục làm việc của bot chạy riêng (đợt 2, 3, 4). Trống thì đặt cạnh thư mục Phase 0.
+    Tony (bot) làm việc trong repo lõi: trống thì là chính repo lõi này."""
     rieng = str(lay(hs, f"thu_muc.{bot}")).strip()
     if rieng:
         return Path(rieng)
+    if bot == "tony":
+        return KIT
     return Path(str(lay(hs, "thu_muc.phase0"))).parent / f"{lay(hs, 'du_an')}-{BOT[bot][0]}"
 
 
@@ -122,13 +151,24 @@ def nam_trong(con: Path, cha_str: str) -> bool:
         return False
 
 
+def friday_agent(hs: dict) -> str:
+    return str(lay(hs, "friday.agent", "agy") or "agy").strip().lower()
+
+
 def chon_model(hs: dict, bot: str) -> tuple[str, str]:
-    """(model dùng, ghi chú). Happy Hogan lùi về model dự phòng khi anh ghi model_co_san.happy_hogan: khong."""
+    """(model dùng, ghi chú). Happy Hogan lùi về model dự phòng khi anh ghi model_co_san.happy_hogan: khong.
+    Friday: trả tên agent Gemini (agy, gemini); friday.agent = claude thì trả model Claude dự phòng."""
+    if bot == "friday":
+        agent = friday_agent(hs)
+        if agent != "claude":
+            return agent, ""
+        du_phong = str(lay(hs, "model.friday_du_phong", "") or "").strip() or MODEL_DU_PHONG["friday"]
+        return du_phong, f"Friday đang chạy Claude dự phòng ({du_phong}), không phải Gemini"
     model = str(lay(hs, f"model.{bot}", "") or "").strip()
     if not model and bot == "happy_hogan":
         model = str(lay(hs, "giam_khao.model")).strip()      # khoá cũ của đợt 3
     model = model or MODEL_MAC_DINH.get(bot, "")
-    if bot in MODEL_DU_PHONG:
+    if bot in MODEL_DU_PHONG and bot != "friday":
         du_phong = str(lay(hs, f"model.{bot}_du_phong", "") or "").strip() or MODEL_DU_PHONG[bot]
         co_san = str(lay(hs, f"model_co_san.{bot}", "") or "").strip().lower()
         if co_san == "khong":
@@ -144,6 +184,10 @@ def file_model(hs: dict, bot: str) -> Path | None:
         return Path(str(lay(hs, "thu_muc.phase0"))) / ".claude" / "settings.json"
     if bot == "bot_prism":
         return Path(str(lay(hs, "thu_muc.repo_prism"))) / ".claude" / "settings.local.json"
+    if bot == "friday" and friday_agent(hs) != "claude":
+        return None
+    if bot == "tony":
+        return thu_muc_bot(hs, bot) / ".claude" / "settings.local.json"
     if bot in BOT_RIENG:
         return thu_muc_bot(hs, bot) / ".claude" / "settings.json"
     return None
@@ -243,6 +287,41 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
     if bot_bat(hs, "happy_hogan"):
         nguong = lay(hs, "giam_khao.nguong", 85)
         ghi("Giám khảo: ngưỡng", isinstance(nguong, (int, float)) and 0 < nguong <= 100, str(nguong))
+
+    if bot_bat(hs, "dum_e"):
+        duong = str(lay(hs, "prototype.duong", "html") or "html").strip()
+        ghi("Prototype: đường design", duong in ("html", "figma", "tat"), duong)
+        if duong == "html":
+            sk = str(lay(hs, "prototype.skill_dung", "ui-ux-pro-max") or "ui-ux-pro-max").strip()
+            co = (Path.home() / ".claude" / "skills" / sk / "SKILL.md").is_file()
+            ghi(f"Prototype: skill {sk} trên máy", co or None,
+                "" if co else "không thấy ở ~/.claude/skills: cài skill, hoặc Dum-E dựng HTML thuần và ghi rõ trong báo cáo")
+        if duong == "figma" and not lay(hs, "prototype.figma_cho_phep", False):
+            ghi("Prototype: nhánh Figma", None, "prototype.figma_cho_phep = false: Dum-E sẽ dừng và hỏi anh")
+
+    if bot_bat(hs, "friday"):
+        agent = friday_agent(hs)
+        ghi("Friday: agent", agent in FRIDAY_AGENT_HOP_LE, agent)
+        if agent in ("agy", "gemini"):
+            ghi(f"Friday: lệnh {agent} trên máy", bool(shutil.which(agent)) or None,
+                "" if shutil.which(agent) else f"không thấy lệnh {agent}: cài và đăng nhập Google trước (Friday dự tính chạy ở máy cá nhân)")
+        ghi("Friday: từ cấm của dự án", bool(lay(hs, "friday.tu_cam", []) or []) or None,
+            "" if lay(hs, "friday.tu_cam", []) else "friday.tu_cam trống: kiem_ban_tin không chặn được tên dự án lọt vào bản tin")
+
+    if bot_bat(hs, "pepper_potts"):
+        ghi("Pepper Potts: BO theo vai", bool(lay(hs, "pepper.bo", []) or []) or None,
+            "" if lay(hs, "pepper.bo", []) else "pepper.bo trống: Pepper sẽ hỏi anh BO là ai")
+        ghi("Pepper Potts: nguồn biên bản", bool(str(lay(hs, "so_sach.nguon_bien_ban")).strip()) or None,
+            str(lay(hs, "so_sach.nguon_bien_ban")) or "so_sach.nguon_bien_ban trống: anh dán biên bản tay")
+
+    if bot_bat(hs, "jarvis"):
+        khac = [b for b in BOT if b not in ("jarvis", "tony") and bot_bat(hs, b)]
+        ghi("Jarvis: đủ 3 bot để điều phối", len(khac) >= 3 or None,
+            f"{len(khac)} bot đang bật" + ("" if len(khac) >= 3 else ": bản thiết kế chỉ dựng Jarvis khi có từ 3 bot"))
+
+    if bot_bat(hs, "tony"):
+        tm = thu_muc_bot(hs, "tony")
+        ghi("Tony: thư mục là repo lõi (git, có bots/)", ((tm / ".git").exists() and (tm / "bots").is_dir()) or None, str(tm))
 
     for bot in BOT:
         if not bot_bat(hs, bot):
@@ -372,10 +451,20 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
         tm = thu_muc_bot(hs, bot)
         goc = KIT / "bots" / BOT[bot][0]
         kh.ghi_file(tm / "CLAUDE.md", sinh_tu_mau(goc / "CLAUDE.md", hs, ho_so))
+        if bot == "friday":
+            for ten in FRIDAY_FILE_NGU_CANH:
+                kh.ghi_file(tm / ten, sinh_tu_mau(goc / "CLAUDE.md", hs, ho_so))
         kh.tao_neu_chua_co(tm / "TRANG-THAI.md", (goc / "mau-trang-thai.md").read_text(encoding="utf-8"))
         con = THU_MUC_CON[bot] + (["so"] if bot == "karen" and not lay(hs, "notion.dung", False) else [])
         for c in con:
             kh.tao_thu_muc(tm / c)
+
+    if bot_bat(hs, "tony"):
+        tm = thu_muc_bot(hs, "tony")
+        kh.ghi_file(tm / "CLAUDE.local.md", sinh_tu_mau(KIT / "bots" / "tony" / "CLAUDE.md", hs, ho_so))
+        if (tm / ".git").exists():
+            kh.them_exclude(tm, "CLAUDE.local.md")
+            kh.them_exclude(tm, ".claude/settings.local.json")
 
     for bot in BOT:
         if not bot_bat(hs, bot):
@@ -397,6 +486,11 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
     for nguon in skill_nguon(hs):
         if (nguon / "SKILL.md").is_file():
             kh.chep_skill(nguon, home / ".claude" / "skills" / nguon.name)
+    if bot_bat(hs, "friday") and friday_agent(hs) != "claude":
+        # agent Gemini tìm skill ở ~/.agents/skills (Gemini CLI; Antigravity chưa kiểm)
+        for nguon in [KIT / "skills" / "ban-giao-bot"] + sorted((KIT / "bots" / "friday" / "skills").iterdir()):
+            if (nguon / "SKILL.md").is_file():
+                kh.chep_skill(nguon, home / ".agents" / "skills" / nguon.name)
 
     kh.tao_thu_muc(thu_muc_ban_giao(hs))
 
@@ -414,8 +508,13 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
     print("  4. Thử: hỏi Vision 'đọc hồ sơ dự án và tóm tắt vai của em'.")
     rieng = [(b, t) for b, t in BOT_RIENG.items() if bot_bat(hs, b)]
     if rieng:
-        print("  5. Đợt 2, 3: thêm vào Orca thư mục của " + ", ".join(f"{t} ({thu_muc_bot(hs, b)})" for b, t in rieng)
-              + "; mở một phiên Claude Code ở mỗi thư mục, đặt tên pane đúng tên hiển thị (CAI-DAT.md mục Đợt 2, Đợt 3).")
+        print("  5. Đợt 2–4: thêm vào Orca thư mục của " + ", ".join(f"{t} ({thu_muc_bot(hs, b)})" for b, t in rieng)
+              + "; mở một phiên ở mỗi thư mục, đặt tên pane đúng tên hiển thị (CAI-DAT.md mục Đợt 2, 3, 4).")
+    if bot_bat(hs, "friday") and friday_agent(hs) != "claude":
+        print(f"  6. Friday: mở phiên bằng agent '{friday_agent(hs)}' (không phải Claude Code) trong thư mục Friday; "
+              "ba điểm cần anh thử ở CAI-DAT.md mục Đợt 4.")
+    if bot_bat(hs, "tony"):
+        print(f"  7. Tony (bot): mở Claude Code ở {thu_muc_bot(hs, 'tony')}, đặt tên pane 'Tony'.")
     return 0
 
 

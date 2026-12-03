@@ -13,3 +13,6 @@ profiles/*/
 !profiles/_mau/
 __pycache__/
 *.pyc
+# Tony (bot) nạp qua CLAUDE.local.md do lệnh cài sinh; chọn model riêng của máy
+CLAUDE.local.md
+.claude/settings.local.json

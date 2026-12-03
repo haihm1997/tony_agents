@@ -1,0 +1,50 @@
+---
+name: dume-tu-nghiem-thu
+description: Dum-E tự nghiệm thu prototype vừa dựng trước khi báo Vision - mở trong trình duyệt, đi hết luồng, chụp từng trạng thái, đối chiếu từng dòng NT của hợp đồng, ghi báo cáo dựng và gửi phiếu cho Vision. Dùng ngay sau dume-dung-prototype, mỗi vòng.
+---
+
+# Tự nghiệm thu và báo cáo dựng
+
+Luật chung 9: không tin báo cáo, nghiệm thu bằng bằng chứng. Bước này là bằng chứng của Dum-E; Vision vẫn nghiệm thu lại độc lập.
+
+## Bước 1: chạy thật
+
+Thứ tự ưu tiên công cụ:
+
+1. Trình duyệt trong Orca (Design Mode) hoặc trình duyệt của phiên.
+2. Playwright nếu máy có (`python -c "import playwright"`): mở `file:///...`, chụp màn 1440 và 375.
+3. Không có công cụ nào: ghi "chưa tự chạy được" ở đầu báo cáo, trạng thái phiếu `can-anh`. Không báo đạt khi chưa chạy.
+
+Với mỗi file: tắt mạng (hoặc chặn mọi request ngoài) rồi mở; đi hết hành động; bật từng trạng thái; mở console xem lỗi JS. Ảnh lưu `<thư mục việc>/anh/<file>_<trang-thai>_<cỡ>.png`. Ảnh chỉ ở lại máy, không đưa lên Notion, kênh chat hay repo.
+
+## Bước 2: đối chiếu
+
+Mỗi dòng NT của hợp đồng một kết luận: **Đạt** (kèm ảnh), **Lệch** (thấy gì, khác hợp đồng ở đâu), **Chưa làm được** (vì sao). Không có ảnh thì không ghi Đạt.
+
+## Bước 3: báo cáo dựng
+
+Ghi `<tên file html>_bao-cao.md` cạnh file HTML (khuôn OneID Lab L6):
+
+```markdown
+---
+viec: <viec>
+hop_dong: <đường dẫn>
+vong: <n>
+cong_cu: <ui-ux-pro-max | HTML thuần | Figma>
+tu_chay: <trình duyệt Orca | Playwright | chưa>
+---
+# Báo cáo dựng: <tên file>
+
+Tóm tắt 3 dòng: đạt bao nhiêu NT, còn gì lệch, cần Vision quyết gì.
+
+## Cách mở và bật trạng thái
+## Đối chiếu hợp đồng
+| NT | Kết luận | Bằng chứng (ảnh) | Ghi chú |
+## Giả định em tự đặt (chờ Vision xác nhận)
+## Kết quả kiem_html.py
+## Đã sửa so với vòng trước (vòng 2 trở đi)
+```
+
+## Bước 4: gửi Vision
+
+Phiếu loại `dung`, trạng thái `xong` (mọi NT Đạt hoặc Lệch đã giải thích) hoặc `can-anh` (chưa tự chạy được, hay chạm trần 3 vòng). Thân phiếu: tóm tắt 3 dòng, đường dẫn các file HTML và báo cáo dựng. Cập nhật `TRANG-THAI.md`: chờ Vision nghiệm thu.

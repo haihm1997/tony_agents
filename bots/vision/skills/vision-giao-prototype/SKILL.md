@@ -1,0 +1,49 @@
+---
+name: vision-giao-prototype
+description: Vision viết hợp đồng dựng prototype cho Dum-E · Prototype builder sau khi anh chốt phần A, gửi phiếu dung, rồi nghiệm thu độc lập kết quả và ghi biên bản nghiệm thu để anh duyệt. Dùng khi anh nói "dựng prototype", "làm bản demo", hoặc khi một Epic cần prototype trước brief. Chỉ dùng khi hồ sơ bật Dum-E.
+---
+
+# Giao prototype cho Dum-E và nghiệm thu
+
+Vai theo OneID Lab L11: Vision chuẩn bị đầu vào và nghiệm thu, Dum-E dựng, anh duyệt cuối. Vision **không tự sửa** file của Dum-E; lỗi ghi vào biên bản và giao lại.
+
+Hồ sơ chưa bật Dum-E (`bot_bat.dum_e: false`) hoặc `prototype.duong: tat`: không dùng skill này; nếu anh cần hình dung giao diện thì làm wireframe trong proposal HTML như cũ.
+
+## Bước 1: hợp đồng dựng
+
+Sau khi anh chốt giải pháp (cổng 1). Mở thư mục việc trong thư mục bàn giao (hoặc dùng thư mục của vòng PRISM đang chạy), chép khuôn `mau-hop-dong-dung.md` của skill `dume-hop-dong-dung` thành `hop-dong-dung_v<vòng>.md`.
+
+- Mục Mỗi màn, Quy tắc, Câu chữ lấy từ phần A đã chốt và nháp brief, **không thêm điều anh chưa chốt**. Câu chữ chưa duyệt thì để trống mục đó; Dum-E sẽ hiện `[CHƯA CÓ CÂU CHỮ]`.
+- Bố cục chính thức theo thiết kế của PD nếu đã có; ghi link Figma vào Ràng buộc design và ghi rõ "prototype chỉ kiểm chứng luồng".
+- Dữ liệu mẫu dùng chung: dùng đúng persona và ví dụ sẽ dùng ở mục 10–11 của brief, để brief và prototype khớp nhau.
+- Chạy `kiem_hop_dong.py` của skill đó. Hết LỖI mới gửi.
+
+Gửi Dum-E phiếu loại `dung` theo `ban-giao-bot`. Nhánh `figma` cần anh duyệt đúng lần này; ghi "anh duyệt lúc <giờ>" trong phiếu.
+
+## Bước 2: nghiệm thu
+
+Khi Dum-E trả phiếu `dung` trạng thái `xong`:
+
+1. Mở từng file HTML (trình duyệt của phiên), bật từng trạng thái theo mục "Cách mở" của báo cáo dựng. Không chỉ đọc báo cáo.
+2. Đối chiếu từng dòng NT với hợp đồng, với phần A đã chốt, với effective truth (AC đã ship) và quyết định mới nhất trong sổ. Lỗi đã gặp ở dự án công ty: đặt sai vị trí một nút hành động, trái định hướng sản phẩm và AC đã ship; vì vậy luôn kiểm vị trí và nhãn của hành động chính.
+3. Ghi biên bản `<tên file html>_nghiem-thu.md` cạnh file HTML:
+
+```markdown
+---
+viec: <viec>
+vong: <n>
+ket_luan: Đạt | Trả lại | Cần anh
+---
+# Biên bản nghiệm thu: <tên file>
+
+Tóm tắt 3 dòng.
+
+| NT | Kết luận | Em thấy gì | Nguồn đối chiếu |
+## Lỗi giao lại Dum-E (nếu Trả lại)
+## Điều prototype chứng minh (để đưa vào brief bằng chữ)
+```
+
+4. Trả lại: gửi Dum-E phiếu `nghiem-thu` dẫn biên bản. Trần 3 vòng; vòng 3 vẫn Trả lại thì dừng, trình anh.
+5. Đạt: trình anh biên bản (cổng mới: duyệt prototype). Anh duyệt thì ghi phần "Điều prototype chứng minh" vào brief bằng chữ (bố cục, trường, trạng thái, câu chữ), vì brief phải tự đứng được khi không kèm HTML.
+
+Gửi Karen phiếu `ghi-so` khi nghiệm thu làm lộ ra quyết định hay câu hỏi mở mới.

@@ -12,4 +12,4 @@ bots/<ten-bot>/
   LESSONS.md     bài học sau các lần chạy thật
 ```
 
-Thứ tự dựng: đợt 1 `vision`, `bot-prism` (đã dựng 03/12/2026). Đợt 2 `foreign-minister`, `karen-giu-so` (đã dựng 03/12/2026). Đợt 3 `happy-hogan-giam-khao` gồm cả chế độ nhẹ dời từ đợt 1, cộng gói bàn giao dev và question pack cho `foreign-minister`, báo cáo tuần cho `karen-giu-so` (đã dựng 03/12/2026). Đợt 4 các bot còn lại.
+Thứ tự dựng: đợt 1 `vision`, `bot-prism` (đã dựng 03/12/2026). Đợt 2 `foreign-minister`, `karen-giu-so` (đã dựng 03/12/2026). Đợt 3 `happy-hogan-giam-khao` gồm cả chế độ nhẹ dời từ đợt 1, cộng gói bàn giao dev và question pack cho `foreign-minister`, báo cáo tuần cho `karen-giu-so` (đã dựng 03/12/2026). Đợt 4 `dum-e-prototype-builder`, `friday`, `pepper-potts`, `jarvis`, `tony`, cộng `vision-giao-prototype` cho `vision` (đã dựng 03/12/2026). Friday có thêm AGENTS.md và GEMINI.md do lệnh cài sinh; Tony nạp qua `CLAUDE.local.md` ở gốc repo lõi.
