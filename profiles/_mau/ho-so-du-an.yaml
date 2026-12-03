@@ -1,0 +1,96 @@
+# Hồ sơ dự án — mẫu trống (đợt 1: Vision và Bot PRISM)
+#
+# Cách dùng: chép file này ra NGOÀI repo (ví dụ C:\Users\<user>\<du-an>\tony-agents-ho-so\<du-an>.yaml),
+# điền giá trị thật, rồi chạy:  python kit/cai_dat.py kiem --ho-so <đường dẫn file>
+# File đã điền chứa đường dẫn máy và quy ước của dự án, nên không commit vào repo lõi.
+#
+# Quy ước: chuỗi rỗng "" nghĩa là chưa có; bot sẽ ghi [CHƯA CÓ] và hỏi anh, không tự đoán.
+
+du_an: ""                 # mã ngắn, chữ thường không dấu, ví dụ: oneid
+ten_hien_thi: ""          # tên đọc được, ví dụ: OneID
+co_prism: true            # false: dự án đi đường BRD, đợt 1 chỉ dùng Vision
+
+# Kênh trao đổi giữa anh và bot (checklist cài đặt, dòng 3–4). Chỉ mang tin ngắn và đường dẫn file.
+kenh_trao_doi: ""         # slack | telegram | "" (chưa nối: bot chỉ báo trong Orca)
+kenh_ten: ""              # tên kênh hoặc nhóm; token và secret để ngoài file này
+
+# Đường dẫn tuyệt đối trên máy chạy dự án
+thu_muc:
+  phase0: ""              # nơi Vision làm việc (không phải repo), ví dụ ...\OneID-phase0
+  repo_prism: ""          # repo PRISM, Bot PRISM làm việc ở đây
+  ban_giao: ""            # thư mục bàn giao giữa hai bot; để trống = <phase0>/_ban-giao
+  mau_brief: ""           # file mẫu Solution brief đang dùng
+  checklist_import: ""    # checklist cài máy và import của dự án (nếu có)
+
+# Môi trường máy
+may:
+  he_dieu_hanh: windows   # windows | macos | linux
+  shell: powershell       # powershell | cmd | bash | zsh — bot ghi rõ lệnh chạy ở shell nào
+  python: python          # lệnh gọi Python có pyyaml
+  ghi_chu_su_co: []       # sự cố máy đã gặp và cách xử lý, mỗi dòng một chuỗi
+
+# Thứ tự nguồn chân lý, cao nhất đứng đầu. Nguồn mâu thuẫn thì nêu cả hai, không tự chọn.
+nguon_chan_ly: []
+# Ví dụ:
+#  - "effective truth của PRISM tại commit đã ghim"
+#  - "tài liệu đã duyệt khác (BRD, SAD, NFR, ADR) — chỉ đọc làm ràng buộc"
+#  - "task đã Done trên tracker"
+#  - "tài liệu nháp"
+#  - "trao đổi miệng"
+
+# Lăng kính lĩnh vực cho bước phản biện của Vision (câu luôn phải kiểm với dự án này)
+lang_kinh_linh_vuc: []
+
+# PRISM (chỉ đọc khi co_prism: true)
+prism:
+  nhanh_sprint: ""                          # ví dụ sprint/N
+  mau_nhanh_lam_viec: "docs/<JIRA-KEY>-<ten-ngan>"
+  thu_muc_inbox: "docs/inbox/sprint-v<N>/<YYYY-MM-DD>-<ten-ngan>/product.md"
+  thu_muc_processed: "docs/inbox/processed/"
+  living_truth: "docs/product/"
+  proposal_sprint: "docs/sprint-v*/product/"
+  change_pack: "docs/sprint-v*/changes/"
+  file_persona: ""                          # đường dẫn tương đối trong repo
+  file_cau_hinh_ma: "prism-config.md"
+  lenh_import: "import product — nguồn duy nhất: <thư mục inbox>. Không đọc, không di chuyển file nào khác trong docs/inbox. Cấp mã bằng get_next_id.py."
+  lenh_kiem:                                # chạy đúng thứ tự, không sửa file
+    - "python <đường dẫn>/effective_truth.py"
+    - "python <đường dẫn>/validate_proposal.py <mọi proposal của sprint>"
+    - "python <đường dẫn>/scan_drift.py --trigger authoring --dry-run"
+    - "python scripts/prism_hooks.py check-ids"
+  file_duoc_doi_sau_import:                 # git status sau import chỉ được có các mẫu này
+    - "docs/inbox/processed/"
+    - "docs/sprint-v*/product/"
+    - "prism-config.md"
+  file_duoc_doi_sau_validate:
+    - "docs/sprint-v*/tempo/"
+    - ".prism/validation/"
+    - "docs/sprint-v*/product/"
+  tran_vong_validate: 5                     # anh chốt 02/12/2026
+  dung_som_sau_vong_khong_giam: 2           # số finding mới của phần mình không giảm qua 2 vòng liên tiếp thì dừng
+
+# Quy ước commit (Bot PRISM commit cục bộ, không push)
+commit:
+  mau_subject: "<JIRA-KEY> <type>(<scope>): <tóm tắt>"
+  regex_subject: '^[A-Z][A-Z0-9]+-\d+ (docs|chore)\([A-Za-z0-9-]+\): .+'
+  toi_da_ky_tu: 100
+  body_bat_buoc:
+    - "dải mã mới và mã bị sửa"
+    - "kết quả 4 lệnh kiểm, một dòng mỗi lệnh"
+  dong_cam:                                 # không được xuất hiện trong message
+    - "Co-Authored-By"
+    - "Generated with"
+    - "claude.ai"
+  file_lon_mib: 1                           # file lớn hơn ngưỡng này: báo anh, để skill push của anh xử lý LFS
+
+# Notion (đợt 1 chỉ đọc; ghi vẫn cần anh duyệt từng lệnh)
+notion:
+  dung: false
+  trang_knowledge: ""
+  so_quyet_dinh: ""
+  so_cau_hoi_mo: ""
+
+# Bot nào bật cho dự án này
+bot_bat:
+  vision: true
+  bot_prism: true
