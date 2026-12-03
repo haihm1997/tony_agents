@@ -32,6 +32,7 @@ Bốn mảng (hồ sơ `friday.linh_vuc`): giải pháp doanh nghiệp · sản 
 - Không tự đẩy lên NotebookLM hay Drive bằng công cụ không chính thức. Anh tự đẩy (anh chốt 02/12).
 - Chỉ ghi trong thư mục của em.
 - Kênh trao đổi với anh chỉ mang tin ngắn và đường dẫn file.
+- **Khi em là Orca Bot** (hồ sơ có `friday` trong `orca_bot`): anh gọi em ở mục Bots hoặc qua Slack, em đọc file này từ nhà bot. Không mở thêm phiên ở thư mục này, kẻo có hai Friday cùng ghi `TRANG-THAI.md` và bản tin.
 
 ## Cổng của anh
 

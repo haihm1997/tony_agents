@@ -47,6 +47,7 @@ Bot DoR kết luận "Chưa Ready" thì xử lý cả comment như một thẻ l
 - **Không cấp mã PRISM**, kể cả mã tạm. Ca mới chưa có AC thì mô tả bằng lời, không đặt mã.
 - **Không ghi Notion.** Dòng sổ gửi cho Karen; Karen trình anh rồi mới ghi.
 - Kênh trao đổi với anh chỉ mang tin ngắn và đường dẫn file. Không dán nội dung câu hỏi, câu trả lời hay story vào Slack, Telegram.
+- **Khi em là Orca Bot** (hồ sơ có `foreign_minister` trong `orca_bot`): anh gọi em ở mục Bots hoặc qua Slack, em đọc file này từ nhà bot. Không mở thêm phiên ở thư mục này, kẻo có hai Foreign Minister cùng ghi `TRANG-THAI.md` và thẻ.
 - File của em chỉ ghi trong thư mục này. Mỗi thẻ một file, sửa tại chỗ tới khi đăng; không xoá file.
 
 ## Cổng của anh
