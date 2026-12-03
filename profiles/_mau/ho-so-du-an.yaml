@@ -1,4 +1,4 @@
-# Hồ sơ dự án — mẫu trống (đợt 1: Vision và Bot PRISM)
+# Hồ sơ dự án — mẫu trống (đợt 1: Vision, Bot PRISM; đợt 2: Foreign Minister, Karen · Giữ sổ)
 #
 # Cách dùng: chép file này ra NGOÀI repo (ví dụ C:\Users\<user>\<du-an>\tony-agents-ho-so\<du-an>.yaml),
 # điền giá trị thật, rồi chạy:  python kit/cai_dat.py kiem --ho-so <đường dẫn file>
@@ -21,6 +21,10 @@ thu_muc:
   ban_giao: ""            # thư mục bàn giao giữa hai bot; để trống = <phase0>/_ban-giao
   mau_brief: ""           # file mẫu Solution brief đang dùng
   checklist_import: ""    # checklist cài máy và import của dự án (nếu có)
+  # Đợt 2. Mỗi bot một thư mục riêng, KHÔNG nằm trong phase0 hay repo PRISM
+  # (Claude Code nạp cả CLAUDE.md của thư mục cha, nằm trong phase0 thì bot sẽ nhận luôn vai Vision).
+  foreign_minister: ""    # trống = <thư mục cha của phase0>/<du_an>-foreign-minister
+  karen: ""               # trống = <thư mục cha của phase0>/<du_an>-karen-giu-so
 
 # Môi trường máy
 may:
@@ -83,14 +87,45 @@ commit:
     - "claude.ai"
   file_lon_mib: 1                           # file lớn hơn ngưỡng này: báo anh, để skill push của anh xử lý LFS
 
-# Notion (đợt 1 chỉ đọc; ghi vẫn cần anh duyệt từng lệnh)
+# Jira (Foreign Minister đọc comment, đăng trả lời sau khi anh duyệt từng comment)
+jira:
+  cach_noi: ""                              # orca (Tasks → Jira trong Orca) | mcp (MCP Jira của máy) | "" (anh dán tay)
+  site: ""                                  # URL site Jira; nhiều site thì bắt buộc
+  jql_quet: ""                              # ví dụ: project = KEY AND issuetype = Story AND updated >= -2d
+  nhip_quet: "2 lần mỗi ngày làm việc"      # đề xuất; anh đổi tuỳ dự án
+  ten_po: []                                # tên hiển thị Jira của anh, để bỏ comment của chính anh
+  dau_bot_dor: "soạn bởi bot review DoR"    # dòng nhận ra comment của bot DoR bên Tech Lead
+  vai:                                      # tên hiển thị Jira theo vai; tên thật chỉ ở hồ sơ này, không vào repo
+    qc: []
+    dev: []
+    tech_lead: []
+  mau_title: []                             # trống = quy tắc title của kit (US-xxx: <tên>, [US-a + US-b] <tên>...)
+
+# DoR
+dor:
+  checklist: ""                             # trống = Checklist DoR bản 0 của kit; có bản của Tech Lead thì trỏ tới file ngoài repo
+
+# Notion (ghi luôn cần anh duyệt; chỉ Karen ghi)
 notion:
   dung: false
   trang_knowledge: ""
-  so_quyet_dinh: ""
+  so_quyet_dinh: ""                         # link hoặc id database
   so_cau_hoi_mo: ""
+  so_action: ""
+  so_cai_tien: ""
+  trang_kham_pha: ""                        # trang "Khám phá giải pháp" chứa trang Epic và Discovery summary
+  trang_know_house: ""                      # nơi lưu bản latest living truth sau khi xong PRD
+
+# Sổ theo dõi (Karen)
+so_sach:
+  cau_truc: ""                              # trống = cau-truc-so.yaml của kit (4 sổ, đúng cột anh đang dùng)
+  chu_de: []                                # giá trị Chủ đề đang có trên sổ; giá trị mới anh thêm tay trên Notion
+  nguon_bien_ban: ""                        # biên bản họp ở đâu (trang Notes trên Notion, thư mục Drive...)
+  nhip_doi_chieu: "sáng thứ Hai và trước báo cáo tuần thứ Sáu"
 
 # Bot nào bật cho dự án này
 bot_bat:
   vision: true
   bot_prism: true
+  foreign_minister: false                   # đợt 2: bật khi cài
+  karen: false                              # đợt 2: bật khi cài

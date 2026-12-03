@@ -1,0 +1,50 @@
+# Cấu trúc 4 sổ theo dõi (mặc định của kit).
+# Lấy theo khung sổ anh Tony đang dùng trên Notion (survey 02/12/2026, phụ lục C), chỉ tên cột và giá trị chọn,
+# không có dữ liệu dòng. Dự án khác cấu trúc thì chép file này ra ngoài repo, sửa, rồi trỏ so_sach.cau_truc tới đó.
+#
+# kieu: tieu_de | chu | chon | ngay | co_khong
+# bat_buoc: true nghĩa là dòng thêm mới phải có giá trị
+
+quyet_dinh:
+  ten: Quyết định
+  cot:
+    Quyết định: {kieu: tieu_de, bat_buoc: true}
+    Chủ đề: {kieu: chon, bat_buoc: true}
+    Ngày: {kieu: ngay, bat_buoc: true}
+    Người chốt: {kieu: chu, bat_buoc: true}
+    Lý do: {kieu: chu, bat_buoc: true}
+    Phương án bị loại: {kieu: chu}
+    Nguồn: {kieu: chu, bat_buoc: true}
+    Trạng thái: {kieu: chon, bat_buoc: true, gia_tri: [Đã chốt, Tạm thời, Đã thay thế]}
+
+cau_hoi_mo:
+  ten: Câu hỏi mở
+  cot:
+    Câu hỏi: {kieu: tieu_de, bat_buoc: true}
+    Chủ đề: {kieu: chon, bat_buoc: true}
+    Hỏi ai: {kieu: chu, bat_buoc: true}
+    Hạn: {kieu: ngay}
+    Ưu tiên: {kieu: chon, bat_buoc: true, gia_tri: [Cao, Trung bình, Thấp]}
+    Nguồn: {kieu: chu, bat_buoc: true}
+    Trạng thái: {kieu: chon, bat_buoc: true, gia_tri: [Mở, Đang hỏi, Đã trả lời, Bỏ]}
+    Trả lời: {kieu: chu}
+
+action:
+  ten: Action tracker
+  cot:
+    Việc: {kieu: tieu_de, bat_buoc: true}
+    Chủ đề: {kieu: chon, bat_buoc: true}
+    Ưu tiên: {kieu: chon, bat_buoc: true, gia_tri: [Cao, Trung bình, Thấp]}
+    Hạn: {kieu: ngay}
+    Trạng thái: {kieu: chon, bat_buoc: true, gia_tri: [Chưa làm, Đang làm, Chờ người khác, Xong]}
+    Ghi chú: {kieu: chu, bat_buoc: true}
+
+cai_tien:
+  ten: Cải tiến cách làm
+  cot:
+    Ghi nhận: {kieu: tieu_de, bat_buoc: true}
+    Quy trình: {kieu: chon, bat_buoc: true}
+    Thay đổi: {kieu: chu, bat_buoc: true}
+    Ngày: {kieu: ngay, bat_buoc: true}
+    Trạng thái: {kieu: chon, bat_buoc: true, gia_tri: [Đề xuất, Đã áp dụng, Bỏ]}
+    Ứng viên skill: {kieu: co_khong}

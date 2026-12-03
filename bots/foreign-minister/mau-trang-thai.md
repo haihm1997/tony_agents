@@ -1,0 +1,23 @@
+# Trạng thái Foreign Minister
+
+Foreign Minister giữ file này, sửa tại chỗ. Lệnh cài chỉ tạo lần đầu, không ghi đè.
+
+## Lần quét
+
+| Trường | Giá trị |
+|---|---|
+| lan_quet_cuoi | <YYYY-MM-DDTHH:MM, trống = quét 7 ngày gần nhất> |
+| Hàng đợi mới nhất | <hang-doi/...md> |
+| Câu đang chờ anh | 0 |
+
+## Thẻ
+
+Id comment ghi trong dấu backtick để lần quét sau bỏ qua comment đã có thẻ (script `loc_comment.py` đọc cột này).
+
+| Id comment | Issue | Loại | Trạng thái | Thẻ | Link đã đăng |
+|---|---|---|---|---|---|
+
+## Dòng thêm vào Checklist DoR chờ anh duyệt
+
+| Ngày | Dòng đề xuất | Từ comment |
+|---|---|---|

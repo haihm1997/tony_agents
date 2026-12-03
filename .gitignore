@@ -11,3 +11,5 @@ tmp/
 # Hồ sơ dự án đã điền nằm ngoài repo; chỉ giữ mẫu
 profiles/*/
 !profiles/_mau/
+__pycache__/
+*.pyc

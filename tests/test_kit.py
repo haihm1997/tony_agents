@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import json
 import shutil
 import subprocess
 import sys
@@ -32,6 +33,11 @@ kiem_git_status = nap("kiem_git_status", GOC / "bots/bot-prism/skills/bot-prism-
 so_blocker = nap("so_blocker", GOC / "bots/bot-prism/skills/bot-prism-van-hanh/scripts/so_blocker.py")
 kiem_commit = nap("kiem_commit", GOC / "bots/bot-prism/skills/bot-prism-commit-cuc-bo/scripts/kiem_commit.py")
 cai_dat = nap("cai_dat", GOC / "kit/cai_dat.py")
+loc_comment = nap("loc_comment", GOC / "bots/foreign-minister/skills/fm-gom-cau-hoi/scripts/loc_comment.py")
+kiem_story = nap("kiem_story", GOC / "bots/foreign-minister/skills/fm-soat-dor/scripts/kiem_story.py")
+kiem_lo_ghi = nap("kiem_lo_ghi", GOC / "bots/karen-giu-so/skills/karen-ghi-so/scripts/kiem_lo_ghi.py")
+DL_FM = DL / "foreign-minister"
+DL_KAREN = DL / "karen"
 
 
 def git(repo: Path, *ts: str) -> str:
@@ -99,7 +105,9 @@ class TestKiemBrief(CoRepoGia):
 
 class TestGitStatus(CoRepoGia):
     def test_chi_file_cho_phep(self):
-        (self.repo / "docs/sprint-v2/product/proposals/prd-v2.md").write_text("x", encoding="utf-8")
+        moi = self.repo / "docs/sprint-v2/product/proposals/prd-v2.md"
+        moi.parent.mkdir(parents=True, exist_ok=True)
+        moi.write_text("x", encoding="utf-8")
         rc, _ = im_lang(kiem_git_status.main, ["--repo", str(self.repo), "--cho-phep", "docs/sprint-v*/product/"])
         self.assertEqual(rc, 0)
 
@@ -193,6 +201,151 @@ class TestCaiDat(CoRepoGia):
     def test_kiem_ho_so(self):
         rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(self.ho_so())])
         self.assertEqual(rc, 0, ra)
+
+
+class TestLocComment(unittest.TestCase):
+    def setUp(self):
+        self.ds = json.loads((DL_FM / "comment.json").read_text(encoding="utf-8"))
+
+    def test_loc_va_goi_y(self):
+        kq = {x["id"]: x for x in loc_comment.loc(self.ds, ["<PO>"], {"qc": ["<QC-1>"]}, loc_comment.DAU_BOT_DOR, set())}
+        self.assertNotIn("1005", kq)                                  # comment của anh bị bỏ
+        self.assertEqual(kq["1002"]["vai"], "bot-dor")
+        self.assertEqual(kq["1002"]["uu_tien"], "cao")                # Chưa Ready
+        self.assertEqual(kq["1001"]["vai"], "qc")
+        self.assertEqual(kq["1001"]["ma"], ["AC-101", "US-010"])
+        self.assertEqual(kq["1003"]["loai"], "e")                     # Retest ĐẠT chỉ báo tin
+        self.assertEqual(kq["1004"]["loai"], "d")
+        self.assertTrue(any("yêu cầu ghi" in g for g in kq["1004"]["ghi_chu"]))
+        self.assertTrue(any("anh đã comment sau" in g for g in kq["1003"]["ghi_chu"]))
+        self.assertEqual(kq["chat-2026-12-05-1"]["uu_tien"], "cao")   # có @mention anh
+        self.assertEqual(list(kq)[0], "1002")                         # câu chặn sprint lên đầu
+
+    def test_bo_comment_da_co_the(self):
+        with tempfile.TemporaryDirectory() as t:
+            tt = Path(t) / "TRANG-THAI.md"
+            tt.write_text("| `1001` | JIRA-01 | b | cho-anh |\n", encoding="utf-8")
+            kq = loc_comment.loc(self.ds, ["<PO>"], {}, loc_comment.DAU_BOT_DOR, loc_comment.da_xu_ly(tt))
+            self.assertNotIn("1001", [x["id"] for x in kq])
+
+
+class TestKiemStory(unittest.TestCase):
+    def chay(self, ten: str) -> dict:
+        st = kiem_story.doc_story(DL_FM / ten)
+        ma = kiem_story.doc_ma(DL_FM / "ma-hop-le.txt")
+        return {k.ma: k for k in kiem_story.kiem(st, ma, kiem_story.MAU_TITLE)}
+
+    def test_story_dat(self):
+        kq = self.chay("story-dat.md")
+        self.assertEqual([m for m, k in kq.items() if k.trang_thai == kiem_story.LOI], [])
+        self.assertEqual(kq["D2"].trang_thai, kiem_story.BOT_XET)
+
+    def test_story_loi(self):
+        kq = self.chay("story-loi.md")
+        loi = {m for m, k in kq.items() if k.trang_thai == kiem_story.LOI}
+        self.assertEqual(loi, {"D1", "D4", "D6", "S1", "S2", "S4", "S5"})
+        self.assertIn("AC-999", " ".join(kq["S4"].chi_tiet))
+        rc, _ = im_lang(kiem_story.main, [str(DL_FM / "story-loi.md")])
+        self.assertEqual(rc, 1)
+
+
+class TestKiemLoGhi(unittest.TestCase):
+    def setUp(self):
+        self.cau_truc = kiem_lo_ghi.doc_yaml(kiem_lo_ghi.CAU_TRUC_MAC_DINH)
+
+    def test_lo_dat(self):
+        loi, canh_bao = kiem_lo_ghi.kiem(kiem_lo_ghi.doc_yaml(DL_KAREN / "lo-dat.yaml"), self.cau_truc, [])
+        self.assertEqual(loi, [])
+        self.assertEqual(canh_bao, [])
+
+    def test_lo_loi(self):
+        loi, _ = kiem_lo_ghi.kiem(kiem_lo_ghi.doc_yaml(DL_KAREN / "lo-loi.yaml"), self.cau_truc, [])
+        noi = "\n".join(loi)
+        for y in ("không tự thêm cột", "thiếu Nguồn", "YYYY-MM-DD", "không hợp lệ", "Đã thay thế",
+                  "email", "phải có 'khoa'", "cột Trả lời trống", "so_la"):
+            self.assertIn(y, noi)
+
+    def test_chu_de_moi_canh_bao(self):
+        _, canh_bao = kiem_lo_ghi.kiem(kiem_lo_ghi.doc_yaml(DL_KAREN / "lo-dat.yaml"), self.cau_truc, ["consent"])
+        self.assertTrue(any("liên kết" in c for c in canh_bao))
+
+    def test_ghi_cuc_bo_can_duyet_va_sua_dong(self):
+        with tempfile.TemporaryDirectory() as t:
+            so = Path(t) / "so"
+            lo = str(DL_KAREN / "lo-dat.yaml")
+            rc, _ = im_lang(kiem_lo_ghi.main, [lo, "--ghi-cuc-bo", str(so)])
+            self.assertEqual(rc, 1)                                   # chưa có --anh-da-duyet
+            self.assertFalse(so.exists())
+            # dòng cũ phải có sẵn thì mới sửa được
+            so.mkdir()
+            (so / "quyet-dinh.md").write_text(
+                "# Quyết định\n\n| Quyết định | Chủ đề | Ngày | Người chốt | Lý do | Phương án bị loại | Nguồn | Trạng thái |\n"
+                "|---|---|---|---|---|---|---|---|\n"
+                "| Epic-A: cài lại app là thiết bị mới | liên kết | 2026-11-20 | PO | x |  | y | Đã chốt |\n",
+                encoding="utf-8")
+            rc, _ = im_lang(kiem_lo_ghi.main, [lo, "--ghi-cuc-bo", str(so), "--anh-da-duyet"])
+            self.assertEqual(rc, 0)
+            qd = (so / "quyet-dinh.md").read_text(encoding="utf-8")
+            self.assertIn("| Epic-A: cài lại app là thiết bị mới | liên kết | 2026-11-20 | PO | x |  | y | Đã thay thế |", qd)
+            self.assertIn("Epic-A: cài lại app trên cùng máy là thiết bị cũ", qd)
+            self.assertTrue((so / "cau-hoi-mo.md").is_file())
+
+
+class TestCaiDatDot2(CoRepoGia):
+    def ho_so(self, them: str = "") -> Path:
+        p0 = self.tam / "phase0"
+        p0.mkdir(exist_ok=True)
+        hs = self.tam / "ho-so" / "du-an-gia.yaml"
+        hs.parent.mkdir(exist_ok=True)
+        hs.write_text(
+            "du_an: du-an-gia\nten_hien_thi: Dự án giả\nco_prism: true\n"
+            f"thu_muc:\n  phase0: '{p0.as_posix()}'\n  repo_prism: '{self.repo.as_posix()}'\n{them}"
+            "prism:\n  nhanh_sprint: sprint/2\n  lenh_import: 'import product'\n"
+            "commit:\n  mau_subject: '<JIRA-KEY> <type>(<scope>): <tóm tắt>'\n"
+            "jira:\n  cach_noi: orca\n  jql_quet: 'project = KEY'\n  ten_po: ['<PO>']\n"
+            "bot_bat:\n  vision: true\n  bot_prism: true\n  foreign_minister: true\n  karen: true\n",
+            encoding="utf-8")
+        return hs
+
+    def test_cai_dot_2(self):
+        hs, home = self.ho_so(), self.tam / "home"
+        rc, ra = im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertEqual(rc, 0, ra)
+        fm, karen = self.tam / "du-an-gia-foreign-minister", self.tam / "du-an-gia-karen-giu-so"
+        noi = (fm / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn("Foreign Minister", noi)
+        self.assertNotIn("{{", noi)
+        self.assertNotIn("{{", (karen / "CLAUDE.md").read_text(encoding="utf-8"))
+        for d in ("hang-doi", "the", "soat-dor"):
+            self.assertTrue((fm / d).is_dir(), d)
+        for d in ("lo-ghi", "doi-chieu", "trang", "so"):
+            self.assertTrue((karen / d).is_dir(), d)
+        for ten in ("fm-gom-cau-hoi", "fm-soan-tra-loi", "fm-soat-dor", "fm-dang-jira",
+                    "karen-ghi-so", "karen-doi-chieu", "karen-trang-tong-hop", "vision-chay-vong"):
+            self.assertTrue((home / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
+        self.assertTrue((home / ".claude/skills/fm-soat-dor/checklist-dor-ban-0.md").is_file())
+        # TRANG-THAI.md bot đã sửa thì chạy lại không ghi đè
+        (fm / "TRANG-THAI.md").write_text("bot đã ghi", encoding="utf-8")
+        im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertEqual((fm / "TRANG-THAI.md").read_text(encoding="utf-8"), "bot đã ghi")
+        self.assertFalse(list(fm.glob("*.tony-agents-moi*")))
+        rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(hs)])
+        self.assertEqual(rc, 0, ra)
+
+    def test_khong_bat_thi_khong_cai(self):
+        hs, home = self.ho_so(), self.tam / "home"
+        hs.write_text(hs.read_text(encoding="utf-8").replace("foreign_minister: true", "foreign_minister: false"),
+                      encoding="utf-8")
+        im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertFalse((self.tam / "du-an-gia-foreign-minister").exists())
+        self.assertFalse((home / ".claude/skills/fm-gom-cau-hoi").exists())
+        self.assertTrue((home / ".claude/skills/karen-ghi-so").is_dir())
+
+    def test_thu_muc_bot_trong_phase0_la_loi(self):
+        hs = self.ho_so(f"  karen: '{(self.tam / 'phase0' / 'karen').as_posix()}'\n")
+        rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(hs)])
+        self.assertEqual(rc, 1)
+        self.assertIn("thu_muc.phase0", ra)
 
 
 class TestSkillHopLe(unittest.TestCase):

@@ -1,4 +1,4 @@
-# Cài đợt 1 lên máy chạy dự án: Vision và Bot PRISM
+# Cài lên máy chạy dự án: đợt 1 (Vision, Bot PRISM) và đợt 2 (Foreign Minister, Karen · Giữ sổ)
 
 Đọc trong 1 phút: kéo repo này về máy công ty, điền một hồ sơ dự án nằm ngoài repo, chạy lệnh cài (in kế hoạch trước, ghi thật sau), cài hai skill của Orca, bật orchestration, rồi mở Vision trong thư mục Phase 0. Từ đó anh chỉ nói chuyện với Vision; Vision tự giao việc cho Bot PRISM và chỉ dừng ở các cổng của anh.
 
@@ -95,6 +95,68 @@ Orchestration còn là tính năng thử nghiệm. Nếu chưa bật được ho
 
 Cổng qua đợt 1 (bản thiết kế v0.6): brief qua linter, `validate user story` qua trong 1–2 vòng, và anh không phải chép tay giữa hai phiên.
 
+## Đợt 2: Foreign Minister và Karen · Giữ sổ
+
+Đọc trong 1 phút: bật hai bot trong hồ sơ, điền phần Jira và Notion, chạy lại lệnh cài, thêm hai thư mục mới vào Orca, mở mỗi bot một phiên. Foreign Minister gom câu hỏi của QC, dev, Tech Lead và bot DoR, soạn trả lời để anh duyệt từng comment. Karen giữ 4 sổ và là bot duy nhất ghi Notion, mỗi lô trình anh một lần.
+
+### 8. Kéo bản mới và sửa hồ sơ
+
+```powershell
+git -C C:\Users\<user>\tony_agents pull
+```
+
+Mở hồ sơ dự án (ví dụ `oneid.yaml`), chép thêm các khối mới từ `profiles\_mau\ho-so-du-an.yaml`: `thu_muc.foreign_minister`, `thu_muc.karen`, `jira`, `dor`, `notion` (bản mới có thêm `so_action`, `so_cai_tien`, `trang_kham_pha`, `trang_know_house`), `so_sach`. Rồi bật:
+
+```yaml
+bot_bat:
+  foreign_minister: true
+  karen: true
+```
+
+**Việc anh làm ở bước này (OneID):**
+
+- [ ] `jira.cach_noi`: `orca` nếu anh nối Jira trong Orca (**Tasks → Jira → Connect Jira**, token cần quyền đọc và ghi comment), hoặc `mcp` nếu máy công ty đã có MCP Jira.
+- [ ] `jira.jql_quet`: JQL lấy các story của sản phẩm cần theo dõi.
+- [ ] `jira.ten_po` và `jira.vai`: tên hiển thị Jira của anh, của QC, dev, Tech Lead. Chỉ ghi trong hồ sơ, không vào repo.
+- [ ] `notion.*`: link 4 sổ, trang "Khám phá giải pháp", nơi lưu know-house. Bỏ trống và để `notion.dung: false` thì Karen giữ sổ cục bộ trong thư mục của Karen.
+- [ ] `so_sach.chu_de`: các giá trị Chủ đề đang có trên sổ, để Karen báo khi gặp chủ đề mới.
+- [ ] Duyệt **Checklist DoR bản 0** (`bots\foreign-minister\skills\fm-soat-dor\checklist-dor-ban-0.md`). Có checklist hay prompt thật của bot DoR thì đặt ngoài repo và trỏ `dor.checklist` tới đó.
+
+Hai thư mục làm việc mặc định nằm **cạnh** thư mục Phase 0 (`<du_an>-foreign-minister`, `<du_an>-karen-giu-so`). Không đặt chúng bên trong thư mục Phase 0 hay repo PRISM: Claude Code nạp cả CLAUDE.md của thư mục cha, bot sẽ nhận nhầm vai Vision. Lệnh `kiem` báo LỖI nếu đặt sai.
+
+### 9. Kiểm và cài lại
+
+Chạy lại bước 3 và bước 4. Lệnh cài thêm:
+
+| Việc | Ghi ở đâu |
+|---|---|
+| CLAUDE.md của Foreign Minister, thư mục `hang-doi\`, `the\`, `soat-dor\`, `TRANG-THAI.md` | `thu_muc.foreign_minister` |
+| CLAUDE.md của Karen, thư mục `lo-ghi\`, `doi-chieu\`, `trang\` (và `so\` khi không dùng Notion), `TRANG-THAI.md` | `thu_muc.karen` |
+| 7 skill của đợt 2 | `~\.claude\skills\` |
+
+`TRANG-THAI.md` chỉ tạo lần đầu; chạy lại lệnh cài không ghi đè file bot đang dùng.
+
+### 10. Orca
+
+1. Thêm hai thư mục vào Orca. Mở một phiên Claude Code ở mỗi thư mục, đặt tên pane đúng **Foreign Minister** và **Karen · Giữ sổ** (bot tìm nhau theo tên pane để gửi tin bằng `orca orchestration send`).
+2. Nối MCP Notion cho phiên của Karen (Settings của Orca, áp cho phiên mới), nếu dùng Notion. Trên máy cá nhân chỉ nối vùng Notion dùng chung.
+3. Nhịp quét tự động (tuỳ chọn, tạo ở trạng thái tắt rồi bật sau khi chạy tay ổn). Cờ lệnh theo `orca skills get orca-cli`; ví dụ:
+   ```powershell
+   orca automations create --name "Foreign Minister quét Jira" --trigger "0 9,15 * * 1-5" --prompt "Quét comment mới theo skill fm-gom-cau-hoi, soạn thẻ cho câu ưu tiên cao, dừng chờ anh duyệt" --provider claude --workspace <thư mục Foreign Minister> --disabled
+   orca automations create --name "Karen rà sổ" --trigger weekly --time 08:30 --prompt "Rà sổ theo skill karen-doi-chieu, trình đề xuất, không ghi khi anh chưa duyệt" --provider claude --workspace <thư mục Karen> --disabled
+   ```
+   Em chưa kiểm automation chạy được trên thư mục không phải git worktree; nếu Orca từ chối thì chạy tay bằng câu "quét" và "rà sổ".
+
+### 11. Chạy thử đợt 2
+
+1. Hỏi Foreign Minister: "Đọc hồ sơ dự án và tóm tắt vai của em, các cổng của anh."
+2. Nói "quét". Kiểm hàng đợi có đúng các comment chưa trả lời, comment của anh bị bỏ, comment bot DoR lên đầu.
+3. Chọn một câu thật, để Foreign Minister soạn thẻ. Duyệt hoặc sửa, rồi để em đăng. Kiểm link comment trên Jira.
+4. Kiểm Karen nhận phiếu `ghi-so`, trình bản xem trước đúng cột của sổ, chỉ ghi sau khi anh duyệt.
+5. Nói với Karen "rà sổ". Kiểm mỗi đề xuất đổi trạng thái đều có link bằng chứng.
+
+Cổng qua đợt 2 (bản thiết kế v0.6): anh duyệt câu trả lời mà không phải viết lại; sổ khớp với các database Notion hiện có.
+
 ## Gỡ cài
 
-Xoá `<thư mục Phase 0>\CLAUDE.md`, `<repo PRISM>\CLAUDE.local.md` (và dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.
+Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister và Karen, `<repo PRISM>\CLAUDE.local.md` (và dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.

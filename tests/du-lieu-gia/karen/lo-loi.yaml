@@ -1,0 +1,19 @@
+lo: 2026-12-05-loi
+dong:
+  - so: quyet_dinh
+    thao_tac: them
+    thay_the: "Dòng cũ không được đánh dấu"
+    truong:
+      Quyết định: "Epic-B: dùng OTP 6 số"
+      Chủ đề: xác thực-mới
+      Ngày: 05/12/2026
+      Người chốt: PO
+      Lý do: "liên hệ a.b@example.com, xem _ban-giao/2026-12-05"
+      Nguồn: ""
+      Trạng thái: Chốt rồi
+      Cột mới: x
+  - so: cau_hoi_mo
+    thao_tac: sua
+    truong: {Trạng thái: Đã trả lời}
+  - so: so_la
+    truong: {}

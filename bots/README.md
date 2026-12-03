@@ -12,4 +12,4 @@ bots/<ten-bot>/
   LESSONS.md     bài học sau các lần chạy thật
 ```
 
-Thứ tự dựng: đợt 1 `vision`, `bot-prism` (đã dựng 03/12/2026); bản nhẹ của `happy-hogan-giam-khao` dời sau lần chạy thử đầu. Đợt 2 `foreign-minister`, `karen-giu-so`. Đợt 4 các bot còn lại.
+Thứ tự dựng: đợt 1 `vision`, `bot-prism` (đã dựng 03/12/2026); bản nhẹ của `happy-hogan-giam-khao` dời sau lần chạy thử đầu. Đợt 2 `foreign-minister`, `karen-giu-so` (đã dựng 03/12/2026). Đợt 4 các bot còn lại.
