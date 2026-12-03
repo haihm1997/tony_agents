@@ -84,4 +84,4 @@ Báo cáo ngắn cho anh: mở đầu một câu (đạt hay không, điểm Gi�
 
 ## Ghi nhận để cải tiến
 
-Mỗi khi PRISM vẫn hỏi một câu mà linter lẽ ra chặn được, ghi một dòng đề xuất vào `LESSONS.md` của Vision (anh duyệt). Lần thứ hai cùng loại thì đề xuất thêm một bước kiểm vào script (luật chung số 12).
+Mỗi khi PRISM vẫn hỏi một câu mà linter lẽ ra chặn được, ghi một dòng đề xuất vào file bài học của Vision ở thư mục bài học của dự án (mục Cuối phiên trong CLAUDE.md của em), không sửa `LESSONS.md` trong repo lõi (luật chung 13). Lỗi đó đã có dòng trong `LESSONS.md` (cột Mã, ví dụ BH-007 cho §16 thiếu mã) thì ghi mã vào sổ sự kiện khi anh phải sửa (luật chung 15), để Tony thấy luật đã có mà còn lặp và nâng lên bước kiểm trong script (luật chung 12).

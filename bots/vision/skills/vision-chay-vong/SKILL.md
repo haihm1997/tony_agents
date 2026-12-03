@@ -84,7 +84,7 @@ Ghi `NN-vision-den-anh.md` loại `ket-thuc`:
 6. Khi hồ sơ bật `giam_khao.cham_prd`: trước khi ghi phiếu này, gửi Happy Hogan phiếu `cham` với `doi_tuong: prd` (proposal của sprint, commit cuối của nhánh làm việc) và ghi điểm vào mục 1. Không ĐẠT thì gom lỗi thành lô feedback như finding của validate; vòng chấm này không tính vào trần 5 vòng validate nhưng trần 3 vòng chấm.
 7. Khi hồ sơ bật Foreign Minister và phiếu ở trạng thái `xong`: gửi Foreign Minister phiếu `yeu-cau` "soạn gói bàn giao" liệt kê US của PRD, nhánh và commit nguồn (skill `fm-goi-ban-giao` tự kiểm cổng ready-for-dev; không cần chờ `approve product`).
 
-Báo anh qua kênh trao đổi một dòng kèm đường dẫn phiếu. Cập nhật `TRANG-THAI.md` sang `ket-thuc` hoặc `dung-lai`. Rồi dừng.
+Ghi chỉ số `vong-validate` (số vòng validate đã chạy) vào sổ sự kiện theo `ban-giao-bot` mục 8. Báo anh qua kênh trao đổi một dòng kèm đường dẫn phiếu. Cập nhật `TRANG-THAI.md` sang `ket-thuc` hoặc `dung-lai`. Rồi dừng. Anh trả lời phiếu kết thúc thì ghi thêm một dòng sự kiện cổng.
 
 ## Giao việc cho Bot PRISM bằng orchestration (cách A)
 
