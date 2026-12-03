@@ -151,6 +151,15 @@ def nam_trong(con: Path, cha_str: str) -> bool:
         return False
 
 
+def co_plugin(ten: str, home: Path | None = None) -> bool:
+    """Skill cài dạng plugin Claude Code: tên nằm trong ~/.claude/plugins/installed_plugins.json."""
+    f = (home or Path.home()) / ".claude" / "plugins" / "installed_plugins.json"
+    try:
+        return f'"{ten}@' in f.read_text(encoding="utf-8")
+    except OSError:
+        return False
+
+
 def friday_agent(hs: dict) -> str:
     return str(lay(hs, "friday.agent", "agy") or "agy").strip().lower()
 
@@ -293,9 +302,9 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
         ghi("Prototype: đường design", duong in ("html", "figma", "tat"), duong)
         if duong == "html":
             sk = str(lay(hs, "prototype.skill_dung", "ui-ux-pro-max") or "ui-ux-pro-max").strip()
-            co = (Path.home() / ".claude" / "skills" / sk / "SKILL.md").is_file()
+            co = (Path.home() / ".claude" / "skills" / sk / "SKILL.md").is_file() or co_plugin(sk)
             ghi(f"Prototype: skill {sk} trên máy", co or None,
-                "" if co else "không thấy ở ~/.claude/skills: cài skill, hoặc Dum-E dựng HTML thuần và ghi rõ trong báo cáo")
+                "" if co else "không thấy ở ~/.claude/skills hay plugin đã cài: cài skill, hoặc Dum-E dựng HTML thuần và ghi rõ trong báo cáo")
         if duong == "figma" and not lay(hs, "prototype.figma_cho_phep", False):
             ghi("Prototype: nhánh Figma", None, "prototype.figma_cho_phep = false: Dum-E sẽ dừng và hỏi anh")
 
@@ -503,8 +512,11 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
             print("  - " + c)
     print("\nBước tiếp theo (làm tay một lần, xem CAI-DAT.md):")
     print("  1. Cài skill của Orca: npx skills add https://github.com/stablyai/orca --skill orca-cli --skill orchestration --global")
-    print("  2. Bật Orca Settings → Experimental → Orchestration.")
-    print("  3. Thêm thư mục Phase 0 và repo PRISM vào Orca; mở Vision ở thư mục Phase 0.")
+    print("  2. Mở Orca Settings → Orchestration (nhóm AI Capabilities), kiểm Orchestration skill báo Installed.")
+    if lay(hs, "co_prism", False):
+        print("  3. Thêm thư mục Phase 0 và repo PRISM vào Orca; mở Vision ở thư mục Phase 0.")
+    else:
+        print("  3. Thêm thư mục Phase 0 vào Orca; mở Vision ở thư mục Phase 0 (dự án không có PRISM).")
     print("  4. Thử: hỏi Vision 'đọc hồ sơ dự án và tóm tắt vai của em'.")
     rieng = [(b, t) for b, t in BOT_RIENG.items() if bot_bat(hs, b)]
     if rieng:
@@ -512,7 +524,8 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
               + "; mở một phiên ở mỗi thư mục, đặt tên pane đúng tên hiển thị (CAI-DAT.md mục Đợt 2, 3, 4).")
     if bot_bat(hs, "friday") and friday_agent(hs) != "claude":
         print(f"  6. Friday: mở phiên bằng agent '{friday_agent(hs)}' (không phải Claude Code) trong thư mục Friday; "
-              "ba điểm cần anh thử ở CAI-DAT.md mục Đợt 4.")
+              "ba điểm cần anh thử ở CAI-DAT.md mục Đợt 4. "
+              "Settings → Orchestration: bấm Install for Antigravity.")
     if bot_bat(hs, "tony"):
         print(f"  7. Tony (bot): mở Claude Code ở {thu_muc_bot(hs, 'tony')}, đặt tên pane 'Tony'.")
     return 0

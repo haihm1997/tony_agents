@@ -4,6 +4,8 @@
 
 Lệnh dưới đây viết cho **PowerShell** trên Windows. Đường dẫn trong ví dụ là giả, thay bằng đường dẫn thật.
 
+**macOS (zsh):** gọi `python3` thay cho `python`, dùng `~/...` thay cho `C:\Users\<user>\...`, `cp` thay cho `copy`. Python cài từ python.org thường chưa có pyyaml: `python3 -m pip install pyyaml`. Hồ sơ đặt ở thư mục không lên git (ví dụ `local/ho-so/` cạnh repo lõi), ghi `may.he_dieu_hanh: macos`, `may.shell: zsh`, `may.python: python3`.
+
 ## 0. Cần có sẵn
 
 | Thứ | Kiểm bằng |
@@ -76,8 +78,8 @@ File đã có mà không do kit sinh ra thì lệnh cài không ghi đè, chỉ 
    npx skills add https://github.com/stablyai/orca --skill orca-cli --global
    npx skills add https://github.com/stablyai/orca --skill orchestration --global
    ```
-2. Bật **Settings → Experimental → Orchestration**.
-3. Thêm hai chỗ làm việc vào Orca: thư mục Phase 0 (Vision) và repo PRISM (Bot PRISM).
+2. Mở **Settings → Orchestration** (nhóm AI Capabilities). Kiểm dòng Orchestration skill báo Installed và Agent coverage có Claude Ready; chưa có thì cài ngay trong trang đó. Giữ tắt mục "Let coordinators approve worker permission prompts": quyền của worker vẫn do anh duyệt. Bản Orca từ 12/2026 không còn công tắc trong Settings → Experimental (tài liệu Orca vẫn ghi cách cũ).
+3. Thêm hai chỗ làm việc vào Orca: thư mục Phase 0 (Vision) và repo PRISM (Bot PRISM). Dự án `co_prism: false` chỉ thêm thư mục Phase 0. Thêm đúng thư mục của từng bot, không thêm thư mục cha chứa nhiều bot.
 4. Mở một phiên Claude Code trong thư mục Phase 0. Đặt tên pane là **Vision**. Bot PRISM không cần mở tay: Vision khởi động Bot PRISM làm worker trong repo PRISM cho từng phiếu.
 
 Orchestration còn là tính năng thử nghiệm. Nếu chưa bật được hoặc lỗi, vòng vẫn chạy bằng **cách B**: Vision đưa anh một dòng `Bot PRISM: làm phiếu <đường dẫn>` để dán vào một phiên Claude Code mở trong repo PRISM (đặt tên pane **Bot PRISM**). Anh chỉ chuyển đường dẫn, không chép nội dung.
@@ -248,7 +250,7 @@ Chép thêm vào hồ sơ các khối mới từ `profiles\_mau\ho-so-du-an.yaml
 **Việc anh làm ở bước này:**
 
 - [ ] Khối `model`: chép năm dòng model mới (anh chốt 03/12/2026: Dum-E Sonnet, Pepper Potts Opus, Jarvis Sonnet, Tony Fable, Friday Gemini). Máy chưa có Fable thì ghi `model_co_san.tony: khong`, Tony lùi về Opus.
-- [ ] Dum-E: cài skill ui-ux-pro-max vào `~\.claude\skills\` ở máy công ty (anh đã định cài). `prototype.duong`: `html` cho OneID; `tat` cho Simplus (Simplus có quy tắc không dựng prototype HTML). `prototype.design_system`: link Figma hoặc token của dự án nếu có. `prototype.figma_cho_phep` để `false` cho tới khi anh muốn trả tiền Figma AI Agent.
+- [ ] Dum-E: cài skill ui-ux-pro-max vào `~\.claude\skills\` ở máy công ty (anh đã định cài), hoặc dạng plugin Claude Code (`ui-ux-pro-max@ui-ux-pro-max-skill`, như máy cá nhân của anh); lệnh `kiem` nhận cả hai. `prototype.duong`: `html` cho OneID; `tat` cho Simplus (Simplus có quy tắc không dựng prototype HTML). `prototype.design_system`: link Figma hoặc token của dự án nếu có. `prototype.figma_cho_phep` để `false` cho tới khi anh muốn trả tiền Figma AI Agent.
 - [ ] Pepper Potts: `pepper.bo` ghi BO theo vai (OneID: giám đốc sản phẩm khối, giám đốc công nghệ khối); `so_sach.nguon_bien_ban` trỏ nơi để biên bản (Notion Notes hoặc thư mục Drive).
 - [ ] Friday (máy cá nhân): tạo một hồ sơ riêng, ví dụ `ca-nhan.yaml`, chỉ bật `friday` (và `tony` nếu máy này sửa kit), `co_prism: false`, `thu_muc.phase0` trỏ thư mục Lab. `friday.tu_cam`: tên dự án, tên khách, tên app nội bộ để script chặn nếu lọt vào bản tin. `friday.goi_y_dung_cho`: nhãn anh muốn Friday dùng thay tên dự án.
 - [ ] Tony: `thu_muc.tony` để trống nếu Tony làm ngay trong bản clone đang chạy lệnh cài.
@@ -270,7 +272,7 @@ Chạy lại bước 3 và bước 4. Lệnh cài thêm:
 
 1. Thêm thư mục từng bot vào Orca, mở một phiên, đặt tên pane đúng **Dum-E · Prototype builder**, **Pepper Potts**, **Jarvis**, **Friday**, **Tony**.
 2. Dum-E cần trình duyệt để tự kiểm: dùng trình duyệt trong Orca (Design Mode), hoặc cài Playwright cho Python trên máy.
-3. Friday: mở phiên bằng **Antigravity CLI (`agy`)**, không phải Claude Code. Gemini CLI đã được Google thay bằng Antigravity CLI từ 18/06/2026, nên `friday.agent` mặc định là `agy`; máy còn Gemini CLI cũ thì ghi `gemini`.
+3. Friday: trong **Settings → Orchestration**, mục Agent coverage, bấm **Install for Antigravity** để agent Antigravity cũng có skill orchestration. Mở phiên bằng **Antigravity CLI (`agy`)**, không phải Claude Code. Gemini CLI đã được Google thay bằng Antigravity CLI từ 18/06/2026, nên `friday.agent` mặc định là `agy`; máy còn Gemini CLI cũ thì ghi `gemini`.
 4. Automation report tuần của Friday (tạo ở trạng thái tắt, bật sau 2 tuần chạy tay ổn):
    ```powershell
    orca automations create --name "Friday report tuần" --trigger "0 15 * * 5" --prompt "Làm report tuần theo skill friday-ban-tin-tuan, báo đường dẫn file" --workspace <thư mục Friday> --disabled
@@ -283,7 +285,7 @@ Chạy lại bước 3 và bước 4. Lệnh cài thêm:
 |---|---|---|
 | Quota gói Google của anh có dùng qua CLI không | Tài liệu Gemini CLI ghi đăng nhập bằng tài khoản Google cá nhân có gói Google AI Pro (1.500 yêu cầu mỗi ngày) hoặc AI Ultra (2.000) được tính theo gói; gói AI Plus và gói Workspace AI không áp. Nhưng tài liệu đó là của Gemini CLI, nay đã được thay bằng Antigravity CLI, và diễn đàn của Google có phản ánh quota gói AI Pro trên Antigravity CLI rất thấp. Chưa có nguồn chính thức cho quota của Antigravity CLI | Mở `agy` trong thư mục Friday, đăng nhập Google, nói "quét tin". Chạy được đủ một lượt và report tuần thì quota đủ; báo hết quota thì đổi `friday.agent: claude` (dự phòng Sonnet) |
 | Skill của kit nạp được cho Gemini không | Gemini CLI theo chuẩn Agent Skills (thư mục có SKILL.md) và tìm skill ở `~/.agents/skills/`, đọc ngữ cảnh từ GEMINI.md (đổi được bằng `context.fileName`), không đọc CLAUDE.md. Lệnh cài đã ghi AGENTS.md, GEMINI.md và chép skill vào `~/.agents/skills/`. Antigravity có trang tài liệu skill riêng nhưng em chưa kiểm đường dẫn nó tìm | Trong phiên `agy`, hỏi "liệt kê skill em có" và "đọc hồ sơ dự án, tóm tắt vai của em". Thiếu skill Friday thì chép thư mục skill vào nơi Antigravity tìm và báo em sửa lệnh cài. Friday đọc file ngoài thư mục của nó (luật chung trong repo lõi) có thể bị hỏi quyền |
-| Bot Claude và bot Gemini giao việc cho nhau được không | Orca cho chọn agent riêng cho từng worker (Claude, Codex, Antigravity...), nhưng tài liệu ghi chỉ agent có tín hiệu hoàn thành đã kiểm mới đánh thức lượt sau. Chưa thấy nguồn nói worker Antigravity trả kết quả về coordinator Claude | Vì vậy kit không dựa vào điều này: Friday nhận và trả bằng file phiếu. Thử: Vision gửi một phiếu `research`, Friday trả. Hai bot khác máy thì anh chép file (file chỉ có nguồn công khai) |
+| Bot Claude và bot Gemini giao việc cho nhau được không | Orca cho chọn agent riêng cho từng worker (Claude, Codex, Antigravity...), và trang Settings → Orchestration có nút cài skill orchestration cho Antigravity (anh thấy 03/12/2026), nhưng tài liệu ghi chỉ agent có tín hiệu hoàn thành đã kiểm mới đánh thức lượt sau. Chưa thấy nguồn nói worker Antigravity trả kết quả về coordinator Claude | Vì vậy kit không dựa vào điều này: Friday nhận và trả bằng file phiếu. Thử: Vision gửi một phiếu `research`, Friday trả. Hai bot khác máy thì anh chép file (file chỉ có nguồn công khai) |
 
 ### 20. Chạy thử đợt 4
 
