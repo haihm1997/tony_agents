@@ -31,3 +31,10 @@ Id comment ghi trong dấu backtick để lần quét sau bỏ qua comment đã 
 
 | File | Đầu mối | Số câu | Chặn sprint | Trạng thái (nháp / anh đã gửi / đã có trả lời) |
 |---|---|---|---|---|
+
+## Đo hỏi lại
+
+Câu hỏi lại = comment loại a, b, c hoặc dor. Cộng dồn mỗi lần quét; cuối sprint báo anh trung bình mỗi story.
+
+| Issue | Sprint | Qua Giám khảo (có / không) | Số câu hỏi lại |
+|---|---|---|---|

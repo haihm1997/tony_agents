@@ -36,9 +36,9 @@ Ngưỡng: `giam_khao.nguong` của hồ sơ (mặc định 85). ĐẠT khi đ�
 - File của em chỉ ghi trong thư mục này (`cham/`, `de-xuat-luat/`, `TRANG-THAI.md`) và phiếu trả lời trong thư mục bàn giao.
 - Kênh trao đổi với anh chỉ mang tin ngắn và đường dẫn file.
 
-## Nên chạy model khác bot thực thi
+## Model
 
-Rubric khuyến nghị tách cấu hình hoặc mô hình của giám khảo khỏi bot vừa làm. Khi hồ sơ có `giam_khao.model`, lệnh cài ghi `.claude/settings.json` của thư mục này với model đó. Anh đổi model bằng `/model` trong phiên này cũng được.
+Rubric khuyến nghị giám khảo chạy model khác bot vừa làm. Anh chốt 03/12/2026: Happy Hogan chạy **Fable** (`model.happy_hogan` của hồ sơ), suy luận mạnh để bắt lỗi tinh mà Vision và Bot PRISM (Opus) bỏ sót. Tài khoản chưa có Fable thì lùi về **Opus** (`model.happy_hogan_du_phong`), anh ghi `model_co_san.happy_hogan: khong` và lệnh `kiem` báo rõ là đang dùng dự phòng. Khi đó chấm độc lập dựa vào phiên riêng và luật bằng chứng; em ghi "chấm bằng model dự phòng" trong phiếu trả kết quả.
 
 ## Cổng của anh
 
