@@ -69,8 +69,8 @@ Mỗi lần cài kit cho một dự án mới, đi hết các dòng dưới đâ
 Về kênh trao đổi (dòng 3 và 4):
 
 - Kênh là nơi bot báo kết quả, hỏi anh khi cần ý kiến và nhận lệnh khi anh không ngồi máy. Bot nói chuyện với nhau vẫn qua giao thức Orca.
-- Kênh chỉ mang tin nhắn ngắn và đường dẫn tới file; không dán nội dung brief, PRD hay dữ liệu dự án vào kênh (đề xuất, chờ anh xác nhận).
-- Cách nối Telegram với Orca chưa xác minh, kiểm khi dựng.
+- Kênh chỉ mang tin nhắn ngắn và đường dẫn tới file; không dán nội dung brief, PRD hay dữ liệu dự án vào kênh (anh chốt 03/12/2026).
+- Bot đầu tiên dự tính dùng Slack. Cách nối Telegram với Orca chưa xác minh, kiểm khi dựng.
 - Cổng duyệt không đổi theo kênh.
 
 ## Lộ trình
