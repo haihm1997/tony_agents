@@ -8,7 +8,7 @@ description: Dum-E dựng prototype UI chạy được với dữ liệu giả t
 ## Bước 1: chọn công cụ
 
 1. Đọc `prototype.duong` và `prototype.skill_dung` của hồ sơ (mặc định `html`, `ui-ux-pro-max`).
-2. Kiểm skill dựng có trên máy (`~/.claude/skills/<skill_dung>/SKILL.md`). Có thì nạp và theo hướng dẫn của skill đó cho phần thẩm mỹ, bố cục, component. Không có thì dựng HTML, CSS, JS thuần và ghi "không có <skill_dung>" ở đầu báo cáo dựng.
+2. Kiểm skill dựng có trên máy (`~/.claude/skills/<skill_dung>/SKILL.md`, hoặc plugin `<skill_dung>@...` đã cài, thấy trong danh sách skill của phiên). Có thì nạp và theo hướng dẫn của skill đó cho phần thẩm mỹ, bố cục, component. Không có thì dựng HTML, CSS, JS thuần và ghi "không có <skill_dung>" ở đầu báo cáo dựng.
 3. Nhánh `figma` chỉ khi hồ sơ cho phép **và** phiếu có dòng anh duyệt đúng lần này. Thiếu một trong hai: dừng, hỏi Vision. Nhánh Figma theo skill Figma của dự án, nghiệm thu bằng Figma MCP.
 
 Hợp đồng của dự án có design system hay token (`prototype.design_system`) thì dùng token đó, không tự chọn màu, font.
