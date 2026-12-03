@@ -51,6 +51,28 @@ Ngoài phần tự kiểm của mẫu brief, Vision kiểm thêm:
 
 Dạng file của các dòng 1 đến 4, 8 đến 11 và 14 là đề xuất, chốt khi dựng từng đợt.
 
+## Checklist cài đặt kit cho một dự án
+
+Mỗi lần cài kit cho một dự án mới, đi hết các dòng dưới đây.
+
+| # | Việc | Ai làm | Ghi ở đâu |
+|---|---|---|---|
+| 1 | Kéo repo lõi về máy chạy dự án | Anh | Máy của dự án |
+| 2 | Tạo hồ sơ dự án từ mẫu: nguồn chân lý, thứ tự nguồn, tracker, đường design, bot nào bật | Bot soạn, anh duyệt | Hồ sơ dự án |
+| 3 | Chọn kênh trao đổi giữa anh và các bot: Slack hoặc Telegram. Mỗi dự án chọn một kênh (anh chốt 03/12/2026) | Anh chọn | Hồ sơ dự án, trường `kenh_trao_doi` |
+| 4 | Nối kênh đã chọn: tạo kênh hoặc nhóm riêng cho dự án, nối bot vào, gửi một tin thử hai chiều | Anh tạo, bot thử | Hồ sơ dự án (tên kênh); secret để ngoài repo |
+| 5 | Tạo worktree Orca cho từng bot được bật, sinh CLAUDE.md từ mẫu, cài skill | Lệnh cài | Máy của dự án |
+| 6 | Cắm Notion qua MCP làm know-house, nếu dự án dùng | Anh | Hồ sơ dự án |
+| 7 | Rà ranh giới dữ liệu của dự án theo `guidelines/ranh-gioi-du-lieu.md` | Bot rà, anh duyệt | Hồ sơ dự án |
+| 8 | Chạy thử một việc thật từ đầu tới cuối trước khi dùng chính thức | Anh và bot | Nhật ký bàn giao |
+
+Về kênh trao đổi (dòng 3 và 4):
+
+- Kênh là nơi bot báo kết quả, hỏi anh khi cần ý kiến và nhận lệnh khi anh không ngồi máy. Bot nói chuyện với nhau vẫn qua giao thức Orca.
+- Kênh chỉ mang tin nhắn ngắn và đường dẫn tới file; không dán nội dung brief, PRD hay dữ liệu dự án vào kênh (anh chốt 03/12/2026).
+- Bot đầu tiên dự tính dùng Slack. Cách nối Telegram với Orca chưa xác minh, kiểm khi dựng.
+- Cổng duyệt không đổi theo kênh.
+
 ## Lộ trình
 
 - **Đợt 1:** Vision, Bot PRISM, vòng bàn giao; bản nhẹ của Happy Hogan · Giám khảo.
