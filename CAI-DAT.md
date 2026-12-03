@@ -32,6 +32,14 @@ copy C:\Users\<user>\tony_agents\profiles\_mau\ho-so-du-an.yaml C:\Users\<user>\
 
 Điền file vừa chép. Với OneID, bản nháp đã điền sẵn từ instruction Phase 0 nằm ở thư mục `local/ho-so/` trên máy cá nhân của anh; anh soát rồi chép sang. Tối thiểu cần: `du_an`, `ten_hien_thi`, `thu_muc.phase0`, `thu_muc.repo_prism`, `thu_muc.mau_brief`, `prism.nhanh_sprint`, `prism.lenh_kiem` (đường dẫn script thật), `commit.*`, `kenh_trao_doi`.
 
+**Việc anh làm ở bước này (OneID):** hồ sơ nháp còn 3 chỗ `[CHƯA CÓ]` chỉ điền được trên máy công ty:
+
+- [ ] `prism.lenh_kiem`: đường dẫn thật của `effective_truth.py`, `validate_proposal.py`, `scan_drift.py` trong repo PRISM.
+- [ ] `kenh_ten`: tên kênh Slack của dự án.
+- [ ] `thu_muc.mau_brief` (và `thu_muc.checklist_import`): tên file mẫu Solution brief đang dùng trong `00_project-setup`.
+
+Bước 3 (`kiem`) sẽ báo lại nếu còn trống.
+
 ## 3. Kiểm hồ sơ và máy
 
 ```powershell
