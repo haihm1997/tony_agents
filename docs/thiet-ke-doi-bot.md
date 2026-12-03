@@ -59,6 +59,7 @@ Mỗi lần cài kit cho một dự án mới, đi hết các dòng dưới đâ
 |---|---|---|---|
 | 1 | Kéo repo lõi về máy chạy dự án | Anh | Máy của dự án |
 | 2 | Tạo hồ sơ dự án từ mẫu: nguồn chân lý, thứ tự nguồn, tracker, đường design, bot nào bật | Bot soạn, anh duyệt | Hồ sơ dự án |
+| 2a | Điền các chỗ còn `[CHƯA CÓ]` của hồ sơ bằng giá trị thật trên máy dự án. Với OneID: đường dẫn 3 script kiểm PRISM (`prism.lenh_kiem`), tên kênh Slack (`kenh_ten`), tên file mẫu brief (`thu_muc.mau_brief`) | Anh, lúc cài ở máy công ty | Hồ sơ dự án |
 | 3 | Chọn kênh trao đổi giữa anh và các bot: Slack hoặc Telegram. Mỗi dự án chọn một kênh (anh chốt 03/12/2026) | Anh chọn | Hồ sơ dự án, trường `kenh_trao_doi` |
 | 4 | Nối kênh đã chọn: tạo kênh hoặc nhóm riêng cho dự án, nối bot vào, gửi một tin thử hai chiều | Anh tạo, bot thử | Hồ sơ dự án (tên kênh); secret để ngoài repo |
 | 5 | Tạo worktree Orca cho từng bot được bật, sinh CLAUDE.md từ mẫu, cài skill | Lệnh cài | Máy của dự án |

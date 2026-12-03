@@ -11,7 +11,12 @@ Repo này là **lớp lõi**: luật chung, quy ước, khung từng bot và m�
 | `docs/` | Thiết kế đội bot và sơ đồ. Mở `docs/so-do-doi-bot.html` bằng trình duyệt. |
 | `guidelines/` | Luật chung mọi bot phải theo, quy ước tên, ranh giới dữ liệu. |
 | `bots/` | Mỗi bot một thư mục: CLAUDE.md, skill, mẫu. Tạo dần theo từng đợt dựng. |
-| `profiles/` | Mẫu hồ sơ dự án. Hồ sơ đã điền của dự án thật nằm ngoài repo. |
+| `profiles/` | Mẫu hồ sơ dự án (`profiles/_mau/`). Hồ sơ đã điền của dự án thật nằm ngoài repo. |
+| `skills/` | Skill dùng chung cho mọi bot, hiện có `ban-giao-bot` (giao thức bàn giao). |
+| `kit/` | Lệnh cài `cai_dat.py`: kiểm hồ sơ, sinh CLAUDE.md, chép skill. |
+| `tests/` | Test trên dữ liệu giả: `python -m unittest discover -s tests -v`. |
+
+Cài lên máy chạy dự án: xem [CAI-DAT.md](CAI-DAT.md).
 
 ## Đội bot
 
@@ -30,4 +35,12 @@ Repo này là **lớp lõi**: luật chung, quy ước, khung từng bot và m�
 
 ## Trạng thái
 
-02/12/2026: thiết kế đã duyệt, chưa dựng bot nào. Bước tiếp theo là đợt 1: Vision, Bot PRISM và vòng bàn giao giữa hai bot.
+03/12/2026: đã dựng đợt 1, chờ chạy thử trên máy công ty.
+
+| Bot | Skill | Ghi chú |
+|---|---|---|
+| Vision | `vision-viet-brief`, `vision-kiem-brief` (có script linter), `vision-xu-ly-cau-hoi`, `vision-chay-vong` | Coordinator của vòng bàn giao |
+| Bot PRISM | `bot-prism-van-hanh` (script kiểm `git status`, so blocker), `bot-prism-commit-cuc-bo` (script kiểm message) | Worker; commit cục bộ, không push |
+| Dùng chung | `ban-giao-bot` | Phiếu, nhật ký, trạng thái vòng; gửi qua orchestration của Orca, dự phòng bằng file |
+
+Chưa dựng trong đợt 1: Happy Hogan · Giám khảo bản nhẹ (chấm 85/100). Bước tiếp theo: anh cài theo CAI-DAT.md, gửi danh sách Epic chạy thử.

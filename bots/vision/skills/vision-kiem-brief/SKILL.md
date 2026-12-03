@@ -1,0 +1,75 @@
+---
+name: vision-kiem-brief
+description: Linter Solution brief trước khi import vào PRISM. Vision chạy script kiểm và 8 dòng đối chiếu effective truth, sửa lỗi tự sửa được, gom phần cần anh quyết. Dùng trước khi trình anh chốt brief và ngay trước khi chép brief vào inbox.
+---
+
+# Linter brief trước import
+
+Chặn lỗi trước import rẻ hơn nhiều so với sửa qua 3–7 vòng validate. Linter có hai phần: **script** kiểm phần máy kiểm được, và **Vision tự đối chiếu** phần cần hiểu nghĩa.
+
+## Khi nào chạy
+
+| Lần | Lúc | Cách gọi | Mục đích |
+|---|---|---|---|
+| 1 | Trước khi trình anh chốt brief | `--giai-doan nhap`, có `--repo` | Sửa trước, để anh chốt bản sạch |
+| 2 | Sau khi Bot PRISM báo commit ở phiếu chuẩn bị, trước khi chép vào inbox | `--giai-doan ban-giao --repo <repo> --commit <hash>` | Đối chiếu đúng commit sẽ import |
+
+Lần 2 có lỗi mới thì không chép vào inbox; báo anh kèm bảng kết quả.
+
+## Bước 1: chạy script
+
+```
+python <thư mục skill>/scripts/kiem_brief.py <brief.md> --repo <thu_muc.repo_prism> --commit <hash> --giai-doan ban-giao
+```
+
+Ghi rõ lệnh chạy trong shell nào theo `may.shell` của hồ sơ. Lưu kết quả nguyên văn vào thư mục bàn giao của việc: `kiem/linter-lan-<n>.md`.
+
+Kết quả mỗi dòng là một trong: ĐẠT, LỖI, CẦN XÉT, CẢNH BÁO, KHÔNG KIỂM ĐƯỢC. Script không thay được 16 dòng tự kiểm của mẫu brief: dòng nào script ghi KHÔNG KIỂM ĐƯỢC hoặc không phủ thì Vision tự kiểm ở bước 2.
+
+| Mã | Script kiểm | Ứng với |
+|---|---|---|
+| K01 | Front matter đủ trường; bàn giao thì status Đã chốt và có commit ghim | Tự kiểm: đã ghim commit mới nhất |
+| K02 | Đủ mục 0–16 | Khung mẫu brief |
+| K03 | Không mã tạm, không chữ giống mã | check-ids, PROP-9 |
+| K04 | Mọi mã nhắc tới có trong repo | check-ids |
+| K05 | Kịch bản không "chờ ...", không chi tiết kỹ thuật, có Happy | Tự kiểm: không còn "chờ SA", không mã lỗi kỹ thuật |
+| K06 | Đếm nhãn Industry Lens | PROD-5 |
+| K07 | Ngoài phạm vi có nhãn | PROD-6 |
+| K08 | KPI đủ số, thiếu thì có Open Risk | PROD-2 |
+| K09 | Liệt kê câu hỏi chặn sprint và dòng Must chưa ghi "Chưa sẵn sàng" | PROD-1 |
+| K10 | Khối đang dẫn tới mã bị chạm mà §16 chưa có; pack DRAFT trùng mã | SEM-1, XS-1 |
+| K11 | Không ảnh, không dẫn chiếu mơ hồ, không phần khám phá | File tự đứng được |
+| K12 | Sprint đích thống nhất | Phân loại "Conflicting" lúc import |
+
+## Bước 2: Vision tự đối chiếu 8 dòng
+
+Đọc effective truth tại commit đã ghim (git chỉ đọc). Với mỗi dòng, ghi ĐẠT hoặc chỗ lệch kèm mã và đường dẫn file.
+
+1. **§16 đủ mã.** Với mỗi hành vi bị đổi: mọi BR, AC, US đang mô tả hành vi đó, và mọi dòng khác của cùng BR. Xét từng khối script liệt kê ở K10: còn mô tả hành vi cũ thì thêm vào §16, chỉ dẫn chiếu thì ghi lý do bỏ qua.
+2. **§16 đối chiếu pack DRAFT đang mở và dải mã đang giữ.** Lấy danh sách nhánh remote đang giữ dải mã từ phiếu chuẩn bị của Bot PRISM.
+3. **§15.3 với §5.** Story Must phụ thuộc câu chặn sprint đã ghi "Chưa sẵn sàng"; câu đã có trả lời thì brief đã cập nhật, không còn nhánh hành vi cũ.
+4. **Front matter khớp §15**; mốc thời gian trong quy tắc khớp kịch bản (ví dụ "sau 7 ngày" và "từ ngày thứ 7" là lệch); điều kiện thời gian nói rõ sự kiện nào được tính.
+5. **Persona** ở §13 có trong danh sách persona của effective truth; phạm vi áp nói rõ từng cách tích hợp.
+6. **Vòng đời** có trạng thái sau sự kiện lỗi hoặc bị từ chối; luồng có nhánh lỗi khi gọi hệ thống ngoài; tên trạng thái mới có trong vòng đời chung.
+7. **Kịch bản** mỗi cái một hành động, nhãn Happy / Alt / Edge / Error đúng, không bỏ thao tác xác nhận ở giữa; luật nào cũng có kịch bản và câu chữ.
+8. **KPI** đủ số nền, mục tiêu, mốc, người đo; thêm FR hoặc US vào Epic có sẵn thì nêu dòng Product Traceability Map cần thêm (PROD-4).
+
+Cộng thêm các dòng của "Tự kiểm trước khi bàn giao" trong mẫu brief mà hai bước trên chưa phủ: không trái NFR, ADR; khớp story đang triển khai và design đã duyệt; từ dùng thống nhất; câu hỏi chặn đã đóng hết hoặc đã gắn "Chưa sẵn sàng".
+
+## Bước 3: phân loại và xử lý
+
+| Loại | Ví dụ | Vision làm gì |
+|---|---|---|
+| Tự sửa | Thiếu nhãn ngoài phạm vi, đếm nhãn lệch, chữ giống mã, dẫn chiếu mơ hồ, mốc ghi hai cách mà front matter đã phân xử | Sửa thẳng vào file `_NHAP`, liệt kê trong báo cáo |
+| Đề xuất, anh duyệt | Mã bị sót ở §16 (đề xuất "sửa theo brief"), persona ngoài danh sách, KPI thiếu số nền (sửa hay chấp nhận ghi Open Risk) | Gom vào lô hỏi, mỗi câu có phương án và nguồn |
+| Anh quyết | Đụng pack DRAFT của người khác (đi tiếp hay hoãn), ca biên, vòng đời chưa định nghĩa, chặn sprint hay hoãn | Gom vào lô hỏi, nêu phương án, không tự chọn |
+
+Sau lần 2, brief đã chốt mà phải sửa thì sửa bản `_v0.x` thành bản mới (`_v0.x+1`), bản cũ vào `_cu/`, và anh chốt lại trước khi chép.
+
+## Đầu ra
+
+Báo cáo ngắn cho anh: mở đầu một câu (đạt hay không, mấy chỗ cần anh), bảng kết quả, danh sách đã tự sửa, lô câu hỏi nếu có. Đường dẫn file kết quả trong `kiem/`.
+
+## Ghi nhận để cải tiến
+
+Mỗi khi PRISM vẫn hỏi một câu mà linter lẽ ra chặn được, ghi một dòng đề xuất vào `LESSONS.md` của Vision (anh duyệt). Lần thứ hai cùng loại thì đề xuất thêm một bước kiểm vào script (luật chung số 12).
