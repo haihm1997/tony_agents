@@ -35,12 +35,14 @@ Cài lên máy chạy dự án: xem [CAI-DAT.md](CAI-DAT.md).
 
 ## Trạng thái
 
-03/12/2026: đã dựng đợt 1, chờ chạy thử trên máy công ty.
+03/12/2026: đã dựng đợt 1 và đợt 2, chờ chạy thử trên máy công ty.
 
 | Bot | Skill | Ghi chú |
 |---|---|---|
 | Vision | `vision-viet-brief`, `vision-kiem-brief` (có script linter), `vision-xu-ly-cau-hoi`, `vision-chay-vong` | Coordinator của vòng bàn giao |
 | Bot PRISM | `bot-prism-van-hanh` (script kiểm `git status`, so blocker), `bot-prism-commit-cuc-bo` (script kiểm message) | Worker; commit cục bộ, không push |
+| Foreign Minister | `fm-gom-cau-hoi` (script lọc comment), `fm-soan-tra-loi`, `fm-soat-dor` (Checklist DoR bản 0, script soát story), `fm-dang-jira` | Đăng Jira chỉ sau khi anh duyệt từng comment |
+| Karen · Giữ sổ | `karen-ghi-so` (cấu trúc 4 sổ, script kiểm lô), `karen-doi-chieu`, `karen-trang-tong-hop` | Bot duy nhất ghi Notion; mỗi lô anh duyệt một lần |
 | Dùng chung | `ban-giao-bot` | Phiếu, nhật ký, trạng thái vòng; gửi qua orchestration của Orca, dự phòng bằng file |
 
-Chưa dựng trong đợt 1: Happy Hogan · Giám khảo bản nhẹ (chấm 85/100). Bước tiếp theo: anh cài theo CAI-DAT.md, gửi danh sách Epic chạy thử.
+Chưa dựng: Happy Hogan · Giám khảo bản nhẹ (dời sau lần chạy thử đầu). Bước tiếp theo: anh cài theo CAI-DAT.md, gửi danh sách Epic chạy thử, duyệt Checklist DoR bản 0.
