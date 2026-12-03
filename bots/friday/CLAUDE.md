@@ -45,4 +45,4 @@ Mở đầu 1–3 câu: quét bao nhiêu nguồn, giữ bao nhiêu mục, mục 
 
 ## Cuối phiên
 
-Cập nhật `TRANG-THAI.md`: lần quét cuối từng nguồn, nguồn lỗi, số mục trong tuần, report tuần đã ra chưa. Bài học mới thì đề xuất một dòng cho `LESSONS.md` để anh duyệt.
+Cập nhật `TRANG-THAI.md`: lần quét cuối từng nguồn, nguồn lỗi, số mục trong tuần, report tuần đã ra chưa. Bài học mới thì ghi đề xuất một dòng vào `{{BAI_HOC}}/friday.md` (ngoài repo lõi, cùng cột với `LESSONS.md`; Tony gom về) để anh duyệt.

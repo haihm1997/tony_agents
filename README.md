@@ -13,10 +13,11 @@ Repo này là **lớp lõi**: luật chung, quy ước, khung từng bot và m�
 | `bots/` | Mỗi bot một thư mục: CLAUDE.md, skill, mẫu. Tạo dần theo từng đợt dựng. |
 | `profiles/` | Mẫu hồ sơ dự án (`profiles/_mau/`). Hồ sơ đã điền của dự án thật nằm ngoài repo. |
 | `skills/` | Skill dùng chung cho mọi bot, hiện có `ban-giao-bot` (giao thức bàn giao). |
-| `kit/` | Lệnh cài `cai_dat.py`: kiểm hồ sơ, sinh CLAUDE.md, chép skill. |
+| `kit/` | Lệnh cài `cai_dat.py` (kiểm hồ sơ, sinh CLAUDE.md, chép skill), `cap_nhat.py` (kéo bản mới và cài lại), `migrate_ho_so.py`, `phien_ban.py`, `orca_bot.py`. |
 | `tests/` | Test trên dữ liệu giả: `python -m unittest discover -s tests -v`. |
 
 Cài lên máy chạy dự án: xem [CAI-DAT.md](CAI-DAT.md).
+Cập nhật kit về sau trên mọi máy (một lệnh `kit/cap_nhat.py`, phiên bản và nhật ký thay đổi): xem [CAP-NHAT.md](CAP-NHAT.md). Phiên bản hiện tại ở `VERSION`, thay đổi ở [CHANGELOG.md](CHANGELOG.md).
 Đưa Jarvis, Friday, Foreign Minister, Pepper Potts lên mục Bots của Orca và nối Slack: xem [CAI-DAT-ORCA-BOT.md](CAI-DAT-ORCA-BOT.md).
 
 ## Đội bot

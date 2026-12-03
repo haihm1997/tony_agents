@@ -21,7 +21,10 @@ Hai lệnh:
           .claude/settings.json khi friday.agent = claude (dự phòng). Tony (bot) nạp qua CLAUDE.local.md ở gốc
           repo lõi (thu_muc.tony), file đã nằm trong .gitignore.
         - Chép skill của dùng chung và của các bot đang bật vào ~/.claude/skills/.
-        - Tạo thư mục bàn giao.
+        - Tạo thư mục bàn giao và thư mục bài học (thu_muc.bai_hoc, ngoài repo lõi).
+        - Ghi dấu đã cài ~/.claude/tony-agents/<du_an>/da-cai.json (phiên bản kit, commit, thư mục bot) và thêm
+          hook SessionStart "phien_ban.py nhac" vào ~/.claude/settings.json (giữ nguyên mọi thứ khác, sao lưu một lần
+          ở settings.json.truoc-tony-agents; tắt bằng nhac_ban_moi: false). Cập nhật kit về sau: kit/cap_nhat.py.
 
 Không ghi đè file không do kit sinh ra; gặp file như vậy thì ghi bản mới cạnh nó và báo.
 Không chạy lệnh git ghi, không đụng file nào khác trong repo PRISM.
@@ -41,6 +44,9 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 KIT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import migrate_ho_so  # noqa: E402
+import phien_ban  # noqa: E402
 DAU_SINH = "<!-- sinh bởi tony_agents/kit/cai_dat.py; sửa mẫu trong repo lõi rồi chạy lại lệnh cài -->"
 DAU_SKILL = ".tony-agents"
 # bot (khoá trong bot_bat) → (thư mục bot trong kit, mặc định bật khi hồ sơ không ghi)
@@ -193,6 +199,14 @@ def file_model(hs: dict, bot: str) -> Path | None:
     return None
 
 
+def thu_muc_bai_hoc(hs: dict) -> Path:
+    """Nơi bot ở máy dự án ghi đề xuất bài học: ngoài repo lõi, để repo ở máy này chỉ kéo về, không sửa."""
+    rieng = str(lay(hs, "thu_muc.bai_hoc")).strip()
+    if rieng:
+        return Path(rieng)
+    return Path(str(lay(hs, "thu_muc.phase0"))).parent / f"{lay(hs, 'du_an')}-bai-hoc"
+
+
 def thu_muc_ban_giao(hs: dict) -> Path:
     bg = lay(hs, "thu_muc.ban_giao")
     return Path(bg) if bg else Path(lay(hs, "thu_muc.phase0")) / "_ban-giao"
@@ -209,6 +223,17 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
     co_prism = bool(lay(hs, "co_prism", False))
     for k in TRUONG_BAT_BUOC + (TRUONG_PRISM if co_prism else []):
         ghi(f"Trường {k}", bool(str(lay(hs, k)).strip()), "" if str(lay(hs, k)).strip() else "đang trống")
+
+    pb_hs = migrate_ho_so.phien_ban(hs)
+    if pb_hs > migrate_ho_so.PHIEN_BAN_HO_SO:
+        ghi("Hồ sơ theo phiên bản kit", False,
+            f"hồ sơ bản {pb_hs}, kit chỉ hiểu tới bản {migrate_ho_so.PHIEN_BAN_HO_SO}: kéo bản kit mới hơn")
+    else:
+        ghi("Hồ sơ theo phiên bản kit", pb_hs == migrate_ho_so.PHIEN_BAN_HO_SO or None,
+            f"bản {pb_hs}" + ("" if pb_hs == migrate_ho_so.PHIEN_BAN_HO_SO else
+                              f", kit dùng bản {migrate_ho_so.PHIEN_BAN_HO_SO}: chạy kit/cap_nhat.py hoặc kit/migrate_ho_so.py"))
+    bh = thu_muc_bai_hoc(hs)
+    ghi("Thư mục bài học nằm ngoài repo lõi", not nam_trong(bh, str(KIT)), str(bh))
 
     try:
         duong_dan_ho_so.resolve().relative_to(KIT)
@@ -362,6 +387,7 @@ def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path) -> str:
         "{{TEN_DU_AN}}": str(lay(hs, "ten_hien_thi")),
         "{{HO_SO}}": ho_so.resolve().as_posix(),
         "{{KIT}}": KIT.as_posix(),
+        "{{BAI_HOC}}": thu_muc_bai_hoc(hs).as_posix(),
     }
     for k, v in thay.items():
         noi_dung = noi_dung.replace(k, v)
@@ -426,6 +452,25 @@ class KeHoach:
             p.mkdir(parents=True, exist_ok=True)
 
 
+def ten_bot(bot: str) -> str:
+    return {"vision": "Vision", "bot_prism": "Bot PRISM", "tony": "Tony"}.get(bot) or BOT_RIENG[bot]
+
+
+def thu_muc_da_cai(hs: dict) -> list[Path]:
+    """Thư mục làm việc của các bot đang bật: hook nhắc bản mới chỉ lên tiếng trong các thư mục này."""
+    ds = []
+    for bot in BOT:
+        if not bot_bat(hs, bot) or bot == "tony":   # Tony sửa chính repo lõi: VERSION đổi liên tục, không nhắc
+            continue
+        if bot == "vision":
+            ds.append(Path(str(lay(hs, "thu_muc.phase0"))))
+        elif bot == "bot_prism":
+            ds.append(Path(str(lay(hs, "thu_muc.repo_prism"))))
+        else:
+            ds.append(thu_muc_bot(hs, bot))
+    return ds
+
+
 def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
     kh = KeHoach(that)
     du_an = str(lay(hs, "du_an")).strip()
@@ -474,8 +519,15 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
         if not model or f is None:
             continue
         if f.exists():
-            kh.canh_bao.append(f"{f} đã có: lệnh cài không sửa. Model hồ sơ chọn cho {bot} là '{model}', "
-                               f"anh tự thêm \"model\": \"{model}\" nếu muốn")
+            try:
+                hien = json.loads(f.read_text(encoding="utf-8")).get("model", "")
+            except (ValueError, AttributeError, OSError):
+                hien = ""
+            if hien == model:
+                kh.buoc.append(f"giữ nguyên  {f} (model {model})")
+            else:
+                kh.canh_bao.append(f"{f} đã có: lệnh cài không sửa. File ghi '{hien or 'không có'}', hồ sơ chọn "
+                                   f"cho {bot} là '{model}': anh tự sửa \"model\": \"{model}\" nếu muốn")
         else:
             kh.tao_neu_chua_co(f, json.dumps({"model": model}, ensure_ascii=False, indent=2) + "\n")
         if ghi_chu:
@@ -493,6 +545,16 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
                 kh.chep_skill(nguon, home / ".agents" / "skills" / nguon.name)
 
     kh.tao_thu_muc(thu_muc_ban_giao(hs))
+    kh.tao_thu_muc(thu_muc_bai_hoc(hs))
+
+    # dấu đã cài và hook nhắc bản mới (CAP-NHAT.md)
+    kh.buoc.append(f"ghi dấu    {phien_ban.file_da_cai(home, du_an)} (kit {phien_ban.doc_phien_ban(KIT)})")
+    if that:
+        phien_ban.ghi_da_cai(home, du_an, **phien_ban.dau_cai_moi(
+            KIT, ho_so, thu_muc_da_cai(hs), [ten_bot(b) for b in BOT if bot_bat(hs, b)]))
+    if lay(hs, "nhac_ban_moi", True) is not False:
+        bao = phien_ban.them_hook(home / ".claude" / "settings.json", phien_ban.lenh_hook(KIT), that)
+        (kh.canh_bao if bao.startswith("CẢNH BÁO") else kh.buoc).append(bao.removeprefix("CẢNH BÁO "))
 
     print(("ĐÃ CÀI" if that else "KẾ HOẠCH (chưa ghi gì; thêm --that để ghi thật)") + f" cho dự án {du_an}:\n")
     for b in kh.buoc:

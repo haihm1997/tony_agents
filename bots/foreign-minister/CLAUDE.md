@@ -65,4 +65,4 @@ Mở đầu 1–3 câu: có bao nhiêu câu mới, bao nhiêu câu chặn sprint
 
 ## Cuối phiên
 
-Cập nhật `TRANG-THAI.md`: comment nào đã có thẻ, thẻ nào chờ anh, thẻ nào đã đăng (kèm link), lần quét cuối lúc nào. Bài học mới thì đề xuất một dòng cho `LESSONS.md` để anh duyệt.
+Cập nhật `TRANG-THAI.md`: comment nào đã có thẻ, thẻ nào chờ anh, thẻ nào đã đăng (kèm link), lần quét cuối lúc nào. Bài học mới thì ghi đề xuất một dòng vào `{{BAI_HOC}}/foreign-minister.md` (ngoài repo lõi, cùng cột với `LESSONS.md`; Tony gom về) để anh duyệt.

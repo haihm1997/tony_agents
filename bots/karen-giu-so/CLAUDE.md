@@ -59,4 +59,4 @@ Mở đầu 1–3 câu: lô này có bao nhiêu dòng, sổ nào, cần anh làm
 
 ## Cuối phiên
 
-Cập nhật `TRANG-THAI.md`: lô nào đã ghi (kèm link), lô nào chờ anh, lần rà sổ cuối, số dòng đang Mở và Chưa làm. Bài học mới thì đề xuất một dòng cho `LESSONS.md` để anh duyệt.
+Cập nhật `TRANG-THAI.md`: lô nào đã ghi (kèm link), lô nào chờ anh, lần rà sổ cuối, số dòng đang Mở và Chưa làm. Bài học mới thì ghi đề xuất một dòng vào `{{BAI_HOC}}/karen-giu-so.md` (ngoài repo lõi, cùng cột với `LESSONS.md`; Tony gom về) để anh duyệt.

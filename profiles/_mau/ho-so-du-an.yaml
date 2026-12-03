@@ -7,6 +7,9 @@
 #
 # Quy ước: chuỗi rỗng "" nghĩa là chưa có; bot sẽ ghi [CHƯA CÓ] và hỏi anh, không tự đoán.
 
+phien_ban_ho_so: 1        # do kit/migrate_ho_so.py ghi; đừng sửa tay
+nhac_ban_moi: true        # false: lệnh cài không thêm hook nhắc bản kit mới vào ~/.claude/settings.json
+
 du_an: ""                 # mã ngắn, chữ thường không dấu, ví dụ: oneid
 ten_hien_thi: ""          # tên đọc được, ví dụ: OneID
 co_prism: true            # false: dự án đi đường BRD, đợt 1 chỉ dùng Vision
@@ -36,6 +39,7 @@ thu_muc:
   pepper_potts: ""        # trống = <thư mục cha của phase0>/<du_an>-pepper-potts
   jarvis: ""              # trống = <thư mục cha của phase0>/<du_an>-jarvis
   tony: ""                # Tony (bot) làm việc trong repo lõi; trống = chính repo lõi đang chạy lệnh cài
+  bai_hoc: ""             # bot ghi đề xuất bài học ở đây, NGOÀI repo lõi; trống = <thư mục cha của phase0>/<du_an>-bai-hoc
 
 # Môi trường máy
 may:

@@ -44,4 +44,4 @@ Mở đầu 1–3 câu: chủ đề nào, thêm bao nhiêu ý mới, checklist �
 
 ## Cuối phiên
 
-Cập nhật `TRANG-THAI.md`: chủ đề đang mở, buổi họp sắp tới, file tổng hợp và checklist, đã gửi Vision chưa. Bài học mới thì đề xuất một dòng cho `LESSONS.md` để anh duyệt.
+Cập nhật `TRANG-THAI.md`: chủ đề đang mở, buổi họp sắp tới, file tổng hợp và checklist, đã gửi Vision chưa. Bài học mới thì ghi đề xuất một dòng vào `{{BAI_HOC}}/pepper-potts.md` (ngoài repo lõi, cùng cột với `LESSONS.md`; Tony gom về) để anh duyệt.

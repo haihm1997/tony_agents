@@ -10,8 +10,10 @@ Luật chung 12: lỗi lặp lại thành luật cứng. Lần 1 sửa skill, l�
 ## Bước 1: gom
 
 ```
-python scripts/gom_bai_hoc.py --kit . [--de-xuat <thư mục de-xuat-luat của Happy Hogan>] [--them <file .md anh đưa>]
+python scripts/gom_bai_hoc.py --kit . [--bai-hoc <thư mục bài học của dự án>] [--de-xuat <thư mục de-xuat-luat của Happy Hogan>] [--them <file .md anh đưa>]
 ```
+
+Bot ở máy chạy dự án không sửa `LESSONS.md` trong repo (luật chung 13): chúng ghi đề xuất vào thư mục bài học của dự án (hồ sơ `thu_muc.bai_hoc`, mặc định `<cha của phase0>/<du_an>-bai-hoc/<thư mục bot>.md`). Cùng máy thì trỏ `--bai-hoc` thẳng vào đó; khác máy thì anh chép thư mục sang. Dòng nào anh duyệt thì chép (đã viết lại bằng ký hiệu) vào `bots/<bot>/LESSONS.md` trong nhánh sửa.
 
 Script đọc bảng trong mọi `bots/*/LESSONS.md`, liệt kê dòng **chưa có** cột "Đã thành luật ở đâu", nhóm các dòng giống nhau (cùng bot hay khác bot), và báo dòng lộ dữ liệu (email, số điện thoại, mã Jira dạng thật). Đề xuất luật cứng của Happy Hogan (`de-xuat-luat/*.md` trên máy dự án) và dòng sổ "Cải tiến cách làm" anh dán vào được đọc như bài học mới.
 
@@ -36,5 +38,6 @@ Một bảng cho cả lô: bài học · bot · lần · file sẽ sửa · lo�
 2. Sửa đúng các dòng anh duyệt. Script mới có test trong `tests/` và dữ liệu giả trong `tests/du-lieu-gia/<bot>/`.
 3. Chạy `python -m unittest discover -s tests` và `python bots/tony/skills/tony-soat-doi/scripts/soat_kit.py --kit .`. Đỏ thì sửa, không commit.
 4. Điền cột "Đã thành luật ở đâu" của từng dòng LESSONS đã xử lý.
-5. Commit cục bộ, message tiếng Việt: `Bài học <ngày>: <tóm tắt>`. Không push.
-6. Báo anh: nhánh, số commit, việc của anh (push, mở PR, merge), và nhắc chạy lại lệnh cài trên máy dự án để skill mới được chép.
+5. Tăng `VERSION` và thêm mục đầu `CHANGELOG.md` theo quy ước ở đầu file đó (số nhỏ khi hồ sơ không đổi; số lớn khi hồ sơ phải đổi, kèm bước migrate trong `kit/migrate_ho_so.py` và test). Ghi đủ ba dòng Hồ sơ, Mở chat mới, Anh làm tay.
+6. Commit cục bộ, message tiếng Việt: `Bài học <ngày>: <tóm tắt>`. Không push.
+7. Báo anh: nhánh, số commit, phiên bản mới, việc của anh (push, mở PR, merge). Sau khi merge, mỗi máy chạy `kit/cap_nhat.py --ho-so <hồ sơ> --that` (CAP-NHAT.md).

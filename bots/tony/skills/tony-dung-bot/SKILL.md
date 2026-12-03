@@ -46,4 +46,4 @@ Quy tắc viết:
 
 ## Kiểm và commit
 
-`python -m unittest discover -s tests` xanh, `soat_kit.py --kit .` không LỖI, rồi commit cục bộ trên nhánh theo `tony-ra-bai-hoc` bước 4. Anh push, mở PR, merge.
+`python -m unittest discover -s tests` xanh, `soat_kit.py --kit .` không LỖI, tăng `VERSION` và ghi `CHANGELOG.md` (bot mới thêm trường hồ sơ có mặc định: số nhỏ), rồi commit cục bộ trên nhánh theo `tony-ra-bai-hoc` bước 4. Anh push, mở PR, merge.

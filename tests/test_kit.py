@@ -48,6 +48,8 @@ kiem_tong_hop = nap("kiem_tong_hop", GOC / "bots/pepper-potts/skills/pepper-tong
 dinh_tuyen = nap("dinh_tuyen", GOC / "bots/jarvis/skills/jarvis-nhan-viec/scripts/dinh_tuyen.py")
 gom_bai_hoc = nap("gom_bai_hoc", GOC / "bots/tony/skills/tony-ra-bai-hoc/scripts/gom_bai_hoc.py")
 soat_kit = nap("soat_kit", GOC / "bots/tony/skills/tony-soat-doi/scripts/soat_kit.py")
+phien_ban = nap("phien_ban", GOC / "kit/phien_ban.py")
+migrate_ho_so = nap("migrate_ho_so", GOC / "kit/migrate_ho_so.py")
 DL_FM = DL / "foreign-minister"
 DL_KAREN = DL / "karen"
 DL_HH = DL / "happy-hogan"
@@ -749,7 +751,8 @@ class TestOrcaBot(unittest.TestCase):
         return n
 
     def chay(self, *them):
-        return im_lang(orca_bot.main, ["--ho-so", str(self.hs), "--thu-muc-bots", str(self.bots), *them])
+        return im_lang(orca_bot.main, ["--ho-so", str(self.hs), "--thu-muc-bots", str(self.bots),
+                                       "--home", str(self.tam / "home"), *them])
 
     def test_mau_soul_dien_du_va_doan_dau_la_mo_ta(self):
         hs = cai_dat.doc_ho_so(self.hs)
@@ -788,6 +791,272 @@ class TestOrcaBot(unittest.TestCase):
 
     def test_mau_ho_so_co_orca_bot(self):
         self.assertEqual(cai_dat.lay(cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml"), "orca_bot", None), [])
+
+
+
+class TestPhienBan(unittest.TestCase):
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        shutil.rmtree(self.tam, ignore_errors=True)
+
+    def test_version_khop_muc_dau_changelog(self):
+        pb = phien_ban.doc_phien_ban(GOC)
+        muc = phien_ban.changelog(GOC, "0", pb)
+        self.assertTrue(muc)
+        self.assertEqual(muc[0][0], pb)
+        for _, nd in muc:
+            for dong in ("**Hồ sơ:**", "**Mở chat mới:**", "**Anh làm tay:**"):
+                self.assertIn(dong, nd)
+
+    def test_changelog_chi_lay_khoang_giua(self):
+        log = "# Nhật ký\n\n## 1.2 — x\n\nc\n\n## 1.1 — x\n\nb\n\n## 1.0 — x\n\na\n"
+        self.assertEqual([p for p, _ in phien_ban.changelog(GOC, "1.0", "1.2", van_ban=log)], ["1.2", "1.1"])
+        self.assertEqual(phien_ban.changelog(GOC, "1.2", "1.2", van_ban=log), [])
+        self.assertLess(phien_ban.so("1.9"), phien_ban.so("1.10"))
+
+    def test_them_hook_giu_cai_dat_khac_va_khong_nhan_doi(self):
+        s = self.tam / "settings.json"
+        cu = {"model": "opus", "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "echo anh"}]}],
+                                         "Stop": [{"hooks": [{"type": "command", "command": "echo dung"}]}]}}
+        s.write_text(json.dumps(cu), encoding="utf-8")
+        self.assertIn("thêm hook", phien_ban.them_hook(s, "py phien_ban.py nhac", False))
+        self.assertEqual(json.loads(s.read_text(encoding="utf-8")), cu)          # xem trước không ghi
+        phien_ban.them_hook(s, "py phien_ban.py nhac", True)
+        phien_ban.them_hook(s, "py2 phien_ban.py nhac", True)                    # đổi python: thay, không thêm
+        moi = json.loads(s.read_text(encoding="utf-8"))
+        self.assertEqual(moi["model"], "opus")
+        self.assertEqual(moi["hooks"]["Stop"], cu["hooks"]["Stop"])
+        lenh = [h["command"] for n in moi["hooks"]["SessionStart"] for h in n["hooks"]]
+        self.assertEqual(lenh, ["echo anh", "py2 phien_ban.py nhac"])
+        self.assertIn("giữ nguyên", phien_ban.them_hook(s, "py2 phien_ban.py nhac", True))
+        self.assertEqual(json.loads((self.tam / "settings.json.truoc-tony-agents").read_text(encoding="utf-8")), cu)
+
+    def test_them_hook_json_hong_thi_khong_dong_vao(self):
+        s = self.tam / "settings.json"
+        s.write_text("{hỏng", encoding="utf-8")
+        self.assertTrue(phien_ban.them_hook(s, "x phien_ban.py nhac", True).startswith("CẢNH BÁO"))
+        self.assertEqual(s.read_text(encoding="utf-8"), "{hỏng")
+
+    def test_nhac_chi_trong_thu_muc_bot_va_khi_lech(self):
+        kit, home, bot = self.tam / "kit", self.tam / "home", self.tam / "du-an-vision"
+        (bot / "con").mkdir(parents=True)
+        kit.mkdir()
+        (kit / "VERSION").write_text("1.1\n", encoding="utf-8")
+        phien_ban.ghi_da_cai(home, "da", phien_ban="1.0", kit=kit.as_posix(), thu_muc=[bot.resolve().as_posix()],
+                             ho_so="/hs.yaml", python="python3")
+        cau = phien_ban.nhac(home, bot / "con")
+        self.assertIn("1.0", cau)
+        self.assertIn("1.1", cau)
+        self.assertIn("cap_nhat.py --ho-so /hs.yaml --that", cau)
+        self.assertEqual(phien_ban.nhac(home, self.tam), "")                    # ngoài thư mục bot: im lặng
+        phien_ban.ghi_da_cai(home, "da", phien_ban="1.1")
+        self.assertEqual(phien_ban.nhac(home, bot), "")                          # đã cài đúng bản
+        phien_ban.ghi_da_cai(home, "da", thu_muc=[], thu_muc_orca=[bot.resolve().as_posix()], phien_ban="1.0")
+        self.assertIn("1.1", phien_ban.nhac(home, bot))                          # nhà Orca Bot cũng được nhắc
+
+    def test_hook_khong_bao_gio_loi(self):
+        from unittest import mock
+        with mock.patch("sys.stdin", io.StringIO('{"cwd": "/"}')):
+            rc, ra = im_lang(phien_ban.main, ["nhac", "--home", str(self.tam / "khong-co")])
+        self.assertEqual((rc, ra), (0, ""))
+
+
+class TestMigrateHoSo(unittest.TestCase):
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.hs = self.tam / "ho-so" / "da.yaml"
+        self.hs.parent.mkdir()
+
+    def tearDown(self):
+        shutil.rmtree(self.tam, ignore_errors=True)
+
+    def test_nang_ban_0_giu_chu_thich_va_sao_luu(self):
+        goc = "# hồ sơ của anh\n# dòng hai\n\ndu_an: da   # mã\nthu_muc:\n  phase0: '/x'\n"
+        self.hs.write_text(goc, encoding="utf-8")
+        rc, bao = migrate_ho_so.migrate(self.hs, that=False)
+        self.assertEqual(rc, 0)
+        self.assertEqual(self.hs.read_text(encoding="utf-8"), goc)              # xem trước không ghi
+        rc, bao = migrate_ho_so.migrate(self.hs, that=True)
+        moi = self.hs.read_text(encoding="utf-8")
+        self.assertTrue(moi.startswith("# hồ sơ của anh\n# dòng hai\n\nphien_ban_ho_so: 1"))
+        self.assertIn("du_an: da   # mã", moi)
+        hs = cai_dat.doc_ho_so(self.hs)
+        self.assertEqual(hs["phien_ban_ho_so"], migrate_ho_so.PHIEN_BAN_HO_SO)
+        self.assertEqual(hs["du_an"], "da")
+        self.assertEqual([p.read_text(encoding="utf-8") for p in (self.tam / "ho-so" / "_cu").iterdir()], [goc])
+        rc, bao = migrate_ho_so.migrate(self.hs, that=True)
+        self.assertIn("giữ nguyên", bao[0])
+
+    def test_ho_so_moi_hon_kit_thi_dung(self):
+        self.hs.write_text("phien_ban_ho_so: 99\ndu_an: da\n", encoding="utf-8")
+        rc, bao = migrate_ho_so.migrate(self.hs, that=True)
+        self.assertEqual(rc, 1)
+        self.assertIn("99", bao[0])
+
+    def test_moi_ban_deu_co_buoc(self):
+        self.assertEqual(sorted(migrate_ho_so.BUOC), list(range(migrate_ho_so.PHIEN_BAN_HO_SO)))
+        mau = cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml")
+        self.assertEqual(mau["phien_ban_ho_so"], migrate_ho_so.PHIEN_BAN_HO_SO)
+
+
+class TestCaiGhiDauVaHook(CoRepoGia):
+    def ho_so(self, them: str = "") -> Path:
+        p0 = self.tam / "phase0"
+        p0.mkdir(exist_ok=True)
+        hs = self.tam / "ho-so" / "du-an-gia.yaml"
+        hs.parent.mkdir(exist_ok=True)
+        hs.write_text(f"{them}du_an: du-an-gia\nten_hien_thi: Dự án giả\nco_prism: false\n"
+                      f"thu_muc:\n  phase0: '{p0.as_posix()}'\n"
+                      "bot_bat:\n  vision: true\n  karen: true\n", encoding="utf-8")
+        return hs
+
+    def test_cai_ghi_dau_hook_va_thu_muc_bai_hoc(self):
+        hs, home = self.ho_so("phien_ban_ho_so: 1\n"), self.tam / "home"
+        rc, ra = im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home)])
+        self.assertIn("ghi dấu", ra)
+        self.assertIn("thêm hook", ra)
+        self.assertFalse((home / ".claude/settings.json").exists())
+        rc, ra = im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertEqual(rc, 0, ra)
+        dau = phien_ban.doc_da_cai(home, "du-an-gia")
+        self.assertEqual(dau["phien_ban"], phien_ban.doc_phien_ban(GOC))
+        self.assertEqual(dau["bot"], ["Vision", "Karen · Giữ sổ"])
+        self.assertIn((self.tam / "phase0").resolve().as_posix(), dau["thu_muc"])
+        self.assertIn((self.tam / "du-an-gia-karen-giu-so").resolve().as_posix(), dau["thu_muc"])
+        cfg = json.loads((home / ".claude/settings.json").read_text(encoding="utf-8"))
+        self.assertIn("phien_ban.py\" nhac", cfg["hooks"]["SessionStart"][0]["hooks"][0]["command"])
+        bai_hoc = self.tam / "du-an-gia-bai-hoc"
+        self.assertTrue(bai_hoc.is_dir())
+        karen = (self.tam / "du-an-gia-karen-giu-so" / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn(f"{bai_hoc.as_posix()}/karen-giu-so.md", karen)
+        self.assertNotIn("{{", karen)
+        # model trong settings.json đã đúng: không báo thừa
+        rc, ra = im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertNotIn("anh tự sửa \"model\"", ra)
+        self.assertIn("giữ nguyên  hook", ra)
+
+    def test_tat_hook(self):
+        hs, home = self.ho_so("nhac_ban_moi: false\n"), self.tam / "home"
+        im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertFalse((home / ".claude/settings.json").exists())
+        self.assertTrue(phien_ban.file_da_cai(home, "du-an-gia").is_file())
+
+    def test_kiem_phien_ban_ho_so(self):
+        rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(self.ho_so())])
+        self.assertEqual(rc, 0, ra)
+        self.assertIn("migrate_ho_so.py", ra)                                     # bản 0: cảnh báo
+        rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(self.ho_so("phien_ban_ho_so: 99\n"))])
+        self.assertEqual(rc, 1)
+
+    def test_tony_gom_bai_hoc_ngoai_repo(self):
+        bh = self.tam / "du-an-gia-bai-hoc"
+        bh.mkdir()
+        (bh / "vision.md").write_text("| Ngày | Tình huống | Bài học | Đã thành luật ở đâu |\n|---|---|---|---|\n"
+                                      "| 03/12 | brief thiếu persona | kiểm persona trước khi chốt | |\n",
+                                      encoding="utf-8")
+        ds = gom_bai_hoc.gom(GOC, bai_hoc=[bh])
+        moi = [b for b in ds if b.nguon == str(bh / "vision.md")]
+        self.assertEqual([(b.bot, b.bai_hoc) for b in moi], [("vision", "kiểm persona trước khi chốt")])
+
+
+class TestCapNhat(unittest.TestCase):
+    """Chạy kit/cap_nhat.py thật trên một bản sao repo lõi có origin giả."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        nguon = self.tam / "nguon"
+        shutil.copytree(GOC, nguon, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc", "CLAUDE.local.md"))
+        git(nguon, "init", "-q", "-b", "main")
+        git(nguon, "add", "-A")
+        git(nguon, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "goc")
+        self.origin = self.tam / "origin.git"
+        subprocess.run(["git", "clone", "-q", "--bare", str(nguon), str(self.origin)], check=True)
+        self.nguon = nguon
+        self.kit = self.tam / "may" / "tony_agents"
+        subprocess.run(["git", "clone", "-q", str(self.origin), str(self.kit)], check=True)
+        self.home = self.tam / "home"
+        p0 = self.tam / "may" / "phase0"
+        p0.mkdir()
+        self.hs = self.tam / "may" / "local" / "da.yaml"
+        self.hs.parent.mkdir()
+        self.hs.write_text("# hồ sơ cũ, chưa có phiên bản\ndu_an: da\nten_hien_thi: Dự án giả\nco_prism: false\n"
+                           f"thu_muc:\n  phase0: '{p0.as_posix()}'\nbot_bat:\n  vision: true\n", encoding="utf-8")
+
+    def tearDown(self):
+        shutil.rmtree(self.tam, ignore_errors=True)
+
+    def chay(self, *ts: str) -> tuple[int, str]:
+        r = subprocess.run([sys.executable, str(self.kit / "kit/cap_nhat.py"), "--ho-so", str(self.hs),
+                            "--home", str(self.home), *ts], capture_output=True, text=True, encoding="utf-8")
+        return r.returncode, r.stdout + r.stderr
+
+    def phat_hanh(self, pb: str) -> None:
+        log = self.nguon / "CHANGELOG.md"
+        t = log.read_text(encoding="utf-8")
+        i = t.index("\n## ")
+        muc = (f"\n## {pb} — 04/12/2026\n\n- Vision kiểm thêm một bước.\n\n- **Hồ sơ:** không đổi.\n"
+               "- **Mở chat mới:** Vision.\n- **Anh làm tay:** bật thử bước mới.\n")
+        log.write_text(t[:i] + muc + t[i:], encoding="utf-8")
+        (self.nguon / "VERSION").write_text(pb + "\n", encoding="utf-8")
+        vision = self.nguon / "bots/vision/CLAUDE.md"
+        vision.write_text(vision.read_text(encoding="utf-8") + "\nBước mới.\n", encoding="utf-8")
+        git(self.nguon, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", pb)
+        git(self.nguon, "push", "-q", str(self.origin), "main")
+
+    def test_lan_dau_roi_ban_moi(self):
+        rc, ra = self.chay()
+        self.assertEqual(rc, 0, ra)
+        self.assertIn("XEM TRƯỚC", ra)
+        self.assertFalse(self.home.exists())
+        rc, ra = self.chay("--that")
+        self.assertEqual(rc, 0, ra)
+        self.assertIn("Vision (da)", ra)
+        self.assertIn("phien_ban_ho_so: 1", self.hs.read_text(encoding="utf-8"))  # đã migrate
+        pb = phien_ban.doc_phien_ban(GOC)
+        self.assertEqual(phien_ban.doc_da_cai(self.home, "da")["phien_ban"], pb)
+        rc, ra = self.chay()
+        self.assertIn("Đã mới nhất", ra)
+
+        self.phat_hanh("9.1")
+        cau = subprocess.run([sys.executable, str(self.kit / "kit/phien_ban.py"), "nhac", "--home", str(self.home)],
+                             input=json.dumps({"cwd": str(self.tam / "may" / "phase0")}), capture_output=True,
+                             text=True, encoding="utf-8").stdout
+        self.assertEqual(cau, "")                     # chưa fetch: hook không gọi mạng nên chưa biết
+        rc, ra = self.chay()
+        self.assertIn("bản mới: 9.1", ra)
+        self.assertIn("Vision kiểm thêm một bước", ra)
+        self.assertIn("bots/vision (1 file)", ra)
+        self.assertNotIn("Bước mới.", (self.tam / "may/phase0/CLAUDE.md").read_text(encoding="utf-8"))
+        rc, ra = self.chay("--that")
+        self.assertEqual(rc, 0, ra)
+        self.assertIn("bật thử bước mới", ra)
+        self.assertIn("Bước mới.", (self.tam / "may/phase0/CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertEqual(phien_ban.doc_da_cai(self.home, "da")["phien_ban"], "9.1")
+
+    def test_repo_bi_sua_thi_dung(self):
+        f = self.kit / "bots/vision/LESSONS.md"
+        f.write_text(f.read_text(encoding="utf-8") + "| x | y | z | |\n", encoding="utf-8")
+        rc, ra = self.chay("--that")
+        self.assertEqual(rc, 1)
+        self.assertIn("bots/vision/LESSONS.md", ra)
+        self.assertFalse(self.home.exists())
+
+    def test_sai_nhanh_thi_dung(self):
+        git(self.kit, "switch", "-q", "-c", "thu")
+        rc, ra = self.chay("--that")
+        self.assertEqual(rc, 1)
+        self.assertIn("switch main", ra)
+
+    def test_hook_nhac_sau_khi_keo_ma_chua_cai(self):
+        self.chay("--that")
+        self.phat_hanh("9.2")
+        git(self.kit, "pull", "-q", "--ff-only")       # kéo tay mà quên cài
+        cau = subprocess.run([sys.executable, str(self.kit / "kit/phien_ban.py"), "nhac", "--home", str(self.home)],
+                             input=json.dumps({"cwd": str(self.tam / "may" / "phase0")}), capture_output=True,
+                             text=True, encoding="utf-8").stdout
+        self.assertIn("repo đã có 9.2", cau)
 
 
 if __name__ == "__main__":
