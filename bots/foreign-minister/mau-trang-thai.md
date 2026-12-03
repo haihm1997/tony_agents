@@ -21,3 +21,13 @@ Id comment ghi trong dấu backtick để lần quét sau bỏ qua comment đã 
 
 | Ngày | Dòng đề xuất | Từ comment |
 |---|---|---|
+
+## Gói bàn giao dev
+
+| Việc | US | Vòng chấm | Điểm Giám khảo | Trạng thái (đang soạn / chờ chấm / chờ anh / đã lên Jira) | GOI.md |
+|---|---|---|---|---|---|
+
+## Question pack
+
+| File | Đầu mối | Số câu | Chặn sprint | Trạng thái (nháp / anh đã gửi / đã có trả lời) |
+|---|---|---|---|---|

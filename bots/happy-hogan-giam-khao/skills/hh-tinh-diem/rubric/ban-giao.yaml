@@ -1,0 +1,63 @@
+# Rubric chấm bàn giao dev — thang 100 điểm.
+# Nguồn: "Bộ Tiêu Chí Eval Chấm Điểm Đặc Tả & Bàn Giao Dev (AI Agents)", mục 3 và mục 4 (file của anh Tony).
+# Dùng cho hai thời điểm của bước 6:
+#   goi-story   = trước dev: story Jira + test case nháp (cổng đợt 3 trong bản thiết kế v0.6)
+#   ket-qua-dev = nghiệm thu: comment dev, PR, retest của QC, bằng chứng chạy thật (đúng nghĩa gốc của rubric)
+# "doc_cho" là cách đọc tiêu chí cho từng thời điểm (em suy luận, anh duyệt lại sau lần chạy thật).
+ten: ban-giao
+nguong: 85
+doi_tuong: [goi-story, ket-qua-dev]
+chan_cung:
+  tieu_chi_khong_duoc_0: [TC2]            # "bắt buộc có bằng chứng chạy kiểm chứng thực tế"
+  loi_nghiem_trong: [tien, trang-thai, bao-mat]
+tieu_chi:
+  - ma: TC1
+    ten: Đúng đặc tả và máy trạng thái
+    trong_so: 0.25
+    muc:
+      0: Sai luồng nghiệp vụ, sai trạng thái hoặc bỏ qua điều kiện chính của đặc tả.
+      5: Đúng luồng chính nhưng lệch ở một số nhánh trạng thái hoặc thao tác phân cấp.
+      10: Khớp 100% luồng nghiệp vụ, trạng thái và phân cấp thao tác theo đặc tả.
+    doc_cho:
+      goi-story: "AC chép nguyên văn từ bản hiệu lực của PRISM; mỗi tình huống trong Description dẫn tới AC; không thêm ý"
+      ket-qua-dev: "Hành vi dev và QC mô tả khớp AC nguyên văn, kể cả nhánh trạng thái"
+  - ma: TC2
+    ten: Bằng chứng kiểm chứng thực tế
+    trong_so: 0.25
+    muc:
+      0: Chỉ báo cáo đã xong hoặc nhận định cảm tính, không có bằng chứng chạy thật.
+      5: Có test một phần nhưng thiếu ảnh, video, log đối chiếu cho ca biên hoặc trạng thái lỗi.
+      10: Đủ bằng chứng chạy thật (log, response, trạng thái dữ liệu, ảnh hoặc video màn hình, đối soát).
+    doc_cho:
+      goi-story: "Mỗi AC có ít nhất một test case nháp, mỗi test case ghi bằng chứng cần nộp; ca Edge và Error có test case"
+      ket-qua-dev: "Retest của QC có môi trường, dữ liệu thử, bước, kết quả từng ca kèm ảnh hoặc log; ca lỗi có bằng chứng"
+  - ma: TC3
+    ten: Tuân thủ ràng buộc và chống lỗi
+    trong_so: 0.20
+    muc:
+      0: Vi phạm quy tắc tiền, trùng lặp, gây hồi quy hoặc chèn xử lý tạm che lỗi.
+      5: Đáp ứng phần lớn ràng buộc nhưng còn điểm chưa chặt hoặc thiếu log truy vết.
+      10: Tuân thủ đủ ràng buộc cứng, chống trùng lặp, sai lệch, không làm hỏng luồng ngoài phạm vi.
+    doc_cho:
+      goi-story: "Ràng buộc cứng của spec có trong Nguyên tắc chính và có AC; phần kèm sửa US cũ không làm lệch luồng khác"
+      ket-qua-dev: "Không có dấu hiệu hồi quy ở luồng cũ trong comment, retest; ràng buộc cứng có ca test đạt"
+  - ma: TC4
+    ten: Quy mô thay đổi và cấu trúc gọn
+    trong_so: 0.15
+    muc:
+      0: Sửa lan man ngoài vùng cho phép hoặc gộp quá nhiều thay đổi lớn khó kiểm soát.
+      5: Tương đối gọn nhưng có phần hơi lớn hoặc chưa tách bạch mục tiêu.
+      10: Chia nhỏ hợp lý theo mục tiêu, đúng phạm vi, dễ rà soát và hoàn tác.
+    doc_cho:
+      goi-story: "Một story một mục tiêu; phần chờ bên khác đã tách; mục Không làm trong ticket này rõ; không vượt giới hạn ký tự của trường"
+      ket-qua-dev: "PR hoặc commit dev nêu đúng phạm vi ticket; phần đổi spec lớn đã tách ticket riêng"
+  - ma: TC5
+    ten: Giao diện, phân quyền và bàn giao
+    trong_so: 0.15
+    muc:
+      0: Sai hiển thị, phân quyền dữ liệu hoặc thiếu ghi chú triển khai, cấu hình, tồn đọng.
+      5: Giao diện gần đúng nhưng còn thiếu chi tiết trạng thái, cảnh báo, ẩn thông tin nhạy cảm.
+      10: UI và phân quyền đúng đặc tả, thiết kế; hồ sơ bàn giao đủ lưu ý cấu hình và tồn đọng.
+    doc_cho:
+      goi-story: "Câu chữ hiển thị đủ cho từng trường lỗi, hết phiên, lỗi mạng; vai được phép ghi rõ; Còn chờ xác nhận và Tài liệu đầy đủ"
+      ket-qua-dev: "Ảnh màn hình khớp design đã duyệt; thông tin nhạy cảm được ẩn; dev ghi cấu hình và tồn đọng"

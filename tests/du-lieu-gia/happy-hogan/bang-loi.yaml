@@ -1,0 +1,14 @@
+doi_tuong: goi-story
+rubric: dac-ta
+che_do: du
+vong: 1
+file_duoc_cham: ""
+nguon_doi_chieu: []
+tieu_chi:
+  TC1: {muc: 7, loi: []}
+  TC2: {muc: 5, loi: []}
+  TC3:
+    muc: 10
+    loi:
+      - {vi_tri: "x", trich: "y", mo_ta: "z", loai_loi: "Lỗi Viết Hoa", nghiem_trong: tien}
+  TC4: {muc: 10, loi: []}

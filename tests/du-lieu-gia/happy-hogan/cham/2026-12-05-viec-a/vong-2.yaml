@@ -1,0 +1,20 @@
+doi_tuong: brief
+che_do: du
+vong: 2
+viec: 2026-12-05-viec-a
+bot_thuc_thi: vision
+file_duoc_cham: "phase0/EP-001_dang-nhap/brief_NHAP.md"
+nguon_doi_chieu: ["effective truth tại commit abc123"]
+tieu_chi:
+  TC1: {muc: 10, nhan_xet: "§16 đủ mã", loi: []}
+  TC2:
+    muc: 5
+    nhan_xet: "Vẫn thiếu trạng thái sau lỗi"
+    loi:
+      - vi_tri: "§9 Vòng đời"
+        trich: "Chờ xác nhận → Đã liên kết"
+        mo_ta: "Vẫn thiếu trạng thái khi đối tác từ chối"
+        loai_loi: vong-doi-thieu-trang-thai-loi
+  TC3: {muc: 10, nhan_xet: "ok", loi: []}
+  TC4: {muc: 10, nhan_xet: "Đã thêm Error", loi: []}
+  TC5: {muc: 10, nhan_xet: "ok", loi: []}

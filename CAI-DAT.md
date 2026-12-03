@@ -1,4 +1,4 @@
-# Cài lên máy chạy dự án: đợt 1 (Vision, Bot PRISM) và đợt 2 (Foreign Minister, Karen · Giữ sổ)
+# Cài lên máy chạy dự án: đợt 1 (Vision, Bot PRISM), đợt 2 (Foreign Minister, Karen · Giữ sổ) và đợt 3 (Happy Hogan · Giám khảo)
 
 Đọc trong 1 phút: kéo repo này về máy công ty, điền một hồ sơ dự án nằm ngoài repo, chạy lệnh cài (in kế hoạch trước, ghi thật sau), cài hai skill của Orca, bật orchestration, rồi mở Vision trong thư mục Phase 0. Từ đó anh chỉ nói chuyện với Vision; Vision tự giao việc cho Bot PRISM và chỉ dừng ở các cổng của anh.
 
@@ -157,6 +157,72 @@ Chạy lại bước 3 và bước 4. Lệnh cài thêm:
 
 Cổng qua đợt 2 (bản thiết kế v0.6): anh duyệt câu trả lời mà không phải viết lại; sổ khớp với các database Notion hiện có.
 
+## Đợt 3: Happy Hogan · Giám khảo, gói bàn giao dev, question pack, báo cáo tuần
+
+Đọc trong 1 phút: bật Happy Hogan trong hồ sơ, điền khối `giam_khao`, `story`, `bao_cao_tuan`, chạy lại lệnh cài, thêm thư mục Happy Hogan vào Orca. Từ đây brief của Vision và gói story Jira của Foreign Minister đi qua Giám khảo (rubric 100 điểm, ngưỡng 85) trước khi tới anh. Foreign Minister có thêm gói bàn giao dev và question pack; Karen có thêm báo cáo tuần.
+
+| Bot | Thêm gì | Skill |
+|---|---|---|
+| Happy Hogan · Giám khảo (mới) | Chấm brief (chế độ đủ hoặc nhẹ), PRD, gói story Jira + test case, kết quả dev lúc nghiệm thu; đề xuất luật cứng khi lỗi lặp | `hh-cham-dac-ta`, `hh-cham-ban-giao`, `hh-tinh-diem` |
+| Vision | Gửi brief cho Giám khảo trước khi trình anh chốt; cuối vòng gửi Foreign Minister phiếu soạn gói bàn giao | sửa `vision-kiem-brief`, `vision-chay-vong` |
+| Foreign Minister | Gói bàn giao dev (story qua skill của dự án, test case nháp, Giám khảo chấm); question pack theo đầu mối | `fm-goi-ban-giao`, `fm-question-pack` |
+| Karen · Giữ sổ | Báo cáo tuần theo mẫu v0.1 | `karen-bao-cao-tuan` |
+
+### 12. Kéo bản mới và sửa hồ sơ
+
+```powershell
+git -C C:\Users\<user>\tony_agents pull
+```
+
+Chép thêm vào hồ sơ dự án các khối mới từ `profiles\_mau\ho-so-du-an.yaml`: `thu_muc.happy_hogan`, `giam_khao`, `story`, `question_pack`, `bao_cao_tuan`. Rồi bật:
+
+```yaml
+bot_bat:
+  happy_hogan: true
+```
+
+**Việc anh làm ở bước này (OneID):**
+
+- [ ] `giam_khao.model`: model cho Happy Hogan. Rubric khuyến nghị giám khảo chạy cấu hình hoặc model khác bot thực thi; điền tên model anh muốn (lệnh cài ghi `.claude\settings.json` trong thư mục Happy Hogan). Bỏ trống thì Happy Hogan chạy model mặc định và `kiem` sẽ cảnh báo.
+- [ ] `giam_khao.cham_brief`: `du` (mặc định, là cổng trước khi anh chốt brief), `nhe` (chỉ tham khảo), hoặc `tat`. `giam_khao.cham_prd`: bật nếu anh muốn chấm cả proposal sau validate.
+- [ ] `story.skill_du_an: oneid-prism-to-jira-story` (skill anh đã có trên máy công ty; kiểm nó còn ở `~\.claude\skills\`).
+- [ ] `bao_cao_tuan.trang_bao_cao` và `bao_cao_tuan.trang_tom_tat_tuan`: link trang "Báo cáo tuần" và trang "Tóm tắt thay đổi tuần" trên Notion. `bao_cao_tuan.muc_tieu`: các mục tiêu anh báo leader.
+- [ ] `question_pack.dau_moi`: sửa danh sách đầu mối nếu OneID khác (mặc định Legal, SA, Security, Hệ thống phụ thuộc).
+- [ ] Đọc lướt cột `doc_cho` của hai rubric (`bots\happy-hogan-giam-khao\skills\hh-tinh-diem\rubric\`). Đây là phần em suy từ bộ tiêu chí eval của anh để chấm brief và story; thấy đọc lệch thì sửa thẳng trong yaml.
+
+### 13. Kiểm và cài lại
+
+Chạy lại bước 3 và bước 4. Lệnh cài thêm:
+
+| Việc | Ghi ở đâu |
+|---|---|
+| CLAUDE.md của Happy Hogan, thư mục `cham\`, `de-xuat-luat\`, `TRANG-THAI.md`, và `.claude\settings.json` khi có `giam_khao.model` | `thu_muc.happy_hogan` (mặc định `<du_an>-happy-hogan-giam-khao` cạnh thư mục Phase 0) |
+| Thư mục `goi-ban-giao\`, `question-pack\` | Thư mục Foreign Minister |
+| Thư mục `bao-cao-tuan\` | Thư mục Karen |
+| 6 skill mới, và bản mới của `vision-kiem-brief`, `vision-chay-vong`, `ban-giao-bot` | `~\.claude\skills\` |
+
+`TRANG-THAI.md` của Foreign Minister và Karen đã có thì lệnh cài không ghi đè, nên không có sẵn hai bảng mới (gói bàn giao, question pack, báo cáo tuần). Bot tự thêm bảng khi dùng lần đầu; muốn có ngay thì chép từ `mau-trang-thai.md` của bot đó.
+
+### 14. Orca
+
+1. Thêm thư mục Happy Hogan vào Orca, mở một phiên Claude Code, đặt tên pane đúng **Happy Hogan · Giám khảo**.
+2. Happy Hogan chỉ đọc repo PRISM, Jira, Notion. Nối MCP Jira hoặc Notion cho phiên này nếu muốn chấm nghiệm thu từ Jira; không cần quyền ghi.
+3. Automation báo cáo tuần (tuỳ chọn, tạo ở trạng thái tắt):
+   ```powershell
+   orca automations create --name "Karen báo cáo tuần" --trigger weekly --time 11:00 --prompt "Rà sổ theo karen-doi-chieu, rồi soạn báo cáo tuần theo karen-bao-cao-tuan, dừng chờ anh duyệt" --provider claude --workspace <thư mục Karen> --disabled
+   ```
+   Cờ lệnh kiểm lại bằng `orca skills get orca-cli`. Chọn thứ Sáu theo cách Orca cho phép đặt ngày trong tuần; giờ đặt sau job tóm tắt tuần 10:00.
+
+### 15. Chạy thử đợt 3
+
+1. Hỏi Happy Hogan: "Đọc hồ sơ dự án và tóm tắt vai của em, các cổng của anh." Kiểm đúng ngưỡng, đúng model.
+2. Với brief của Epic chạy thử: nói với Vision "chạy linter brief này". Kiểm Vision gửi phiếu `cham`, Happy Hogan trả bảng chấm có bằng chứng cho mọi điểm trừ, và `tinh_diem.py` tính ra cùng điểm.
+3. Nói với Foreign Minister "soạn gói bàn giao <US>". Kiểm cổng ready-for-dev, file `.story.md`, `.tc.md`, điểm Giám khảo, và `GOI.md`.
+4. Nói với Karen "soạn báo cáo tuần". Kiểm `kiem_bao_cao.py` đạt, mỗi số có nguồn, dài không quá một trang.
+5. Nói với Foreign Minister "soạn question pack cho Legal".
+
+Cổng qua đợt 3 (bản thiết kế v0.6): story Jira và test case qua rubric bàn giao 85/100; QC và Tech Lead hỏi lại ít hơn. Cách đo "hỏi lại ít hơn" anh chưa chọn; em đề xuất đếm số comment hỏi lại trên mỗi story trong 2 sprint trước và sau (Foreign Minister đếm được từ hàng đợi).
+
 ## Gỡ cài
 
-Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister và Karen, `<repo PRISM>\CLAUDE.local.md` (và dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.
+Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister, Karen và Happy Hogan (cùng `.claude\settings.json` của Happy Hogan), `<repo PRISM>\CLAUDE.local.md` (và dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.

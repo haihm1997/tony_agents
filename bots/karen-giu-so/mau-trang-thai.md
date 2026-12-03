@@ -20,3 +20,8 @@ Karen giữ file này, sửa tại chỗ. Lệnh cài chỉ tạo lần đầu, 
 
 | Trang | Epic hoặc PRD | Commit nguồn (know-house) | Link | Lúc ghi |
 |---|---|---|---|---|
+
+## Báo cáo tuần
+
+| Tuần | File nháp | Trạng thái (nháp / chờ anh / đã ghi Notion / đã gửi) | Link | Góp ý mẫu đã thành dòng Cải tiến |
+|---|---|---|---|---|

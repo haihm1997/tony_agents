@@ -1,0 +1,25 @@
+doi_tuong: goi-story
+che_do: du
+vong: 1
+viec: 2026-12-06-viec-b
+bot_thuc_thi: foreign-minister
+file_duoc_cham: "goi-ban-giao/2026-12-06-viec-b/JIRA-01.story.md"
+nguon_doi_chieu: ["US-010 tại commit abc123"]
+tieu_chi:
+  TC1: {muc: 10, nhan_xet: "AC nguyên văn", loi: []}
+  TC2: {muc: 10, nhan_xet: "Mỗi AC có test case", loi: []}
+  TC3:
+    muc: 5
+    nhan_xet: "Lộ dữ liệu"
+    loi:
+      - vi_tri: "Câu chữ hiển thị"
+        trich: "Hiện số điện thoại đầy đủ"
+        mo_ta: "Không che số điện thoại trên màn xác nhận"
+        loai_loi: lo-du-lieu-ca-nhan
+        nghiem_trong: bao-mat
+      - vi_tri: "Câu chữ hiển thị"
+        trich: "không có"
+        mo_ta: "Thiếu câu chữ khi mất mạng"
+        loai_loi: cau-chu-loi-thieu
+  TC4: {muc: 10, nhan_xet: "ok", loi: []}
+  TC5: {muc: 10, nhan_xet: "ok", loi: []}

@@ -1,0 +1,31 @@
+# Bảng chấm của Happy Hogan · Giám khảo. Mỗi lần chấm một file: cham/<việc>/vong-<n>.yaml
+# Không xoá, không sửa bảng của vòng đã gửi; chấm lại thì tạo vòng mới.
+doi_tuong: brief            # brief | prd (rubric dac-ta) · goi-story | ket-qua-dev (rubric ban-giao)
+rubric: dac-ta              # dac-ta | ban-giao; bỏ trống thì suy từ doi_tuong
+che_do: du                  # nhe | du
+vong: 1
+viec: "2026-12-05-ten-ngan" # trùng tên thư mục việc trong _ban-giao (hoặc thư mục của bot gửi)
+phieu: "<đường dẫn phiếu yêu cầu chấm>"
+bot_thuc_thi: vision        # vision | bot-prism | foreign-minister | karen
+file_duoc_cham: "<đường dẫn đầy đủ>"
+nguon_doi_chieu:            # chế độ đủ bắt buộc; ghi commit, ngày đọc
+  - "effective truth tại commit <hash>"
+tieu_chi:
+  TC1:
+    muc: 10                 # 0 | 5 | 10
+    nhan_xet: "Một câu vì sao ở mức này"
+    loi: []
+  TC2:
+    muc: 5
+    nhan_xet: "..."
+    loi:
+      - vi_tri: "§9 Vòng đời"
+        trich: "nguyên văn đoạn có lỗi, hoặc 'không có' khi thiếu hẳn"
+        mo_ta: "Thiếu trạng thái sau khi đối tác từ chối"
+        sua_de_xuat: "Thêm trạng thái ... và kịch bản Error"
+        loai_loi: vong-doi-thieu-trang-thai-loi   # chữ thường không dấu; dùng lại tên đã có trong sổ lỗi nếu cùng loại
+        nghiem_trong: ""    # tien | trang-thai | bao-mat | "" (không)
+        nguon: "<file, mã, commit chứng minh đây là lỗi>"
+  TC3: {muc: 10, nhan_xet: "...", loi: []}
+  TC4: {muc: 10, nhan_xet: "...", loi: []}
+  TC5: {muc: 10, nhan_xet: "...", loi: []}

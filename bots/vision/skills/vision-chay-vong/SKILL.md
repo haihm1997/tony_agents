@@ -81,6 +81,9 @@ Ghi `NN-vision-den-anh.md` loại `ket-thuc`:
 4. Việc của anh, theo thứ tự: soát commit → push (skill push của dự án) → merge vào nhánh sprint → `approve product`.
 5. Bản xem trước những gì đáng ghi lên Notion sau khi PRD hoàn tất (quyết định đã chốt, câu hỏi mở còn treo, bản latest living truth kèm ngày và commit nguồn). Không ghi; anh duyệt sau.
 
+6. Khi hồ sơ bật `giam_khao.cham_prd`: trước khi ghi phiếu này, gửi Happy Hogan phiếu `cham` với `doi_tuong: prd` (proposal của sprint, commit cuối của nhánh làm việc) và ghi điểm vào mục 1. Không ĐẠT thì gom lỗi thành lô feedback như finding của validate; vòng chấm này không tính vào trần 5 vòng validate nhưng trần 3 vòng chấm.
+7. Khi hồ sơ bật Foreign Minister và phiếu ở trạng thái `xong`: gửi Foreign Minister phiếu `yeu-cau` "soạn gói bàn giao" liệt kê US của PRD, nhánh và commit nguồn (skill `fm-goi-ban-giao` tự kiểm cổng ready-for-dev; không cần chờ `approve product`).
+
 Báo anh qua kênh trao đổi một dòng kèm đường dẫn phiếu. Cập nhật `TRANG-THAI.md` sang `ket-thuc` hoặc `dung-lai`. Rồi dừng.
 
 ## Giao việc cho Bot PRISM bằng orchestration (cách A)
