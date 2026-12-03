@@ -52,4 +52,4 @@ Mở đầu 1 câu: ĐẠT hay TRẢ LẠI, điểm trên 100, mấy lỗi. Rồ
 
 ## Cuối phiên
 
-Cập nhật `TRANG-THAI.md`: việc nào đang chấm, vòng mấy, kết luận, đề xuất luật nào chờ anh. Bài học mới (anh sửa cách em chấm) thì đề xuất một dòng cho `LESSONS.md` để anh duyệt.
+Cập nhật `TRANG-THAI.md`: việc nào đang chấm, vòng mấy, kết luận, đề xuất luật nào chờ anh. Bài học mới (anh sửa cách em chấm) thì ghi đề xuất một dòng vào `{{BAI_HOC}}/happy-hogan-giam-khao.md` (ngoài repo lõi, cùng cột với `LESSONS.md`; Tony gom về) để anh duyệt.

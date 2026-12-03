@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Gom bài học của cả đội bot cho Tony (bot).
 
-    python gom_bai_hoc.py --kit <repo lõi> [--de-xuat <thư mục .md>] [--them <file.md> ...]
+    python gom_bai_hoc.py --kit <repo lõi> [--bai-hoc <thư mục> ...] [--de-xuat <thư mục .md>] [--them <file.md> ...]
 
 Đọc bảng | Ngày | Tình huống | Bài học | Đã thành luật ở đâu | trong mọi bots/*/LESSONS.md.
 In:
   - dòng chưa thành luật (cột cuối trống), theo bot;
   - nhóm dòng giống nhau (chung từ ≥ 50% theo cột Bài học): ứng viên "lần 2 → script kiểm";
   - dòng lộ dữ liệu: email, số điện thoại, mã Jira dạng thật (chữ hoa + số, trừ JIRA-xx và ký hiệu <...>).
+--bai-hoc: thư mục bài học của một dự án (hồ sơ thu_muc.bai_hoc, ngoài repo lõi). Mỗi file <thư mục bot>.md
+có bảng cùng cột với LESSONS.md; mỗi dòng là một bài học, bot lấy theo tên file. Lặp lại cho nhiều dự án.
 --de-xuat và --them: mỗi file .md coi như một bài học mới chưa thành luật (đề xuất luật của Happy Hogan,
 dòng Cải tiến cách làm anh dán).
 Mã thoát 1 khi có dòng lộ dữ liệu, 0 trong các trường hợp còn lại. Script chỉ đọc file.
@@ -45,9 +47,9 @@ class BaiHoc:
         return {t for t in re.findall(r"\w+", self.bai_hoc.lower()) if len(t) > 1 and t not in TU_BO}
 
 
-def doc_lessons(p: Path) -> list[BaiHoc]:
+def doc_lessons(p: Path, bot: str | None = None) -> list[BaiHoc]:
     ds = []
-    bot = p.parent.name
+    bot = bot or p.parent.name
     for d in p.read_text(encoding="utf-8").splitlines():
         d = d.strip()
         if not d.startswith("|") or re.match(r"^\|[\s:|-]+\|$", d):
@@ -93,10 +95,14 @@ def nhom_giong(ds: list[BaiHoc], nguong: float = 0.5) -> list[list[BaiHoc]]:
     return nhom
 
 
-def gom(kit: Path, de_xuat: Path | None = None, them: list[Path] | None = None) -> list[BaiHoc]:
+def gom(kit: Path, de_xuat: Path | None = None, them: list[Path] | None = None,
+        bai_hoc: list[Path] | None = None) -> list[BaiHoc]:
     ds = []
     for p in sorted(kit.glob("bots/*/LESSONS.md")):
         ds += doc_lessons(p)
+    for thu_muc in bai_hoc or []:
+        for p in sorted(thu_muc.glob("*.md")) if thu_muc.is_dir() else []:
+            ds += doc_lessons(p, p.stem)
     if de_xuat and de_xuat.is_dir():
         ds += [doc_file_moi(p, "happy-hogan-giam-khao") for p in sorted(de_xuat.glob("*.md"))]
     ds += [doc_file_moi(p, "anh") for p in (them or [])]
@@ -108,8 +114,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--kit", type=Path, default=Path("."))
     ap.add_argument("--de-xuat", type=Path)
     ap.add_argument("--them", type=Path, nargs="*", default=[])
+    ap.add_argument("--bai-hoc", type=Path, action="append", default=[])
     a = ap.parse_args(argv)
-    ds = gom(a.kit, a.de_xuat, a.them)
+    ds = gom(a.kit, a.de_xuat, a.them, a.bai_hoc)
     chua = [b for b in ds if not b.da_thanh_luat]
     print(f"{len(ds)} bài học, {len(chua)} chưa thành luật.\n")
     for b in chua:

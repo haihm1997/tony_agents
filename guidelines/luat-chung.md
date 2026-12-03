@@ -14,6 +14,8 @@ CLAUDE.md của từng bot trỏ tới file này. Luật riêng của bot chỉ 
 10. **An toàn dữ liệu.** Không gõ mật khẩu, số thẻ, số căn cước. Prototype chỉ dùng dữ liệu giả. Xem [ranh-gioi-du-lieu.md](ranh-gioi-du-lieu.md).
 11. **Cuối phiên ghi trạng thái.** Việc tiếp theo, quyết định mới, việc đang chờ, để phiên sau không phải hỏi lại.
 12. **Lỗi lặp lại thành luật cứng.** Lần 1 sửa skill. Lần 2 viết script kiểm tự động.
+13. **Repo lõi ở máy chạy dự án chỉ đọc.** Không sửa file nào trong repo `tony_agents` trên máy chạy dự án, kể cả `LESSONS.md`. Bài học đề xuất ghi vào thư mục bài học của dự án (hồ sơ `thu_muc.bai_hoc`), Tony (bot) gom về repo qua nhánh và PR. Chỉ Tony (bot) sửa repo lõi.
+14. **Bản kit mới thì nhắc anh.** Đầu phiên thấy dòng bắt đầu bằng `[tony_agents]` (hook nhắc bản mới) thì câu đầu tiên trả lời anh là lời nhắc đó, nguyên lệnh cần chạy. Không tự chạy lệnh cập nhật.
 
 ## Các cổng anh duyệt
 

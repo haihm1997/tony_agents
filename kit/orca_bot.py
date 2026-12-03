@@ -79,7 +79,7 @@ def tim_nha_bot(thu_muc_bots: Path, ten: str) -> Path | None:
     return None
 
 
-def chay(hs: dict, thu_muc_bots: Path, that: bool) -> int:
+def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None) -> int:
     ds = cai_dat.lay(hs, "orca_bot", []) or []
     if not isinstance(ds, list):
         print("orca_bot trong hồ sơ phải là danh sách, ví dụ: [jarvis, friday]")
@@ -92,7 +92,7 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool) -> int:
         print("Hồ sơ chưa có bot nào trong orca_bot: không có gì để làm.")
         return 0
 
-    buoc, can_anh = [], []
+    buoc, can_anh, nha_da_ghi = [], [], []
     for bot in ds:
         ten = ten_hien_thi(bot)
         if not cai_dat.bot_bat(hs, bot):
@@ -109,6 +109,7 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool) -> int:
                            f"(Agent: {ORCA_BOT_HO_TRO[bot]}, model: {model}), Identity dán câu: \"{doan_dau(soul)}\" "
                            "rồi chạy lại lệnh này.")
             continue
+        nha_da_ghi.append(nha.resolve().as_posix())
         dich = nha / "SOUL.md"
         cu = dich.read_text(encoding="utf-8") if dich.is_file() else ""
         if cu == soul:
@@ -123,6 +124,10 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool) -> int:
         if that:
             dich.write_text(soul, encoding="utf-8")
 
+    du_an = str(cai_dat.lay(hs, "du_an")).strip()
+    if that and nha_da_ghi and du_an:
+        # để hook nhắc bản mới (kit/phien_ban.py nhac) nhận ra cả phiên mở trong nhà của Orca Bot
+        cai_dat.phien_ban.ghi_da_cai(home or Path.home(), du_an, thu_muc_orca=sorted(nha_da_ghi))
     print(("ĐÃ GHI" if that else "KẾ HOẠCH (chưa ghi gì; thêm --that để ghi thật)") + " SOUL.md cho Orca Bot:\n")
     for b in buoc or ["(không có bước nào)"]:
         print("  " + b)
@@ -140,8 +145,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--that", action="store_true", help="ghi thật (mặc định chỉ in kế hoạch)")
     ap.add_argument("--thu-muc-bots", type=Path, default=Path.home() / ".orca" / "bots",
                     help="thư mục chứa nhà các Orca Bot (mặc định ~/.orca/bots)")
+    ap.add_argument("--home", type=Path, default=Path.home(), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
-    return chay(cai_dat.doc_ho_so(a.ho_so), a.thu_muc_bots.expanduser(), a.that)
+    return chay(cai_dat.doc_ho_so(a.ho_so), a.thu_muc_bots.expanduser(), a.that, a.home)
 
 
 if __name__ == "__main__":

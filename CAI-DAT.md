@@ -21,7 +21,7 @@ cd C:\Users\<user>
 git clone https://github.com/haihm1997/tony_agents.git
 ```
 
-Cập nhật về sau: `git -C C:\Users\<user>\tony_agents pull`, rồi chạy lại bước 4 để chép skill mới.
+Cập nhật về sau: một lệnh `python kit\cap_nhat.py --ho-so <hồ sơ> --that` (kéo bản mới, migrate hồ sơ, cài lại), xem [CAP-NHAT.md](CAP-NHAT.md).
 
 ## 2. Tạo hồ sơ dự án (ngoài repo)
 

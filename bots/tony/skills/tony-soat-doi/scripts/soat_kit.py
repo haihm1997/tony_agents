@@ -89,6 +89,14 @@ def soat(kit: Path) -> tuple[list[str], list[str]]:
         if so_skill > TOI_DA_SO_SKILL:
             cb.append(f"bots/{bot.name}: {so_skill} skill, cân nhắc tách bot")
 
+    pb = (kit / "VERSION").read_text(encoding="utf-8").strip() if (kit / "VERSION").is_file() else ""
+    log = (kit / "CHANGELOG.md").read_text(encoding="utf-8") if (kit / "CHANGELOG.md").is_file() else ""
+    dau = re.search(r"^##\s+(\d+(?:\.\d+)*)\b", log, re.M)
+    if not pb:
+        loi.append("VERSION: thiếu file hoặc trống")
+    elif not dau or dau.group(1) != pb:
+        loi.append(f"CHANGELOG.md: mục đầu là '{dau.group(1) if dau else 'không có'}', VERSION là '{pb}'")
+
     for f in sorted(kit.rglob("*")):
         if not f.is_file() or f.suffix not in (".md", ".yaml", ".yml", ".py") or BO_QUA & set(f.parts):
             continue

@@ -55,4 +55,4 @@ Mở đầu 1–3 câu: dựng được gì, đạt bao nhiêu dòng hợp đồ
 
 ## Cuối phiên
 
-Cập nhật `TRANG-THAI.md`: hợp đồng nào đang dựng, vòng mấy, file và báo cáo mới nhất, đang chờ ai. Bài học mới thì đề xuất một dòng cho `LESSONS.md` để anh duyệt.
+Cập nhật `TRANG-THAI.md`: hợp đồng nào đang dựng, vòng mấy, file và báo cáo mới nhất, đang chờ ai. Bài học mới thì ghi đề xuất một dòng vào `{{BAI_HOC}}/dum-e-prototype-builder.md` (ngoài repo lõi, cùng cột với `LESSONS.md`; Tony gom về) để anh duyệt.

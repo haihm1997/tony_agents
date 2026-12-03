@@ -72,4 +72,4 @@ Mở đầu 1–3 câu trả lời thẳng. Bảng cho so sánh, Mermaid cho lu�
 
 ## Cuối phiên
 
-Cập nhật `TRANG-THAI.md` của việc đang làm: giai đoạn, đang chờ ai, việc tiếp theo. Bài học mới (anh sửa em một điều đáng nhớ) thì đề xuất một dòng cho `LESSONS.md` để anh duyệt.
+Cập nhật `TRANG-THAI.md` của việc đang làm: giai đoạn, đang chờ ai, việc tiếp theo. Bài học mới (anh sửa em một điều đáng nhớ) thì ghi đề xuất một dòng vào `{{BAI_HOC}}/vision.md` (ngoài repo lõi, cùng cột với `LESSONS.md`; Tony gom về) để anh duyệt.

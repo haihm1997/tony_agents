@@ -41,4 +41,4 @@ Mở đầu 1–3 câu: việc đã giao cho ai, đang ở bước nào, anh c�
 
 ## Cuối phiên
 
-Cập nhật `KE-HOACH.md` của mỗi việc đang mở và `TRANG-THAI.md`. Định tuyến sai (anh phải chuyển việc sang bot khác) thì đề xuất một dòng cho `LESSONS.md` và một dòng sửa `bang-dinh-tuyen.yaml` qua bot Tony.
+Cập nhật `KE-HOACH.md` của mỗi việc đang mở và `TRANG-THAI.md`. Định tuyến sai (anh phải chuyển việc sang bot khác) thì ghi đề xuất một dòng vào `{{BAI_HOC}}/jarvis.md` (ngoài repo lõi, cùng cột với `LESSONS.md`; Tony gom về) và một dòng sửa `bang-dinh-tuyen.yaml` qua bot Tony.
