@@ -55,10 +55,18 @@ Ghi phiếu xong mới gửi. Thứ tự ưu tiên:
 
 1. Xác định lệnh Orca theo skill `orchestration` (biến `ORCA_CLI_COMMAND`, nếu không có thì `orca`). Trước lệnh đầu tiên của phiên, chạy `orca skills get orchestration` để lấy hướng dẫn đúng phiên bản; không đoán cờ lệnh từ trí nhớ.
 2. Vision là **coordinator**, Bot PRISM là **worker**: mỗi yêu cầu Vision gửi Bot PRISM là một Task, chi tiết ở skill `vision-chay-vong`.
-   Giữa các bot chạy thường trực (Vision, Foreign Minister, Karen) không cần Run: bot gửi dùng `orca orchestration send --to <terminal handle của bot nhận> --subject "<loại phiếu>: <việc>" --body "<tóm tắt 3 dòng + đường dẫn phiếu>"`. Tìm handle theo tên pane (`Vision`, `Foreign Minister`, `Karen · Giữ sổ`, `Happy Hogan · Giám khảo`, `Dum-E · Prototype builder`, `Friday`, `Pepper Potts`, `Jarvis`) bằng lệnh trong `orca skills get orca-cli`; không đoán.
+   Giữa các bot chạy thường trực (Vision, Foreign Minister, Karen) không cần Run: bot gửi dùng `orca orchestration send --to <terminal handle của bot nhận> --subject "<loại phiếu>: <việc>" --body "<tóm tắt 3 dòng + đường dẫn phiếu>"`. Tìm handle theo tên pane (`Vision`, `Foreign Minister`, `Karen · Giữ sổ`, `Happy Hogan · Giám khảo`, `Dum-E · Prototype builder`, `Friday`, `Pepper Potts`, `Jarvis`) theo mục **Tìm bot nhận** dưới đây; không đoán.
    **Bot ở mục Bots của Orca** (hồ sơ ghi trong `orca_bot`, ví dụ Jarvis) không có pane. Gửi tới nó bằng `orca orchestration send --to bot:<tên> --type handoff|question`. Nhận phiếu từ nó thì trả bằng `orca orchestration reply --id <message_id của tin nó gửi> --body "<tóm tắt 3 dòng + đường dẫn phiếu trả>"`; không gửi `--type status` cho nó (status không đánh thức bot).
 3. Bot PRISM trả kết quả bằng `worker_done`, `--body` chỉ gồm tóm tắt 3 dòng và đường dẫn phiếu.
 4. Bot PRISM cần hỏi giữa chừng (ví dụ file lạ bị đụng) thì dùng `orca orchestration ask`, câu hỏi kèm đường dẫn phiếu, rồi kết thúc lượt chờ trả lời.
+
+**Tìm bot nhận.** `orca bot list` chỉ liệt kê bot ở mục Bots (Jarvis, Friday, Pepper Potts...); bot trong Projects (Vision, Karen, Happy Hogan, Dum-E, Bot PRISM) **không có trong đó**, nên không thấy ở `bot list` không có nghĩa là bot không có. Tìm theo thứ tự:
+
+1. `orca terminal list --include-visual-layouts --json`: khớp tên pane với `title` của tab, gửi tới `handle` của terminal trong tab đó (`--to <handle>`).
+2. Không thấy thì `orca agent list --json`: pane mở dạng chat (không phải terminal) nằm ở đây, khớp `title`, gửi `--to orca_session_id:<id>`.
+3. Vẫn không thấy thì `orca worktree ps --json`, tìm workspace có `path` là thư mục của bot (hồ sơ `thu_muc.<bot>`, Vision là `thu_muc.phase0`) để biết thư mục đã được thêm vào Orca chưa và có agent nào đang chạy ở đó.
+4. Không có agent nào đang chạy ở thư mục đó: dừng, báo anh đúng một dòng `Anh mở pane <tên> ở <thư mục> rồi nhắn em "gửi lại"`. Không tự tạo bot mới ở mục Bots, không chuyển việc sang thread claude.ai, không tự khởi động agent trong thư mục của bot khác.
+5. Một tên khớp nhiều tab: hỏi anh, không chọn bừa. Handle báo `terminal_handle_stale`: liệt kê lại rồi gửi một lần tới handle mới.
 
 **Cách B: dự phòng bằng file** (orchestration chưa bật, lỗi `runtime_unavailable` sau 30 giây thử lại, hoặc anh yêu cầu).
 
