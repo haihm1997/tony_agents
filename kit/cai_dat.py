@@ -98,6 +98,14 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
     ghi("Orca CLI", bool(orca) or None, orca or "không thấy lệnh orca: dùng cách bàn giao bằng file, hoặc mở terminal trong Orca rồi chạy lại")
     kenh = str(lay(hs, "kenh_trao_doi"))
     ghi("Kênh trao đổi", kenh in ("slack", "telegram") or None, kenh or "chưa chọn (checklist cài đặt dòng 3)")
+    if kenh:
+        ten_kenh = str(lay(hs, "kenh_ten")).strip()
+        ghi("Tên kênh", bool(ten_kenh) or None, ten_kenh or "kenh_ten đang trống")
+    if co_prism:
+        lenh = [str(x) for x in (lay(hs, "prism.lenh_kiem", []) or [])]
+        con_cho = [x for x in lenh if "<đường dẫn>" in x]
+        ghi("Lệnh kiểm PRISM có đường dẫn thật", (not con_cho) if lenh else None,
+            "; ".join(con_cho) if con_cho else ("" if lenh else "prism.lenh_kiem đang trống"))
 
     rong = max(len(d[0]) for d in dong)
     for viec, kq, ct in dong:
