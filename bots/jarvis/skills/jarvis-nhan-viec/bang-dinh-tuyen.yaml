@@ -1,0 +1,45 @@
+# Bảng định tuyến của Jarvis. Mỗi loại việc trỏ tới bot nhận (khoá trong bot_bat của hồ sơ) và tên pane.
+# Sửa bảng này qua bot Tony khi Jarvis định tuyến sai. Từ khoá viết thường, có dấu; so khớp theo cụm từ.
+loai_viec:
+  - ma: tong-hop-yeu-cau
+    bot: pepper_potts
+    tu_khoa: [họp bo, biên bản, yêu cầu của bo, pain point, chuẩn bị họp, ghi chú họp, leader nói]
+  - ma: research
+    bot: friday
+    tu_khoa: [thị trường, đối thủ, sản phẩm tương tự, xu hướng, bản tin, quét tin, moodboard, techmeme, product hunt]
+  - ma: kham-pha-giai-phap
+    bot: vision
+    tu_khoa: [vấn đề gốc, phương án, phản biện, khả thi, chốt giải pháp, brainstorm]
+  - ma: brief-prd
+    bot: vision
+    tu_khoa: [brief, solution brief, import, prd, "feedback: product", validate, prism, user story, epic]
+  - ma: prototype
+    bot: vision            # Vision viết hợp đồng dựng rồi giao Dum-E; Jarvis không giao thẳng Dum-E việc mới
+    can_bot: dum_e
+    tu_khoa: [prototype, demo, giao diện, màn hình, ui, ux, mock]
+  - ma: tra-loi-qc-tl
+    bot: foreign_minister
+    tu_khoa: [comment jira, qc hỏi, tech lead hỏi, dor, trả lời qc, question pack, gói bàn giao, story jira, test case]
+  - ma: so-sach
+    bot: karen
+    tu_khoa: [ghi sổ, sổ quyết định, câu hỏi mở, action, rà sổ, discovery summary, báo cáo tuần, notion]
+  - ma: cham
+    bot: happy_hogan
+    tu_khoa: [chấm, rubric, đạt 85, giám khảo, nghiệm thu dev]
+  - ma: doi-bot
+    bot: tony
+    tu_khoa: [sửa skill, sửa luật, bài học, dựng bot, bot mới, lessons, soát đội bot]
+# Bot không bao giờ nhận việc trực tiếp từ Jarvis (luôn qua bot khác)
+khong_giao_thang:
+  bot_prism: vision
+  dum_e: vision
+ten_pane:
+  vision: Vision
+  bot_prism: Bot PRISM
+  foreign_minister: Foreign Minister
+  karen: Karen · Giữ sổ
+  happy_hogan: Happy Hogan · Giám khảo
+  dum_e: Dum-E · Prototype builder
+  friday: Friday
+  pepper_potts: Pepper Potts
+  tony: Tony

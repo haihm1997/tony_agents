@@ -1,0 +1,52 @@
+---
+name: jarvis-nhan-viec
+description: Jarvis nhận một yêu cầu của anh Tony, chọn bot nhận theo bảng định tuyến (dinh_tuyen.py), tách thành các bước nối nhau, ghi KE-HOACH.md và xác nhận lại với anh trong một câu. Dùng mỗi khi anh giao việc cho Jarvis.
+---
+
+# Nhận việc và lập kế hoạch
+
+## Bước 1: hiểu yêu cầu
+
+Mỗi yêu cầu trả lời được 3 câu trước khi giao: **đầu ra là gì**, **cho ai dùng**, **xong khi nào**. Thiếu câu nào mà suy được thì đề xuất ("em hiểu là ..., đúng không"), không hỏi trống.
+
+## Bước 2: chọn bot
+
+```
+python scripts/dinh_tuyen.py "<câu yêu cầu>" --ho-so <hồ sơ dự án>
+```
+
+Script đọc [bang-dinh-tuyen.yaml](bang-dinh-tuyen.yaml) và `bot_bat` của hồ sơ. Đọc kết quả:
+
+| Kết quả | Làm gì |
+|---|---|
+| Một loại việc, bot đã bật | Giao bot đó |
+| Nhiều loại việc | Tách thành nhiều bước theo luồng 6 bước của anh: Pepper Potts → Friday → Vision → Dum-E (qua Vision) → Bot PRISM (qua Vision) → Foreign Minister; Karen và Happy Hogan đi cùng bước cần sổ hay cần chấm |
+| CẢNH BÁO bot chưa bật | Nói anh; đề xuất bot thay thế hoặc làm tay |
+| Không khớp (mã 2) | Hỏi anh việc này thuộc ai; sau đó đề xuất bot Tony thêm từ khoá |
+
+Script chỉ gợi ý; em đọc yêu cầu và quyết. Script và em lệch nhau thì ghi lý do trong kế hoạch.
+
+## Bước 3: kế hoạch
+
+Ghi `viec/<YYYY-MM-DD>-<ten-ngan>/KE-HOACH.md`:
+
+```markdown
+---
+viec: <YYYY-MM-DD>-<ten-ngan>
+yeu_cau: "<câu của anh, nguyên văn>"
+mo_luc: <YYYY-MM-DD HH:MM>
+---
+# Kế hoạch: <tên việc>
+
+Đầu ra: ... · Cho ai: ... · Xong khi: ...
+
+| Bước | Bot | Đầu vào | Đầu ra mong đợi | Cổng của anh sau bước | Trạng thái | Phiếu |
+|---|---|---|---|---|---|---|
+| 1 | Pepper Potts | biên bản <link> | file tổng hợp | duyệt trước khi gửi Vision | chưa giao | |
+```
+
+Việc chỉ một bước: vẫn ghi kế hoạch một dòng, để anh hỏi "tới đâu rồi" là trả lời được.
+
+## Bước 4: xác nhận
+
+Trả lời anh 1–2 câu: giao cho ai, theo thứ tự nào, anh sẽ được gọi ở cổng nào. Anh không phản đối hoặc nói "ok" thì sang `jarvis-dieu-phoi`. Việc chỉ một bước và rõ bot: giao luôn, không chờ xác nhận.

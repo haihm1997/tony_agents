@@ -1,4 +1,4 @@
-# Cài lên máy chạy dự án: đợt 1 (Vision, Bot PRISM), đợt 2 (Foreign Minister, Karen · Giữ sổ) và đợt 3 (Happy Hogan · Giám khảo)
+# Cài lên máy chạy dự án: đợt 1 (Vision, Bot PRISM), đợt 2 (Foreign Minister, Karen · Giữ sổ), đợt 3 (Happy Hogan · Giám khảo) và đợt 4 (Dum-E, Friday, Pepper Potts, Jarvis, Tony)
 
 Đọc trong 1 phút: kéo repo này về máy công ty, điền một hồ sơ dự án nằm ngoài repo, chạy lệnh cài (in kế hoạch trước, ghi thật sau), cài hai skill của Orca, bật orchestration, rồi mở Vision trong thư mục Phase 0. Từ đó anh chỉ nói chuyện với Vision; Vision tự giao việc cho Bot PRISM và chỉ dừng ở các cổng của anh.
 
@@ -224,6 +224,78 @@ Chạy lại bước 3 và bước 4. Lệnh cài thêm:
 
 Cổng qua đợt 3 (bản thiết kế v0.6): story Jira và test case qua rubric bàn giao 85/100; QC và Tech Lead hỏi lại ít hơn. Cách đo "hỏi lại ít hơn" (anh chốt 03/12/2026): Foreign Minister tự đếm số comment hỏi lại trên mỗi story, so 2 sprint trước và sau khi dùng Giám khảo (skill `fm-gom-cau-hoi`, mục Đo hỏi lại). Số không giảm thì sửa rubric hoặc Checklist DoR.
 
+## Đợt 4: Dum-E · Prototype builder, Friday, Pepper Potts, Jarvis, Tony
+
+Đọc trong 1 phút: năm bot mới đều tắt mặc định, bật bot nào thì điền khối của bot đó rồi chạy lại lệnh cài. Thứ tự em đề xuất: Pepper Potts và Dum-E trên máy công ty trước (việc hằng tuần), Friday thử ở máy cá nhân, Tony ở máy anh sửa kit, Jarvis bật sau cùng khi anh bắt đầu phải chép đường dẫn giữa các bot.
+
+| Bot | Làm gì | Skill | Model (anh chốt 03/12/2026) |
+|---|---|---|---|
+| Dum-E · Prototype builder | Nhận hợp đồng dựng của Vision, dựng HTML chạy được bằng ui-ux-pro-max với dữ liệu giả, tự mở trình duyệt kiểm, ghi báo cáo dựng. Vision nghiệm thu, anh duyệt | `dume-hop-dong-dung`, `dume-dung-prototype`, `dume-tu-nghiem-thu` | Sonnet |
+| Friday | Quét Techmeme, Hacker News, This Week in Startups, Product Hunt; Pinterest cho UX; bản tin có link nguồn; report tuần mỗi thứ Sáu để anh tự đẩy lên NotebookLM | `friday-quet-tin`, `friday-ban-tin-tuan`, `friday-tim-tuong-tu` | Gemini qua Antigravity CLI (`agy`); dự phòng Sonnet |
+| Pepper Potts | Chuẩn bị họp BO; tổng hợp yêu cầu và pain point, lời BO nguyên văn, tách triệu chứng và nguyên nhân gốc; gửi Vision | `pepper-chuan-bi-hop`, `pepper-tong-hop-yeu-cau` | Opus |
+| Jarvis | Nhận việc từ anh, chọn bot theo bảng định tuyến, giao phiếu, theo dõi, chỉ gọi anh ở cổng | `jarvis-nhan-viec`, `jarvis-dieu-phoi` | Sonnet |
+| Tony | Làm trong repo lõi: gom bài học thành sửa skill hoặc script, dựng bot mới, soát sức khoẻ đội; commit cục bộ, anh push | `tony-ra-bai-hoc`, `tony-dung-bot`, `tony-soat-doi` | Fable, dự phòng Opus |
+| Vision (sửa) | Viết hợp đồng dựng, nghiệm thu prototype; đọc bản tổng hợp của Pepper, gửi câu hỏi research cho Friday; nhận việc từ Jarvis | `vision-giao-prototype` (mới) | Giữ Opus |
+
+### 16. Kéo bản mới và sửa hồ sơ
+
+```powershell
+git -C C:\Users\<user>\tony_agents pull
+```
+
+Chép thêm vào hồ sơ các khối mới từ `profiles\_mau\ho-so-du-an.yaml`: `thu_muc.dum_e`, `thu_muc.friday`, `thu_muc.pepper_potts`, `thu_muc.jarvis`, `thu_muc.tony`, `prototype`, `friday`, `pepper`, năm dòng model mới, năm dòng `bot_bat` mới. Bật bot nào thì đổi dòng đó thành `true`.
+
+**Việc anh làm ở bước này:**
+
+- [ ] Khối `model`: chép năm dòng model mới (anh chốt 03/12/2026: Dum-E Sonnet, Pepper Potts Opus, Jarvis Sonnet, Tony Fable, Friday Gemini). Máy chưa có Fable thì ghi `model_co_san.tony: khong`, Tony lùi về Opus.
+- [ ] Dum-E: cài skill ui-ux-pro-max vào `~\.claude\skills\` ở máy công ty (anh đã định cài). `prototype.duong`: `html` cho OneID; `tat` cho Simplus (Simplus có quy tắc không dựng prototype HTML). `prototype.design_system`: link Figma hoặc token của dự án nếu có. `prototype.figma_cho_phep` để `false` cho tới khi anh muốn trả tiền Figma AI Agent.
+- [ ] Pepper Potts: `pepper.bo` ghi BO theo vai (OneID: giám đốc sản phẩm khối, giám đốc công nghệ khối); `so_sach.nguon_bien_ban` trỏ nơi để biên bản (Notion Notes hoặc thư mục Drive).
+- [ ] Friday (máy cá nhân): tạo một hồ sơ riêng, ví dụ `ca-nhan.yaml`, chỉ bật `friday` (và `tony` nếu máy này sửa kit), `co_prism: false`, `thu_muc.phase0` trỏ thư mục Lab. `friday.tu_cam`: tên dự án, tên khách, tên app nội bộ để script chặn nếu lọt vào bản tin. `friday.goi_y_dung_cho`: nhãn anh muốn Friday dùng thay tên dự án.
+- [ ] Tony: `thu_muc.tony` để trống nếu Tony làm ngay trong bản clone đang chạy lệnh cài.
+- [ ] Jarvis: chỉ bật khi đã có từ 3 bot khác (lệnh `kiem` cảnh báo nếu chưa đủ).
+
+### 17. Kiểm và cài lại
+
+Chạy lại bước 3 và bước 4. Lệnh cài thêm:
+
+| Việc | Ghi ở đâu |
+|---|---|
+| CLAUDE.md, `TRANG-THAI.md`, `.claude\settings.json` của Dum-E, Pepper Potts, Jarvis; thư mục `prototype\`, `tong-hop\`, `hop\`, `viec\` | `<du_an>-dum-e-prototype-builder`, `<du_an>-pepper-potts`, `<du_an>-jarvis` cạnh thư mục Phase 0 |
+| CLAUDE.md, **AGENTS.md, GEMINI.md** (cùng nội dung, vì agent Gemini không đọc CLAUDE.md), `TRANG-THAI.md`; thư mục `ban-tin\`, `ban-tin-tuan\`, `research\`, `moodboard\`. Không tạo `.claude\settings.json` trừ khi `friday.agent: claude` | `<du_an>-friday` |
+| Skill của Friday chép thêm vào `~\.agents\skills\` (nơi agent Gemini tìm skill) | `~\.agents\skills\` |
+| `CLAUDE.local.md` và `.claude\settings.local.json` của Tony, đã thêm vào `.gitignore` và `.git\info\exclude` | Gốc repo lõi (hoặc `thu_muc.tony`) |
+| 13 skill mới và `vision-giao-prototype`; bản mới của `ban-giao-bot` (5 loại phiếu mới) | `~\.claude\skills\` |
+
+### 18. Orca
+
+1. Thêm thư mục từng bot vào Orca, mở một phiên, đặt tên pane đúng **Dum-E · Prototype builder**, **Pepper Potts**, **Jarvis**, **Friday**, **Tony**.
+2. Dum-E cần trình duyệt để tự kiểm: dùng trình duyệt trong Orca (Design Mode), hoặc cài Playwright cho Python trên máy.
+3. Friday: mở phiên bằng **Antigravity CLI (`agy`)**, không phải Claude Code. Gemini CLI đã được Google thay bằng Antigravity CLI từ 18/06/2026, nên `friday.agent` mặc định là `agy`; máy còn Gemini CLI cũ thì ghi `gemini`.
+4. Automation report tuần của Friday (tạo ở trạng thái tắt, bật sau 2 tuần chạy tay ổn):
+   ```powershell
+   orca automations create --name "Friday report tuần" --trigger "0 15 * * 5" --prompt "Làm report tuần theo skill friday-ban-tin-tuan, báo đường dẫn file" --workspace <thư mục Friday> --disabled
+   ```
+   Cờ chọn agent cho automation (để chạy `agy` thay vì Claude) kiểm bằng `orca skills get orca-cli`; em chưa xác minh tên cờ.
+
+### 19. Friday và Gemini: ba điểm cần anh thử ở máy cá nhân
+
+| Điểm | Em kiểm được gì (03/12/2026) | Anh thử thế nào |
+|---|---|---|
+| Quota gói Google của anh có dùng qua CLI không | Tài liệu Gemini CLI ghi đăng nhập bằng tài khoản Google cá nhân có gói Google AI Pro (1.500 yêu cầu mỗi ngày) hoặc AI Ultra (2.000) được tính theo gói; gói AI Plus và gói Workspace AI không áp. Nhưng tài liệu đó là của Gemini CLI, nay đã được thay bằng Antigravity CLI, và diễn đàn của Google có phản ánh quota gói AI Pro trên Antigravity CLI rất thấp. Chưa có nguồn chính thức cho quota của Antigravity CLI | Mở `agy` trong thư mục Friday, đăng nhập Google, nói "quét tin". Chạy được đủ một lượt và report tuần thì quota đủ; báo hết quota thì đổi `friday.agent: claude` (dự phòng Sonnet) |
+| Skill của kit nạp được cho Gemini không | Gemini CLI theo chuẩn Agent Skills (thư mục có SKILL.md) và tìm skill ở `~/.agents/skills/`, đọc ngữ cảnh từ GEMINI.md (đổi được bằng `context.fileName`), không đọc CLAUDE.md. Lệnh cài đã ghi AGENTS.md, GEMINI.md và chép skill vào `~/.agents/skills/`. Antigravity có trang tài liệu skill riêng nhưng em chưa kiểm đường dẫn nó tìm | Trong phiên `agy`, hỏi "liệt kê skill em có" và "đọc hồ sơ dự án, tóm tắt vai của em". Thiếu skill Friday thì chép thư mục skill vào nơi Antigravity tìm và báo em sửa lệnh cài. Friday đọc file ngoài thư mục của nó (luật chung trong repo lõi) có thể bị hỏi quyền |
+| Bot Claude và bot Gemini giao việc cho nhau được không | Orca cho chọn agent riêng cho từng worker (Claude, Codex, Antigravity...), nhưng tài liệu ghi chỉ agent có tín hiệu hoàn thành đã kiểm mới đánh thức lượt sau. Chưa thấy nguồn nói worker Antigravity trả kết quả về coordinator Claude | Vì vậy kit không dựa vào điều này: Friday nhận và trả bằng file phiếu. Thử: Vision gửi một phiếu `research`, Friday trả. Hai bot khác máy thì anh chép file (file chỉ có nguồn công khai) |
+
+### 20. Chạy thử đợt 4
+
+1. Hỏi từng bot: "Đọc hồ sơ dự án và tóm tắt vai của em, các cổng của anh."
+2. Pepper Potts: đưa một biên bản họp BO cũ, nói "tổng hợp". Kiểm lời BO nguyên văn có nguồn, `kiem_tong_hop.py` không LỖI, phiếu `tong-hop` tới Vision.
+3. Vision: với một Epic cần prototype, nói "dựng prototype". Kiểm hợp đồng qua `kiem_hop_dong.py`, Dum-E trả HTML qua `kiem_html.py` và báo cáo dựng có ảnh từng trạng thái, Vision ghi biên bản nghiệm thu.
+4. Friday (máy cá nhân): "quét tin", rồi "bản tin tuần". Kiểm mỗi mục có link, `kiem_ban_tin.py` không LỖI, chạy lại không ra mục trùng.
+5. Tony: "soát đội bot", rồi "rà bài học" sau khi các bot có vài dòng LESSONS.
+6. Jarvis (khi đã bật): giao một việc hai bước, ví dụ "tổng hợp biên bản họp hôm qua rồi ghi sổ". Kiểm `KE-HOACH.md`, phiếu `dieu-phoi`, anh chỉ được gọi ở cổng.
+
+Cổng qua đợt 4 (em đề xuất, theo cách đo của các đợt trước): Vision bắt đầu bước Vấn đề từ bản của Pepper mà không phải hỏi lại điều đã có; prototype qua nghiệm thu trong tối đa 3 vòng; report tuần ra đúng thứ Sáu 2 tuần liền; anh không phải chép đường dẫn giữa các bot trên máy công ty.
+
 ## Gỡ cài
 
-Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister, Karen và Happy Hogan, các `.claude\settings.json` lệnh cài tạo để chọn model (thư mục Phase 0 và thư mục từng bot), `<repo PRISM>\CLAUDE.local.md` và `<repo PRISM>\.claude\settings.local.json` (cùng các dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.
+Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister, Karen, Happy Hogan, Dum-E, Pepper Potts, Jarvis, Friday (cùng `AGENTS.md`, `GEMINI.md`), `CLAUDE.local.md` và `.claude\settings.local.json` ở gốc repo lõi (Tony), các skill trong `~\.agents\skills\` có file `.tony-agents`, các `.claude\settings.json` lệnh cài tạo để chọn model (thư mục Phase 0 và thư mục từng bot), `<repo PRISM>\CLAUDE.local.md` và `<repo PRISM>\.claude\settings.local.json` (cùng các dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.

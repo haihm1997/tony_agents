@@ -1,0 +1,40 @@
+---
+name: tony-ra-bai-hoc
+description: Tony (bot) gom bài học từ LESSONS.md của mọi bot, các đề xuất luật cứng của Happy Hogan và dòng Cải tiến cách làm anh đưa, xếp theo số lần lặp, đề xuất sửa skill (lần 1) hoặc viết script kiểm (lần 2), sửa trên nhánh của repo lõi và commit cục bộ sau khi anh duyệt diff. Dùng khi anh nói "rà bài học", "học từ lần chạy này", hoặc sau mỗi đợt chạy thật.
+---
+
+# Biến bài học thành luật
+
+Luật chung 12: lỗi lặp lại thành luật cứng. Lần 1 sửa skill, lần 2 viết script kiểm tự động.
+
+## Bước 1: gom
+
+```
+python scripts/gom_bai_hoc.py --kit . [--de-xuat <thư mục de-xuat-luat của Happy Hogan>] [--them <file .md anh đưa>]
+```
+
+Script đọc bảng trong mọi `bots/*/LESSONS.md`, liệt kê dòng **chưa có** cột "Đã thành luật ở đâu", nhóm các dòng giống nhau (cùng bot hay khác bot), và báo dòng lộ dữ liệu (email, số điện thoại, mã Jira dạng thật). Đề xuất luật cứng của Happy Hogan (`de-xuat-luat/*.md` trên máy dự án) và dòng sổ "Cải tiến cách làm" anh dán vào được đọc như bài học mới.
+
+Dữ liệu từ máy dự án: chỉ đọc phần anh chép sang; viết lại bằng ký hiệu trước khi đưa vào repo.
+
+## Bước 2: phân loại
+
+| Lặp | Loại sửa | Ví dụ |
+|---|---|---|
+| Lần 1 | Sửa câu trong SKILL.md hay CLAUDE.md của bot đó (thêm bước, thêm dòng bẫy) | Vision quên kiểm vị trí nút hành động: thêm vào bước nghiệm thu |
+| Lần 2 (cùng loại, cùng bot hoặc khác bot) | Thêm luật kiểm vào script có sẵn, hoặc script mới, kèm test trên dữ liệu giả | Thêm luật vào `kiem_brief.py`, `kiem_html.py` |
+| Đụng nhiều bot | Sửa `skills/ban-giao-bot` hoặc đề xuất sửa `guidelines/` (anh duyệt riêng) | Phiếu thiếu trường |
+| Không phải lỗi của bot | Ghi lại, đề xuất anh sửa hồ sơ dự án hoặc mẫu của dự án | Đường dẫn sai trong hồ sơ |
+
+## Bước 3: trình anh
+
+Một bảng cho cả lô: bài học · bot · lần · file sẽ sửa · loại sửa. Kèm diff (hoặc đoạn mới) của từng file. Anh gạch dòng nào thì bỏ dòng đó.
+
+## Bước 4: sửa và commit
+
+1. Nhánh: `git switch -c bai-hoc/<YYYY-MM-DD>` từ `main` mới nhất (hoặc nhánh anh chỉ).
+2. Sửa đúng các dòng anh duyệt. Script mới có test trong `tests/` và dữ liệu giả trong `tests/du-lieu-gia/<bot>/`.
+3. Chạy `python -m unittest discover -s tests` và `python bots/tony/skills/tony-soat-doi/scripts/soat_kit.py --kit .`. Đỏ thì sửa, không commit.
+4. Điền cột "Đã thành luật ở đâu" của từng dòng LESSONS đã xử lý.
+5. Commit cục bộ, message tiếng Việt: `Bài học <ngày>: <tóm tắt>`. Không push.
+6. Báo anh: nhánh, số commit, việc của anh (push, mở PR, merge), và nhắc chạy lại lệnh cài trên máy dự án để skill mới được chép.

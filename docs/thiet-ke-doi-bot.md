@@ -49,7 +49,7 @@ Ngoài phần tự kiểm của mẫu brief, Vision kiểm thêm:
 | 13 | Karen · Giữ sổ | Notion | Bản ghi sạch, bản latest living truth, sau khi anh duyệt | Trang và database |
 | 14 | Friday | Anh | Report tổng hợp tuần, mỗi thứ 6 | File report, anh tự đẩy lên NotebookLM |
 
-Dạng file của các dòng 1 đến 4 và 14 là đề xuất, chốt khi dựng đợt 4. Dòng 8 và 10 chốt khi dựng đợt 3.
+Dòng 8 và 10 chốt khi dựng đợt 3. Dòng 1 đến 4 và 14 chốt khi dựng đợt 4 (03/12/2026): (1) phiếu `tong-hop` dẫn `01-tong-hop-yeu-cau` của chủ đề; (2) phiếu `research` dẫn file research, câu hỏi không chứa dữ liệu dự án; (3) phiếu `dung` dẫn hợp đồng dựng; (4) HTML tự chứa kèm báo cáo dựng, Vision ghi biên bản nghiệm thu; (14) file report tuần `.md` tự đứng được. Jarvis giao việc bằng phiếu `dieu-phoi`, không thêm đường bàn giao mới.
 
 ## Checklist cài đặt kit cho một dự án
 
@@ -79,6 +79,6 @@ Về kênh trao đổi (dòng 3 và 4):
 - **Đợt 1:** Vision, Bot PRISM, vòng bàn giao. Bản nhẹ của Happy Hogan · Giám khảo dời sang đợt 3.
 - **Đợt 2:** Foreign Minister, Karen · Giữ sổ.
 - **Đợt 3:** story và test case, Giám khảo bản đủ (kèm chế độ nhẹ dời từ đợt 1), báo cáo tuần, question pack. Đã dựng 03/12/2026.
-- **Đợt 4:** Dum-E · Prototype builder, Friday, Pepper Potts, Jarvis, Tony; đóng gói cho máy thứ hai.
+- **Đợt 4:** Dum-E · Prototype builder, Friday, Pepper Potts, Jarvis, Tony; đóng gói cho máy thứ hai (hồ sơ riêng cho máy cá nhân). Đã dựng 03/12/2026.
 
 Mỗi đợt chỉ qua khi bot chạy thật 3–5 việc và đạt cổng của đợt đó.

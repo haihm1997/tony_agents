@@ -40,6 +40,14 @@ tinh_diem = nap("tinh_diem", GOC / "bots/happy-hogan-giam-khao/skills/hh-tinh-di
 loi_lap = nap("loi_lap", GOC / "bots/happy-hogan-giam-khao/skills/hh-tinh-diem/scripts/loi_lap.py")
 sinh_tc = nap("sinh_tc", GOC / "bots/foreign-minister/skills/fm-goi-ban-giao/scripts/sinh_tc.py")
 kiem_bao_cao = nap("kiem_bao_cao", GOC / "bots/karen-giu-so/skills/karen-bao-cao-tuan/scripts/kiem_bao_cao.py")
+kiem_hop_dong = nap("kiem_hop_dong", GOC / "bots/dum-e-prototype-builder/skills/dume-hop-dong-dung/scripts/kiem_hop_dong.py")
+kiem_html = nap("kiem_html", GOC / "bots/dum-e-prototype-builder/skills/dume-dung-prototype/scripts/kiem_html.py")
+kiem_ban_tin = nap("kiem_ban_tin", GOC / "bots/friday/skills/friday-ban-tin-tuan/scripts/kiem_ban_tin.py")
+chong_trung = nap("chong_trung", GOC / "bots/friday/skills/friday-quet-tin/scripts/chong_trung.py")
+kiem_tong_hop = nap("kiem_tong_hop", GOC / "bots/pepper-potts/skills/pepper-tong-hop-yeu-cau/scripts/kiem_tong_hop.py")
+dinh_tuyen = nap("dinh_tuyen", GOC / "bots/jarvis/skills/jarvis-nhan-viec/scripts/dinh_tuyen.py")
+gom_bai_hoc = nap("gom_bai_hoc", GOC / "bots/tony/skills/tony-ra-bai-hoc/scripts/gom_bai_hoc.py")
+soat_kit = nap("soat_kit", GOC / "bots/tony/skills/tony-soat-doi/scripts/soat_kit.py")
 DL_FM = DL / "foreign-minister"
 DL_KAREN = DL / "karen"
 DL_HH = DL / "happy-hogan"
@@ -510,6 +518,201 @@ class TestCaiDatDot3(CoRepoGia):
         self.assertEqual(cai_dat.chon_model(hs, "foreign_minister"), ("sonnet", ""))
         for k in ("story.skill_du_an", "bao_cao_tuan.trang_bao_cao", "question_pack.dau_moi", "thu_muc.happy_hogan"):
             self.assertIsNotNone(cai_dat.lay(hs, k, None), k)
+
+
+class TestDumE(unittest.TestCase):
+    def test_hop_dong(self):
+        loi, cb = kiem_hop_dong.kiem(*kiem_hop_dong.doc(DL / "dum-e/hop-dong-dat.md"))
+        self.assertEqual((loi, cb), ([], []))
+        loi, cb = kiem_hop_dong.kiem(*kiem_hop_dong.doc(DL / "dum-e/hop-dong-loi.md"))
+        self.assertTrue(any("tên file sai dạng" in x for x in loi), loi)
+        self.assertTrue(any("giữ chỗ" in x for x in loi), loi)
+        self.assertTrue(any("Câu chữ đã duyệt trống" in x for x in cb), cb)
+
+    def test_html(self):
+        self.assertEqual(kiem_html.kiem_file(DL / "dum-e/2026-12-05_dang-nhap_v1.html"), ([], []))
+        loi, cb = kiem_html.kiem_file(DL / "dum-e/Dang-Nhap-Loi.html")
+        noi = " | ".join(loi)
+        for y in ("tên file", "tài nguyên ngoài", "gọi mạng", "email", "số điện thoại", "căn cước"):
+            self.assertIn(y, noi)
+        self.assertTrue(any("CHƯA CÓ CÂU CHỮ" in x for x in cb))
+
+
+class TestFriday(unittest.TestCase):
+    def test_ban_tin(self):
+        meta, than = kiem_ban_tin.doc(DL / "friday/ban-tin-dat.md")
+        self.assertEqual(kiem_ban_tin.kiem(meta, than, ["ProjectSecret"]), ([], []))
+        loi, cb = kiem_ban_tin.kiem(*kiem_ban_tin.doc(DL / "friday/ban-tin-loi.md"), ["projectsecret"])
+        noi = " | ".join(loi)
+        for y in ("den_ngay", "thiếu: Link", "(em suy luận)", "Xu hướng", "từ cấm"):
+            self.assertIn(y, noi)
+        self.assertTrue(any("so_muc" in x for x in cb))
+
+    def test_chong_trung(self):
+        van_ban = (DL / "friday/ban-tin-dat.md").read_text(encoding="utf-8")
+        self.assertEqual(chong_trung.chuan_hoa("HTTPS://www.Example.org/tin-b/?utm_source=x&id=2#a"),
+                         "https://example.org/tin-b?id=2")
+        trung = chong_trung.kiem(van_ban, chong_trung.doc_lich_su(DL / "friday/da-gui.jsonl"))
+        self.assertEqual([t for t, _, _ in trung], ["Nền tảng định danh X ra tính năng gộp tài khoản"])
+        with tempfile.TemporaryDirectory() as tam:
+            ls = Path(tam) / "da-gui.jsonl"
+            shutil.copy(DL / "friday/da-gui.jsonl", ls)
+            self.assertEqual(chong_trung.ghi(van_ban, ls), 1)
+            self.assertEqual(chong_trung.ghi(van_ban, ls), 0)
+            self.assertEqual(len(chong_trung.kiem(van_ban, chong_trung.doc_lich_su(ls))), 2)
+
+
+class TestPepper(unittest.TestCase):
+    def test_tong_hop(self):
+        loi, cb = kiem_tong_hop.kiem(*kiem_tong_hop.doc(DL / "pepper-potts/tong-hop-dat.md"))
+        self.assertEqual(loi, [])
+        self.assertTrue(any("nhóm 1" in x for x in cb))
+        loi, cb = kiem_tong_hop.kiem(*kiem_tong_hop.doc(DL / "pepper-potts/tong-hop-loi.md"))
+        noi = " | ".join(loi)
+        for y in ("thiếu mục", "nguồn kèm ngày", "trộn ý của bot", "mục 10", "Nguồn trống", "nối buổi", "email"):
+            self.assertIn(y, noi)
+        self.assertTrue(any("US-12" in x for x in cb))
+
+
+class TestJarvis(unittest.TestCase):
+    def setUp(self):
+        self.bang = dinh_tuyen.doc_yaml(GOC / "bots/jarvis/skills/jarvis-nhan-viec/bang-dinh-tuyen.yaml")
+
+    def test_dinh_tuyen(self):
+        hs = {"bot_bat": {"pepper_potts": True, "karen": True}}
+        kq = dinh_tuyen.dinh_tuyen("Tổng hợp biên bản họp BO hôm qua rồi ghi sổ quyết định", self.bang, hs)
+        self.assertEqual([g.bot for g in kq][:2], ["pepper_potts", "karen"])
+        self.assertTrue(all(not g.canh_bao for g in kq))
+        # prototype luôn qua Vision; Dum-E chưa bật thì cảnh báo
+        kq = dinh_tuyen.dinh_tuyen("dựng prototype màn đăng nhập", self.bang, {})
+        self.assertEqual(kq[0].bot, "vision")
+        self.assertTrue(any("Dum-E" in c for c in kq[0].canh_bao))
+        # bot chưa bật
+        kq = dinh_tuyen.dinh_tuyen("quét tin thị trường tuần này", self.bang, {})
+        self.assertEqual(kq[0].bot, "friday")
+        self.assertTrue(any("chưa bật" in c for c in kq[0].canh_bao))
+        # "ui" không khớp nhầm trong chữ khác
+        self.assertEqual(dinh_tuyen.dinh_tuyen("guide cho tuần sau", self.bang, {}), [])
+
+
+class TestTony(unittest.TestCase):
+    def test_soat_kit_repo_sach(self):
+        loi, _ = soat_kit.soat(GOC)
+        self.assertEqual(loi, [])
+
+    def test_soat_kit_bat_loi(self):
+        with tempfile.TemporaryDirectory() as tam:
+            kit = Path(tam) / "kit"
+            shutil.copytree(GOC / "guidelines", kit / "guidelines")
+            shutil.copytree(GOC / "bots/jarvis", kit / "bots/jarvis")
+            (kit / "bots/bot-la/skills/la-x").mkdir(parents=True)
+            (kit / "bots/bot-la/skills/la-x/SKILL.md").write_text("---\nname: khac\n---\n", encoding="utf-8")
+            (kit / "bots/bot-la/CLAUDE.md").write_text("Bot lạ\nlh a.b" + "@congty.vn `jarvis-khong-co`\n", encoding="utf-8")
+            loi, _ = soat_kit.soat(kit)
+            noi = " | ".join(loi)
+            for y in ("thiếu LESSONS.md", "quy ước tên", "dòng đầu", "{{KIT}}", "khác tên thư mục",
+                      "thiếu description", "jarvis-khong-co", "email"):
+                self.assertIn(y, noi)
+
+    def test_gom_bai_hoc(self):
+        with tempfile.TemporaryDirectory() as tam:
+            kit = Path(tam)
+            dau = "| Ngày | Tình huống | Bài học | Đã thành luật ở đâu |\n|---|---|---|---|\n"
+            for bot, dong in (("vision", "| 05/12 | brief | Kiểm vị trí nút hành động chính trước khi trình anh | |\n"),
+                              ("dum-e-prototype-builder",
+                               "| 06/12 | demo | Kiểm vị trí nút hành động chính trên prototype | |\n"
+                               "| 06/12 | ABC-123 lỗi | Gọi số 0912" + "345678 | bots/x |\n")):
+                (kit / "bots" / bot).mkdir(parents=True)
+                (kit / "bots" / bot / "LESSONS.md").write_text(dau + dong, encoding="utf-8")
+            ds = gom_bai_hoc.gom(kit)
+            self.assertEqual(len(ds), 3)
+            self.assertEqual(len([b for b in ds if not b.da_thanh_luat]), 2)
+            self.assertEqual(len(gom_bai_hoc.nhom_giong(ds)), 1)
+            lo = [x for b in ds for x in gom_bai_hoc.lo_du_lieu(b)]
+            self.assertIn("ABC-123", lo)
+            self.assertIn("0912" + "345678", lo)
+
+
+class TestCaiDatDot4(CoRepoGia):
+    def ho_so(self, them: str = "") -> Path:
+        p0 = self.tam / "phase0"
+        p0.mkdir(exist_ok=True)
+        kit_tony = self.tam / "kit-tony"
+        (kit_tony / "bots").mkdir(parents=True, exist_ok=True)
+        git(kit_tony, "init", "-q")
+        hs = self.tam / "ho-so" / "du-an-gia.yaml"
+        hs.parent.mkdir(exist_ok=True)
+        hs.write_text(
+            "du_an: du-an-gia\nten_hien_thi: Dự án giả\nco_prism: false\n"
+            f"thu_muc:\n  phase0: '{p0.as_posix()}'\n  tony: '{kit_tony.as_posix()}'\n"
+            "friday:\n  tu_cam: [ProjectSecret]\n" + them +
+            "bot_bat:\n  vision: true\n  karen: true\n  dum_e: true\n  friday: true\n  pepper_potts: true\n"
+            "  jarvis: true\n  tony: true\n",
+            encoding="utf-8")
+        return hs
+
+    def test_cai_dot_4(self):
+        hs, home = self.ho_so(), self.tam / "home"
+        rc, ra = im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertEqual(rc, 0, ra)
+        for thu_muc, con in (("dum-e-prototype-builder", ["prototype"]),
+                             ("friday", ["ban-tin", "ban-tin-tuan", "research", "moodboard"]),
+                             ("pepper-potts", ["tong-hop", "hop"]), ("jarvis", ["viec"])):
+            tm = self.tam / f"du-an-gia-{thu_muc}"
+            noi = (tm / "CLAUDE.md").read_text(encoding="utf-8")
+            self.assertNotIn("{{", noi)
+            self.assertTrue((tm / "TRANG-THAI.md").is_file(), thu_muc)
+            for c in con:
+                self.assertTrue((tm / c).is_dir(), f"{thu_muc}/{c}")
+        fri = self.tam / "du-an-gia-friday"
+        for ten in ("AGENTS.md", "GEMINI.md"):
+            self.assertEqual((fri / ten).read_text(encoding="utf-8"), (fri / "CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertFalse((fri / ".claude/settings.json").exists())               # Friday chạy Gemini
+        self.assertTrue((home / ".agents/skills/friday-quet-tin/nguon.yaml").is_file())
+        self.assertTrue((home / ".agents/skills/ban-giao-bot/SKILL.md").is_file())
+        doc = lambda f: json.loads(f.read_text(encoding="utf-8"))["model"]  # noqa: E731
+        self.assertEqual(doc(self.tam / "du-an-gia-dum-e-prototype-builder/.claude/settings.json"), "sonnet")
+        self.assertEqual(doc(self.tam / "du-an-gia-pepper-potts/.claude/settings.json"), "opus")
+        self.assertEqual(doc(self.tam / "du-an-gia-jarvis/.claude/settings.json"), "sonnet")
+        kit_tony = self.tam / "kit-tony"
+        self.assertIn("Tony (bot)", (kit_tony / "CLAUDE.local.md").read_text(encoding="utf-8"))
+        self.assertEqual(doc(kit_tony / ".claude/settings.local.json"), "claude-fable-5-2")
+        self.assertNotIn("CLAUDE.local.md", git(kit_tony, "status", "--porcelain", "--untracked-files=all"))
+        for ten in ("dume-hop-dong-dung", "dume-dung-prototype", "dume-tu-nghiem-thu", "friday-quet-tin",
+                    "friday-ban-tin-tuan", "friday-tim-tuong-tu", "pepper-tong-hop-yeu-cau", "pepper-chuan-bi-hop",
+                    "jarvis-nhan-viec", "jarvis-dieu-phoi", "tony-ra-bai-hoc", "tony-dung-bot", "tony-soat-doi",
+                    "vision-giao-prototype"):
+            self.assertTrue((home / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
+        # script của skill đã cài chạy được ở chỗ mới
+        dt = nap("dinh_tuyen_cai", home / ".claude/skills/jarvis-nhan-viec/scripts/dinh_tuyen.py")
+        self.assertTrue(dt.BANG_MAC_DINH.is_file())
+        rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(hs)])
+        self.assertEqual(rc, 0, ra)
+        self.assertIn("Jarvis: đủ 3 bot", ra)
+
+    def test_friday_du_phong_claude_va_kiem(self):
+        hs, home = self.ho_so("  agent: claude\nprototype:\n  duong: sai\n"), self.tam / "home"
+        hs.write_text(hs.read_text(encoding="utf-8").replace("friday:\n  tu_cam: [ProjectSecret]\n  agent: claude",
+                                                             "friday:\n  agent: claude\n  tu_cam: [ProjectSecret]"),
+                      encoding="utf-8")
+        self.assertEqual(cai_dat.chon_model(cai_dat.doc_ho_so(hs), "friday")[0], "sonnet")
+        im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertTrue((self.tam / "du-an-gia-friday/.claude/settings.json").is_file())
+        self.assertFalse((home / ".agents").exists())
+        rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(hs)])
+        self.assertEqual(rc, 1)                                                 # prototype.duong sai
+        self.assertIn("Prototype: đường design", ra)
+
+    def test_mau_ho_so_co_khoi_dot_4(self):
+        hs = cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml")
+        for bot in ("dum_e", "friday", "pepper_potts", "jarvis", "tony"):
+            self.assertFalse(cai_dat.bot_bat(hs, bot), bot)
+            self.assertIsNotNone(cai_dat.lay(hs, f"thu_muc.{bot}", None), bot)
+        self.assertEqual(cai_dat.chon_model(hs, "friday"), ("agy", ""))
+        self.assertEqual(cai_dat.chon_model(hs, "tony"), ("claude-fable-5-2", ""))
+        self.assertEqual(cai_dat.lay(hs, "prototype.skill_dung"), "ui-ux-pro-max")
+        self.assertEqual(len(cai_dat.lay(hs, "friday.linh_vuc")), 4)
+        self.assertEqual(cai_dat.thu_muc_bot(hs, "tony"), cai_dat.KIT)
 
 
 class TestSkillHopLe(unittest.TestCase):

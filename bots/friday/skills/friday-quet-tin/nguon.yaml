@@ -1,0 +1,27 @@
+# Nguồn của Friday. Chỉ nguồn công khai. Đường dẫn feed kiểm lại ở lần quét đầu; sai thì sửa ở đây (qua bot Tony)
+# hoặc thêm vào friday.nguon_them của hồ sơ.
+nguon:
+  - ten: Techmeme
+    cach: rss
+    url: https://www.techmeme.com/feed.xml
+    ghi_chu: tin công nghệ đã được gom; link bài gốc nằm trong mục, dùng link bài gốc
+  - ten: Hacker News
+    cach: rss
+    url: https://hnrss.org/frontpage?points=100
+    ghi_chu: chỉ bài trang nhất trên 100 điểm; dùng link bài gốc, link thảo luận để ở dòng Nguồn
+  - ten: Product Hunt
+    cach: rss
+    url: https://www.producthunt.com/feed
+    ghi_chu: sản phẩm mới; giữ khi thuộc bốn mảng
+  - ten: This Week in Startups
+    cach: trang
+    url: https://thisweekinstartups.com
+    ghi_chu: podcast; đọc tiêu đề và mô tả tập trong tuần, không tóm tắt nội dung không có trong mô tả. Tìm feed RSS ở lần đầu và ghi lại vào đây
+  - ten: Pinterest
+    cach: trinh-duyet
+    url: https://www.pinterest.com
+    chi_khi: research-ux
+    ghi_chu: chỉ dùng cho moodboard UX theo phiếu research; trình duyệt có phiên của anh, chỉ đọc
+cua_so_gio:
+  ngay: 36
+  tuan: 168
