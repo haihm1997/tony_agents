@@ -24,6 +24,8 @@ Bot tự chạy giữa các cổng và dừng ở từng cổng.
 - Push, merge và `approve product`. Bot chỉ được commit cục bộ trên nhánh làm việc.
 - Duyệt từng comment trước khi Foreign Minister đăng lên Jira.
 - Duyệt mọi lần ghi ra Jira, Confluence, Notion.
+- Quyết khi một đầu ra chạm trần 3 vòng chấm của Happy Hogan · Giám khảo mà vẫn dưới ngưỡng 85.
+- Duyệt gói bàn giao dev, báo cáo tuần và question pack trước khi chúng rời đội bot. Gửi ra ngoài đội là việc của anh.
 
 ## Bot không bao giờ làm
 

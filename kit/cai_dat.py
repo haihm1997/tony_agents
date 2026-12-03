@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Cài bộ kit tony_agents cho một dự án (đợt 1: Vision, Bot PRISM; đợt 2: Foreign Minister, Karen · Giữ sổ).
+"""Cài bộ kit tony_agents cho một dự án (đợt 1: Vision, Bot PRISM; đợt 2: Foreign Minister, Karen · Giữ sổ;
+đợt 3: Happy Hogan · Giám khảo, gói bàn giao dev, question pack, báo cáo tuần).
 
 Hai lệnh:
     python kit/cai_dat.py kiem --ho-so <hồ sơ dự án .yaml>
@@ -9,8 +10,9 @@ Hai lệnh:
         - Sinh CLAUDE.md của Vision vào thư mục Phase 0.
         - Sinh hướng dẫn Bot PRISM vào ~/.claude/tony-agents/<du_an>/bot-prism.md và tạo
           CLAUDE.local.md trong repo PRISM (một dòng import), thêm vào .git/info/exclude.
-        - Đợt 2 (khi bot_bat bật): sinh CLAUDE.md của Foreign Minister và Karen vào thư mục riêng của từng bot
-          (cạnh thư mục Phase 0, không nằm trong nó), tạo thư mục con và TRANG-THAI.md ban đầu.
+        - Đợt 2, 3 (khi bot_bat bật): sinh CLAUDE.md của Foreign Minister, Karen, Happy Hogan vào thư mục riêng
+          của từng bot (cạnh thư mục Phase 0, không nằm trong nó), tạo thư mục con và TRANG-THAI.md ban đầu.
+          Happy Hogan có giam_khao.model thì tạo .claude/settings.json chọn model đó (chỉ lần đầu).
         - Chép skill của dùng chung và của các bot đang bật vào ~/.claude/skills/.
         - Tạo thư mục bàn giao.
 
@@ -39,10 +41,18 @@ BOT = {
     "bot_prism": ("bot-prism", True),
     "foreign_minister": ("foreign-minister", False),
     "karen": ("karen-giu-so", False),
+    "happy_hogan": ("happy-hogan-giam-khao", False),
+}
+# bot chạy thường trực trong thư mục riêng, cạnh thư mục Phase 0 → tên hiển thị
+BOT_RIENG = {
+    "foreign_minister": "Foreign Minister",
+    "karen": "Karen · Giữ sổ",
+    "happy_hogan": "Happy Hogan · Giám khảo",
 }
 THU_MUC_CON = {
-    "foreign_minister": ["hang-doi", "the", "soat-dor"],
-    "karen": ["lo-ghi", "doi-chieu", "trang"],
+    "foreign_minister": ["hang-doi", "the", "soat-dor", "goi-ban-giao", "question-pack"],
+    "karen": ["lo-ghi", "doi-chieu", "trang", "bao-cao-tuan"],
+    "happy_hogan": ["cham", "de-xuat-luat"],
 }
 TRUONG_BAT_BUOC = ["du_an", "ten_hien_thi", "thu_muc.phase0"]
 TRUONG_PRISM = ["thu_muc.repo_prism", "prism.nhanh_sprint", "prism.lenh_import", "commit.mau_subject"]
@@ -83,7 +93,7 @@ def skill_nguon(hs: dict) -> list[Path]:
 
 
 def thu_muc_bot(hs: dict, bot: str) -> Path:
-    """Thư mục làm việc của bot đợt 2. Trống thì đặt cạnh thư mục Phase 0."""
+    """Thư mục làm việc của bot chạy riêng (đợt 2, 3). Trống thì đặt cạnh thư mục Phase 0."""
     rieng = str(lay(hs, f"thu_muc.{bot}")).strip()
     if rieng:
         return Path(rieng)
@@ -150,7 +160,7 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
         ghi("Lệnh kiểm PRISM có đường dẫn thật", (not con_cho) if lenh else None,
             "; ".join(con_cho) if con_cho else ("" if lenh else "prism.lenh_kiem đang trống"))
 
-    for bot, ten in (("foreign_minister", "Foreign Minister"), ("karen", "Karen")):
+    for bot, ten in BOT_RIENG.items():
         if not bot_bat(hs, bot):
             continue
         tm = thu_muc_bot(hs, bot)
@@ -180,6 +190,22 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
         ct = str(lay(hs, "so_sach.cau_truc")).strip()
         if ct:
             ghi("Cấu trúc sổ riêng của dự án", Path(ct).is_file(), ct)
+        if lay(hs, "notion.dung", False):
+            ghi("Báo cáo tuần: trang Notion", bool(str(lay(hs, "bao_cao_tuan.trang_bao_cao")).strip()) or None,
+                str(lay(hs, "bao_cao_tuan.trang_bao_cao")) or "trống: Karen chỉ giữ bản nháp trong thư mục")
+        ghi("Báo cáo tuần: mục tiêu", bool(lay(hs, "bao_cao_tuan.muc_tieu", []) or []) or None,
+            "" if lay(hs, "bao_cao_tuan.muc_tieu", []) else "trống: Karen sẽ hỏi anh ở báo cáo đầu tiên")
+
+    if bot_bat(hs, "foreign_minister"):
+        sk = str(lay(hs, "story.skill_du_an")).strip()
+        ghi("Skill story Jira của dự án", bool(sk) or None,
+            sk or "trống: Foreign Minister soạn story theo khung v0.2 của kit")
+
+    if bot_bat(hs, "happy_hogan"):
+        nguong = lay(hs, "giam_khao.nguong", 85)
+        ghi("Giám khảo: ngưỡng", isinstance(nguong, (int, float)) and 0 < nguong <= 100, str(nguong))
+        ghi("Giám khảo: model riêng", bool(str(lay(hs, "giam_khao.model")).strip()) or None,
+            str(lay(hs, "giam_khao.model")) or "trống: Happy Hogan chạy cùng model với bot thực thi (rubric khuyến nghị tách)")
 
     rong = max(len(d[0]) for d in dong)
     for viec, kq, ct in dong:
@@ -285,7 +311,7 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
                     f"- @~/.claude/tony-agents/{du_an}/bot-prism.md\n")
         kh.them_exclude(repo, "CLAUDE.local.md")
 
-    for bot in ("foreign_minister", "karen"):
+    for bot in BOT_RIENG:
         if not bot_bat(hs, bot):
             continue
         tm = thu_muc_bot(hs, bot)
@@ -295,6 +321,11 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
         con = THU_MUC_CON[bot] + (["so"] if bot == "karen" and not lay(hs, "notion.dung", False) else [])
         for c in con:
             kh.tao_thu_muc(tm / c)
+        model = str(lay(hs, "giam_khao.model")).strip()
+        if bot == "happy_hogan" and model:
+            import json
+            kh.tao_neu_chua_co(tm / ".claude" / "settings.json",
+                               json.dumps({"model": model}, ensure_ascii=False, indent=2) + "\n")
 
     for nguon in skill_nguon(hs):
         if (nguon / "SKILL.md").is_file():
@@ -314,10 +345,10 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
     print("  2. Bật Orca Settings → Experimental → Orchestration.")
     print("  3. Thêm thư mục Phase 0 và repo PRISM vào Orca; mở Vision ở thư mục Phase 0.")
     print("  4. Thử: hỏi Vision 'đọc hồ sơ dự án và tóm tắt vai của em'.")
-    dot2 = [(b, t) for b, t in (("foreign_minister", "Foreign Minister"), ("karen", "Karen · Giữ sổ")) if bot_bat(hs, b)]
-    if dot2:
-        print("  5. Đợt 2: thêm vào Orca thư mục của " + ", ".join(f"{t} ({thu_muc_bot(hs, b)})" for b, t in dot2)
-              + "; mở một phiên Claude Code ở mỗi thư mục, đặt tên pane đúng tên hiển thị (CAI-DAT.md mục Đợt 2).")
+    rieng = [(b, t) for b, t in BOT_RIENG.items() if bot_bat(hs, b)]
+    if rieng:
+        print("  5. Đợt 2, 3: thêm vào Orca thư mục của " + ", ".join(f"{t} ({thu_muc_bot(hs, b)})" for b, t in rieng)
+              + "; mở một phiên Claude Code ở mỗi thư mục, đặt tên pane đúng tên hiển thị (CAI-DAT.md mục Đợt 2, Đợt 3).")
     return 0
 
 

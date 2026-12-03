@@ -36,8 +36,13 @@ cai_dat = nap("cai_dat", GOC / "kit/cai_dat.py")
 loc_comment = nap("loc_comment", GOC / "bots/foreign-minister/skills/fm-gom-cau-hoi/scripts/loc_comment.py")
 kiem_story = nap("kiem_story", GOC / "bots/foreign-minister/skills/fm-soat-dor/scripts/kiem_story.py")
 kiem_lo_ghi = nap("kiem_lo_ghi", GOC / "bots/karen-giu-so/skills/karen-ghi-so/scripts/kiem_lo_ghi.py")
+tinh_diem = nap("tinh_diem", GOC / "bots/happy-hogan-giam-khao/skills/hh-tinh-diem/scripts/tinh_diem.py")
+loi_lap = nap("loi_lap", GOC / "bots/happy-hogan-giam-khao/skills/hh-tinh-diem/scripts/loi_lap.py")
+sinh_tc = nap("sinh_tc", GOC / "bots/foreign-minister/skills/fm-goi-ban-giao/scripts/sinh_tc.py")
+kiem_bao_cao = nap("kiem_bao_cao", GOC / "bots/karen-giu-so/skills/karen-bao-cao-tuan/scripts/kiem_bao_cao.py")
 DL_FM = DL / "foreign-minister"
 DL_KAREN = DL / "karen"
+DL_HH = DL / "happy-hogan"
 
 
 def git(repo: Path, *ts: str) -> str:
@@ -346,6 +351,150 @@ class TestCaiDatDot2(CoRepoGia):
         rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(hs)])
         self.assertEqual(rc, 1)
         self.assertIn("thu_muc.phase0", ra)
+
+
+class TestTinhDiem(unittest.TestCase):
+    def bang(self, ten: str) -> dict:
+        return tinh_diem.doc_yaml(DL_HH / ten)
+
+    def test_tc4_bang_0_la_tra_lai(self):
+        kq = tinh_diem.tinh(self.bang("cham/2026-12-05-viec-a/vong-1.yaml"))
+        self.assertTrue(kq.hop_le, kq.loi_bang)
+        self.assertEqual(kq.tong, 70.0)                               # 20 + 10 + 25 + 0 + 15
+        self.assertEqual(kq.ket_luan, tinh_diem.TRA_LAI)
+        self.assertTrue(any("TC4" in l for l in kq.ly_do))
+
+    def test_dat_khi_du_nguong(self):
+        kq = tinh_diem.tinh(self.bang("cham/2026-12-05-viec-a/vong-2.yaml"))
+        self.assertEqual((kq.tong, kq.ket_luan), (90.0, tinh_diem.DAT))
+        self.assertEqual(tinh_diem.tinh(self.bang("cham/2026-12-05-viec-a/vong-2.yaml"), 95).ket_luan,
+                         tinh_diem.TRA_LAI)
+
+    def test_loi_nghiem_trong_chan_du_diem_cao(self):
+        kq = tinh_diem.tinh(self.bang("cham/2026-12-06-viec-b/vong-1.yaml"))
+        self.assertEqual(kq.tong, 90.0)                               # rubric bàn giao
+        self.assertEqual(kq.ket_luan, tinh_diem.TRA_LAI)
+        self.assertEqual(len(kq.loi_nghiem_trong), 1)
+
+    def test_bang_chua_hop_le(self):
+        kq = tinh_diem.tinh(self.bang("bang-loi.yaml"))
+        self.assertFalse(kq.hop_le)
+        noi = "\n".join(kq.loi_bang)
+        for y in ("không thuộc rubric", "thiếu file_duoc_cham", "nguon_doi_chieu", "TC1: mức phải là",
+                  "TC2: mức 5 mà không có lỗi", "loai_loi viết chữ thường", "mức 10", "TC5: thiếu"):
+            self.assertIn(y, noi)
+        rc, _ = im_lang(tinh_diem.main, [str(DL_HH / "bang-loi.yaml")])
+        self.assertEqual(rc, 2)
+
+    def test_ma_thoat(self):
+        self.assertEqual(im_lang(tinh_diem.main, [str(DL_HH / "cham/2026-12-05-viec-a/vong-2.yaml")])[0], 0)
+        self.assertEqual(im_lang(tinh_diem.main, [str(DL_HH / "cham/2026-12-05-viec-a/vong-1.yaml")])[0], 1)
+
+
+class TestLoiLap(unittest.TestCase):
+    def test_lap_qua_viec_va_sua_chua_an(self):
+        kq = loi_lap.phan_tich(loi_lap.quet(DL_HH / "cham"), set())
+        self.assertEqual([x["loai_loi"] for x in kq["lap_qua_viec"]], ["cau-chu-loi-thieu"])
+        self.assertEqual(kq["lap_qua_viec"][0]["bot"], ["foreign-minister", "vision"])
+        self.assertEqual(kq["sua_chua_an"],
+                         [{"loai_loi": "vong-doi-thieu-trang-thai-loi", "viec": "2026-12-05-viec-a", "vong": [1, 2]}])
+
+    def test_bo_qua_loai_da_de_xuat(self):
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "2026-12-07-cau-chu.md").write_text("loai_loi: `cau-chu-loi-thieu`\n", encoding="utf-8")
+            kq = loi_lap.phan_tich(loi_lap.quet(DL_HH / "cham"), loi_lap.da_de_xuat(Path(t)))
+            self.assertEqual(kq["lap_qua_viec"], [])
+
+
+class TestSinhTc(unittest.TestCase):
+    def test_moi_ac_mot_tc_va_cau_chu_chua_co_ac(self):
+        st = sinh_tc.kiem_story.doc_story(DL_FM / "story-dat.md")
+        tc, thieu = sinh_tc.sinh(st)
+        self.assertEqual([x["ac"] for x in tc], ["AC-101", "AC-102"])
+        self.assertEqual(tc[1]["ket_qua"], 'về màn đăng nhập, hiện "Phiên đăng nhập đã hết hạn"')
+        self.assertIn("đối chiếu nguyên văn câu chữ", tc[1]["bang_chung"])
+        self.assertEqual(thieu, ["Không có kết nối mạng"])
+        md = sinh_tc.thanh_md(st, tc, thieu)
+        self.assertIn("[CẦN QC XÉT]", md)
+        self.assertNotIn("TC-", md)                                   # mã TC do QC đặt
+
+
+class TestKiemBaoCao(unittest.TestCase):
+    def test_bao_cao_dat(self):
+        loi, canh_bao = kiem_bao_cao.kiem(*kiem_bao_cao.doc(DL_KAREN / "bao-cao-dat.md"))
+        self.assertEqual((loi, canh_bao), ([], []))
+
+    def test_bao_cao_loi(self):
+        loi, _ = kiem_bao_cao.kiem(*kiem_bao_cao.doc(DL_KAREN / "bao-cao-loi.md"))
+        noi = "\n".join(loi)
+        for y in ("thiếu tu_ngay", "trang_thai chỉ là", "tên trang", "thiếu mục", "không đúng thứ tự",
+                  "có 5 dòng", "thiếu nhãn", "thiếu Nguồn", "giữ chỗ", "email"):
+            self.assertIn(y, noi)
+        self.assertEqual(im_lang(kiem_bao_cao.main, [str(DL_KAREN / "bao-cao-loi.md")])[0], 1)
+
+
+class TestCaiDatDot3(CoRepoGia):
+    def ho_so(self, them_giam_khao: str = "") -> Path:
+        p0 = self.tam / "phase0"
+        p0.mkdir(exist_ok=True)
+        hs = self.tam / "ho-so" / "du-an-gia.yaml"
+        hs.parent.mkdir(exist_ok=True)
+        hs.write_text(
+            "du_an: du-an-gia\nten_hien_thi: Dự án giả\nco_prism: true\n"
+            f"thu_muc:\n  phase0: '{p0.as_posix()}'\n  repo_prism: '{self.repo.as_posix()}'\n"
+            "prism:\n  nhanh_sprint: sprint/2\n  lenh_import: 'import product'\n"
+            "commit:\n  mau_subject: '<JIRA-KEY> <type>(<scope>): <tóm tắt>'\n"
+            f"giam_khao:\n  nguong: 85\n{them_giam_khao}"
+            "bot_bat:\n  vision: true\n  bot_prism: true\n  foreign_minister: true\n  karen: true\n"
+            "  happy_hogan: true\n",
+            encoding="utf-8")
+        return hs
+
+    def test_cai_dot_3(self):
+        hs, home = self.ho_so("  model: claude-model-gia\n"), self.tam / "home"
+        rc, ra = im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertEqual(rc, 0, ra)
+        hh = self.tam / "du-an-gia-happy-hogan-giam-khao"
+        noi = (hh / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn("Happy Hogan", noi)
+        self.assertNotIn("{{", noi)
+        self.assertTrue((hh / "TRANG-THAI.md").is_file())
+        for d in ("cham", "de-xuat-luat"):
+            self.assertTrue((hh / d).is_dir(), d)
+        self.assertEqual(json.loads((hh / ".claude/settings.json").read_text(encoding="utf-8")),
+                         {"model": "claude-model-gia"})
+        self.assertTrue((self.tam / "du-an-gia-foreign-minister" / "goi-ban-giao").is_dir())
+        self.assertTrue((self.tam / "du-an-gia-karen-giu-so" / "bao-cao-tuan").is_dir())
+        for ten in ("hh-cham-dac-ta", "hh-cham-ban-giao", "hh-tinh-diem", "fm-goi-ban-giao",
+                    "fm-question-pack", "karen-bao-cao-tuan"):
+            self.assertTrue((home / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
+        self.assertTrue((home / ".claude/skills/hh-tinh-diem/rubric/dac-ta.yaml").is_file())
+        # script của skill đã cài vẫn chạy được (rubric và bộ đọc story nằm đúng chỗ)
+        kq = nap("tinh_diem_cai", home / ".claude/skills/hh-tinh-diem/scripts/tinh_diem.py").tinh(
+            tinh_diem.doc_yaml(DL_HH / "cham/2026-12-05-viec-a/vong-2.yaml"))
+        self.assertEqual(kq.tong, 90.0)
+        tc = nap("sinh_tc_cai", home / ".claude/skills/fm-goi-ban-giao/scripts/sinh_tc.py")
+        self.assertEqual(len(tc.sinh(tc.kiem_story.doc_story(DL_FM / "story-dat.md"))[0]), 2)
+        # settings.json anh đã sửa thì không ghi đè
+        (hh / ".claude/settings.json").write_text('{"model": "anh-chon"}', encoding="utf-8")
+        im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertIn("anh-chon", (hh / ".claude/settings.json").read_text(encoding="utf-8"))
+        rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(hs)])
+        self.assertEqual(rc, 0, ra)
+
+    def test_khong_model_thi_khong_tao_settings_va_canh_bao(self):
+        hs, home = self.ho_so(), self.tam / "home"
+        im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertFalse((self.tam / "du-an-gia-happy-hogan-giam-khao/.claude").exists())
+        _, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(hs)])
+        self.assertIn("Giám khảo: model riêng", ra)
+
+    def test_mau_ho_so_co_khoi_dot_3(self):
+        hs = cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml")
+        self.assertEqual(cai_dat.lay(hs, "giam_khao.nguong"), 85)
+        self.assertFalse(cai_dat.bot_bat(hs, "happy_hogan"))
+        for k in ("story.skill_du_an", "bao_cao_tuan.trang_bao_cao", "question_pack.dau_moi", "thu_muc.happy_hogan"):
+            self.assertIsNotNone(cai_dat.lay(hs, k, None), k)
 
 
 class TestSkillHopLe(unittest.TestCase):

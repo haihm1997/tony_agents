@@ -66,9 +66,21 @@ Cộng thêm các dòng của "Tự kiểm trước khi bàn giao" trong mẫu b
 
 Sau lần 2, brief đã chốt mà phải sửa thì sửa bản `_v0.x` thành bản mới (`_v0.x+1`), bản cũ vào `_cu/`, và anh chốt lại trước khi chép.
 
+## Bước 4: Happy Hogan · Giám khảo chấm (khi hồ sơ bật `happy_hogan`)
+
+Sau lần 1, khi linter không còn LỖI và brief đã sửa xong phần tự sửa, gửi Happy Hogan phiếu loại `cham` (skill `ban-giao-bot`): `doi_tuong: brief`, `che_do` theo `giam_khao.cham_brief` của hồ sơ (`du` mặc định, `nhe` khi anh muốn chấm nhanh, `tat` thì bỏ bước này), đường dẫn brief, commit đang đối chiếu, đường dẫn kết quả linter trong `kiem/`. Không kèm lời giải thích brief tốt ở đâu: Giám khảo chấm độc lập.
+
+| Kết quả | Vision làm gì |
+|---|---|
+| ĐẠT (chế độ đủ) | Trình anh chốt, kèm điểm và đường dẫn bảng chấm |
+| TRẢ LẠI | Sửa lỗi tự sửa được; lỗi "cần anh quyết" gom vào lô hỏi anh; gửi phiếu chấm vòng mới. Trần 3 vòng, vòng 3 vẫn TRẢ LẠI thì trình anh kèm danh sách lỗi, anh quyết có chốt không |
+| Chế độ nhẹ | Chỉ tham khảo, không phải cổng; báo anh điểm và lỗi lớn nhất |
+
+Cổng đợt 1 trong bản thiết kế: brief qua linter **và** đạt 85/100. Hồ sơ chưa bật Happy Hogan thì ghi rõ "chưa qua Giám khảo" khi trình anh.
+
 ## Đầu ra
 
-Báo cáo ngắn cho anh: mở đầu một câu (đạt hay không, mấy chỗ cần anh), bảng kết quả, danh sách đã tự sửa, lô câu hỏi nếu có. Đường dẫn file kết quả trong `kiem/`.
+Báo cáo ngắn cho anh: mở đầu một câu (đạt hay không, điểm Giám khảo nếu có, mấy chỗ cần anh), bảng kết quả, danh sách đã tự sửa, lô câu hỏi nếu có. Đường dẫn file kết quả trong `kiem/`.
 
 ## Ghi nhận để cải tiến
 

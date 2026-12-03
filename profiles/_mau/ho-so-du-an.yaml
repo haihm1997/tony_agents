@@ -1,4 +1,4 @@
-# Hồ sơ dự án — mẫu trống (đợt 1: Vision, Bot PRISM; đợt 2: Foreign Minister, Karen · Giữ sổ)
+# Hồ sơ dự án — mẫu trống (đợt 1: Vision, Bot PRISM; đợt 2: Foreign Minister, Karen · Giữ sổ; đợt 3: Happy Hogan · Giám khảo)
 #
 # Cách dùng: chép file này ra NGOÀI repo (ví dụ C:\Users\<user>\<du-an>\tony-agents-ho-so\<du-an>.yaml),
 # điền giá trị thật, rồi chạy:  python kit/cai_dat.py kiem --ho-so <đường dẫn file>
@@ -25,6 +25,7 @@ thu_muc:
   # (Claude Code nạp cả CLAUDE.md của thư mục cha, nằm trong phase0 thì bot sẽ nhận luôn vai Vision).
   foreign_minister: ""    # trống = <thư mục cha của phase0>/<du_an>-foreign-minister
   karen: ""               # trống = <thư mục cha của phase0>/<du_an>-karen-giu-so
+  happy_hogan: ""         # đợt 3; trống = <thư mục cha của phase0>/<du_an>-happy-hogan-giam-khao
 
 # Môi trường máy
 may:
@@ -123,9 +124,37 @@ so_sach:
   nguon_bien_ban: ""                        # biên bản họp ở đâu (trang Notes trên Notion, thư mục Drive...)
   nhip_doi_chieu: "sáng thứ Hai và trước báo cáo tuần thứ Sáu"
 
+# Happy Hogan · Giám khảo (đợt 3). Rubric 100 điểm nằm trong skill hh-tinh-diem của kit.
+giam_khao:
+  nguong: 85                                # anh chốt theo bộ tiêu chí eval
+  tran_vong: 3                              # số vòng chấm tối đa mỗi đầu ra, rồi báo anh
+  model: ""                                 # model riêng cho Giám khảo (rubric khuyến nghị khác bot thực thi);
+                                            # có giá trị thì lệnh cài tạo .claude/settings.json trong thư mục Happy Hogan
+  cham_brief: du                            # du | nhe | tat — Vision gửi brief cho Giám khảo trước khi trình anh chốt
+  cham_prd: false                           # true: chấm proposal sau khi validate sạch, trước phiếu kết thúc
+  cham_goi_story: true                      # Foreign Minister gửi gói story Jira + test case nháp
+
+# Gói bàn giao dev (Foreign Minister, đợt 3)
+story:
+  skill_du_an: ""                           # skill soạn story của dự án, ví dụ: oneid-prism-to-jira-story; trống = khung v0.2 của kit
+  tc_nhap: true                             # sinh test case nháp từ AC để Giám khảo chấm và QC tham khảo
+
+# Question pack (Foreign Minister, đợt 3)
+question_pack:
+  dau_moi: ["Legal", "SA", "Security", "Hệ thống phụ thuộc"]
+
+# Báo cáo tuần (Karen, đợt 3)
+bao_cao_tuan:
+  thu_muc: ""                               # nơi giữ bản nháp; trống = <thư mục Karen>/bao-cao-tuan
+  trang_bao_cao: ""                         # trang Notion "Báo cáo tuần" (trang cha)
+  trang_tom_tat_tuan: ""                    # trang "Tóm tắt thay đổi tuần" do job thứ Sáu 10:00 tạo
+  muc_tieu: []                              # mục tiêu để chấm tiến độ, mỗi dòng một chuỗi
+  ngay: "thứ Sáu, sau job tóm tắt 10:00"
+
 # Bot nào bật cho dự án này
 bot_bat:
   vision: true
   bot_prism: true
   foreign_minister: false                   # đợt 2: bật khi cài
   karen: false                              # đợt 2: bật khi cài
+  happy_hogan: false                        # đợt 3: bật khi cài

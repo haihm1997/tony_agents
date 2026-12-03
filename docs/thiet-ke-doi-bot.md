@@ -41,15 +41,15 @@ Ngoài phần tự kiểm của mẫu brief, Vision kiểm thêm:
 | 5 | Vision | Bot PRISM | Solution brief đã chốt, đã qua linter | `product.md` trong inbox |
 | 6 | Bot PRISM | Vision | Báo cáo import, câu hỏi làm rõ, kết quả kiểm và validate | Một `.md` mỗi vòng |
 | 7 | Vision | Bot PRISM | Bộ trả lời có nguồn | Nội dung cho `feedback: product` |
-| 8 | Vision | Happy Hogan · Giám khảo | Brief đi, điểm và lỗi về | `.md` |
+| 8 | Vision | Happy Hogan · Giám khảo | Brief (và PRD nếu bật) đi, điểm và lỗi về | Phiếu `cham`; bảng chấm `.yaml` |
 | 9 | Bot PRISM | Foreign Minister | Spec đã approve | File trong repo dự án |
-| 10 | Foreign Minister | Happy Hogan · Giám khảo | Gói bàn giao đi, điểm về | `.md` |
+| 10 | Foreign Minister | Happy Hogan · Giám khảo | Gói story Jira và test case nháp đi, điểm về | Phiếu `cham`; `.story.md`, `.tc.md`; bảng chấm `.yaml` |
 | 11 | Foreign Minister | Karen · Giữ sổ | Quyết định, câu hỏi mở, action | Dòng nháp cho sổ |
 | 12 | Foreign Minister | Jira | Đọc comment; đăng trả lời sau khi anh duyệt | Comment |
 | 13 | Karen · Giữ sổ | Notion | Bản ghi sạch, bản latest living truth, sau khi anh duyệt | Trang và database |
 | 14 | Friday | Anh | Report tổng hợp tuần, mỗi thứ 6 | File report, anh tự đẩy lên NotebookLM |
 
-Dạng file của các dòng 1 đến 4, 8 đến 11 và 14 là đề xuất, chốt khi dựng từng đợt.
+Dạng file của các dòng 1 đến 4 và 14 là đề xuất, chốt khi dựng đợt 4. Dòng 8 và 10 chốt khi dựng đợt 3.
 
 ## Checklist cài đặt kit cho một dự án
 
@@ -76,9 +76,9 @@ Về kênh trao đổi (dòng 3 và 4):
 
 ## Lộ trình
 
-- **Đợt 1:** Vision, Bot PRISM, vòng bàn giao; bản nhẹ của Happy Hogan · Giám khảo.
+- **Đợt 1:** Vision, Bot PRISM, vòng bàn giao. Bản nhẹ của Happy Hogan · Giám khảo dời sang đợt 3.
 - **Đợt 2:** Foreign Minister, Karen · Giữ sổ.
-- **Đợt 3:** story và test case, Giám khảo bản đủ, báo cáo tuần.
+- **Đợt 3:** story và test case, Giám khảo bản đủ (kèm chế độ nhẹ dời từ đợt 1), báo cáo tuần, question pack. Đã dựng 03/12/2026.
 - **Đợt 4:** Dum-E · Prototype builder, Friday, Pepper Potts, Jarvis, Tony; đóng gói cho máy thứ hai.
 
 Mỗi đợt chỉ qua khi bot chạy thật 3–5 việc và đạt cổng của đợt đó.
