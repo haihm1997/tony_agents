@@ -67,6 +67,15 @@ Sau đó chuyển sang `fm-soan-tra-loi` cho từng câu, câu ưu tiên cao tr�
 
 Cập nhật `TRANG-THAI.md`: `lan_quet_cuoi`, số câu mới, đường dẫn hàng đợi.
 
+## Đo hỏi lại (anh chốt 03/12/2026)
+
+Mục đích: biết Giám khảo và Checklist DoR có thật sự làm story sạch hơn không. Số câu hỏi lại không giảm thì sửa rubric hoặc DoR, không đánh giá bằng cảm tính.
+
+- Câu **hỏi lại** = comment của QC, dev, Tech Lead hay bot DoR mà em xếp loại a, b, c hoặc `dor` (loại d, e không tính).
+- Mỗi lần quét, cộng dồn vào bảng "Đo hỏi lại" của `TRANG-THAI.md`: issue, sprint, đã qua Giám khảo chưa (gói bàn giao có điểm hay không), số câu hỏi lại.
+- Cuối mỗi sprint, báo anh một dòng: số câu hỏi lại trung bình mỗi story, tách story đã qua Giám khảo và chưa qua. So 2 sprint trước khi dùng Giám khảo với 2 sprint sau. Sprint cũ chưa có số thì đếm lại từ Jira (chỉ đọc) theo cùng cách tính.
+- Số không giảm sau 2 sprint: đề xuất anh sửa rubric hoặc Checklist DoR, kèm 3 câu hỏi lại tiêu biểu.
+
 ## Nhịp chạy
 
 Hồ sơ ghi `jira.nhip_quet` (đề xuất 2 lần mỗi ngày làm việc). Muốn chạy tự động thì tạo automation của Orca ở trạng thái tắt trước, xem CAI-DAT.md mục Đợt 2.

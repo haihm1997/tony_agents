@@ -221,7 +221,7 @@ Chạy lại bước 3 và bước 4. Lệnh cài thêm:
 4. Nói với Karen "soạn báo cáo tuần". Kiểm `kiem_bao_cao.py` đạt, mỗi số có nguồn, dài không quá một trang.
 5. Nói với Foreign Minister "soạn question pack cho Legal".
 
-Cổng qua đợt 3 (bản thiết kế v0.6): story Jira và test case qua rubric bàn giao 85/100; QC và Tech Lead hỏi lại ít hơn. Cách đo "hỏi lại ít hơn" anh chưa chọn; em đề xuất đếm số comment hỏi lại trên mỗi story trong 2 sprint trước và sau (Foreign Minister đếm được từ hàng đợi).
+Cổng qua đợt 3 (bản thiết kế v0.6): story Jira và test case qua rubric bàn giao 85/100; QC và Tech Lead hỏi lại ít hơn. Cách đo "hỏi lại ít hơn" (anh chốt 03/12/2026): Foreign Minister tự đếm số comment hỏi lại trên mỗi story, so 2 sprint trước và sau khi dùng Giám khảo (skill `fm-gom-cau-hoi`, mục Đo hỏi lại). Số không giảm thì sửa rubric hoặc Checklist DoR.
 
 ## Gỡ cài
 
