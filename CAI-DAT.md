@@ -298,6 +298,24 @@ Chạy lại bước 3 và bước 4. Lệnh cài thêm:
 
 Cổng qua đợt 4 (em đề xuất, theo cách đo của các đợt trước): Vision bắt đầu bước Vấn đề từ bản của Pepper mà không phải hỏi lại điều đã có; prototype qua nghiệm thu trong tối đa 3 vòng; report tuần ra đúng thứ Sáu 2 tuần liền; anh không phải chép đường dẫn giữa các bot trên máy công ty.
 
+## Sổ tuần đội bot (bản 1.1)
+
+Đo bot có khá lên sau thời gian anh làm việc thật (phương án anh chọn 03/12/2026). Mọi bot ghi một dòng sổ sự kiện mỗi lần anh duyệt, sửa hay chen vào (luật chung 15); Karen gom thành file tuần; anh mang file về rà cùng Tony.
+
+### 21. Cập nhật và chạy
+
+1. Kéo bản mới: `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that`. Hồ sơ không đổi. Mở chat mới cho mọi bot để nạp luật 15.
+2. Sổ nằm ở `<thư mục bài học>/su-kien.jsonl`, file tuần ở `<thư mục bài học>/so-tuan/`. Thư mục bài học là `thu_muc.bai_hoc` của hồ sơ (trống thì `<cha của Phase 0>/<du_an>-bai-hoc`), ngoài repo lõi.
+3. Khi bot trình mà anh không duyệt ngay, anh có thể gõ một nhãn ngắn ở cuối câu trả lời: `sai-nguon`, `thieu-buoc`, `sai-pham-vi`, `sai-giong`, `giao-nham`, `loi-cong-cu`. Không gõ thì bot tự đề xuất nhãn, anh sửa nếu sai.
+4. Thứ Sáu, nhắn Karen "sổ tuần đội bot". Automation (tuỳ chọn, tạo ở trạng thái tắt, bật khi chạy tay đã ổn):
+   ```
+   orca automations create --name "Karen sổ tuần đội bot" --trigger weekly --time 11:30 --prompt "Làm sổ tuần đội bot theo karen-so-tuan, báo anh một dòng" --provider claude --workspace <thư mục Karen> --disabled
+   ```
+   Cờ lệnh kiểm lại bằng `orca skills get orca-cli`.
+5. Anh đọc file tuần, ghi nhận xét ở mục "Ghi chú của anh", soát lại không còn dữ liệu thật, rồi gửi về thread rà soát. Tony đọc file bằng `gom_bai_hoc.py --so-tuan <file>` và đề xuất lô sửa.
+
+Cách đọc file tuần: tỉ lệ duyệt ngay tăng và số can thiệp giảm qua các tuần là bot đang khá lên. Một nhãn lặp ở cùng bot hai tuần liền là chỗ cần sửa skill. Mục 4 có dòng là luật đã có mà chưa ăn: nâng lên script kiểm.
+
 ## Gỡ cài
 
 Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister, Karen, Happy Hogan, Dum-E, Pepper Potts, Jarvis, Friday (cùng `AGENTS.md`, `GEMINI.md`), `CLAUDE.local.md` và `.claude\settings.local.json` ở gốc repo lõi (Tony), các skill trong `~\.agents\skills\` có file `.tony-agents`, các `.claude\settings.json` lệnh cài tạo để chọn model (thư mục Phase 0 và thư mục từng bot), `<repo PRISM>\CLAUDE.local.md` và `<repo PRISM>\.claude\settings.local.json` (cùng các dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.

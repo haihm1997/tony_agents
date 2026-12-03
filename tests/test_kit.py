@@ -47,6 +47,8 @@ chong_trung = nap("chong_trung", GOC / "bots/friday/skills/friday-quet-tin/scrip
 kiem_tong_hop = nap("kiem_tong_hop", GOC / "bots/pepper-potts/skills/pepper-tong-hop-yeu-cau/scripts/kiem_tong_hop.py")
 dinh_tuyen = nap("dinh_tuyen", GOC / "bots/jarvis/skills/jarvis-nhan-viec/scripts/dinh_tuyen.py")
 gom_bai_hoc = nap("gom_bai_hoc", GOC / "bots/tony/skills/tony-ra-bai-hoc/scripts/gom_bai_hoc.py")
+ghi_su_kien = nap("ghi_su_kien", GOC / "skills/ban-giao-bot/scripts/ghi_su_kien.py")
+so_tuan = nap("so_tuan", GOC / "bots/karen-giu-so/skills/karen-so-tuan/scripts/so_tuan.py")
 soat_kit = nap("soat_kit", GOC / "bots/tony/skills/tony-soat-doi/scripts/soat_kit.py")
 phien_ban = nap("phien_ban", GOC / "kit/phien_ban.py")
 migrate_ho_so = nap("migrate_ho_so", GOC / "kit/migrate_ho_so.py")
@@ -959,6 +961,88 @@ class TestCaiGhiDauVaHook(CoRepoGia):
         ds = gom_bai_hoc.gom(GOC, bai_hoc=[bh])
         moi = [b for b in ds if b.nguon == str(bh / "vision.md")]
         self.assertEqual([(b.bot, b.bai_hoc) for b in moi], [("vision", "kiểm persona trước khi chốt")])
+
+
+class TestSoSuKien(unittest.TestCase):
+    """Luật chung 15: sổ sự kiện ở cổng duyệt, sổ tuần của Karen, Tony đọc sổ tuần."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+
+    def ghi(self, *ts: str) -> int:
+        rc, _ = im_lang(ghi_su_kien.main, ["--bai-hoc", str(self.tam), *ts])
+        return rc
+
+    def test_ghi_kiem_gia_tri(self):
+        self.assertEqual(self.ghi("--bot", "vision", "--viec", "v1", "--luc", "2026-12-07 09:00",
+                                  "cong", "--cong", "chot-brief", "--ket-qua", "duyet-ngay"), 0)
+        # không duyệt ngay mà thiếu nhãn, thiếu câu của anh
+        self.assertEqual(self.ghi("--bot", "vision", "--viec", "v1", "cong", "--cong", "chot-brief",
+                                  "--ket-qua", "bac"), 1)
+        # bot lạ, cổng lạ
+        self.assertEqual(self.ghi("--bot", "ai-do", "--viec", "v1", "cong", "--cong", "x", "--ket-qua", "bac",
+                                  "--nhan", "khac", "--cau-anh", "sai"), 1)
+        # câu của anh lộ email
+        self.assertEqual(self.ghi("--bot", "vision", "--viec", "v1", "cong", "--cong", "chot-brief",
+                                  "--ket-qua", "bac", "--nhan", "sai-nguon", "--cau-anh", "hỏi a.b" + "@congty.vn"), 1)
+        self.assertEqual(self.ghi("--bot", "happy-hogan", "--viec", "v1", "do", "--chi-so", "diem-vong-1",
+                                  "--gia-tri", "78"), 0)
+        dong = (self.tam / "su-kien.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(dong), 2)
+        self.assertEqual(json.loads(dong[1])["gia_tri"], 78)
+
+    def test_so_tuan_va_tony_doc(self):
+        kit = self.tam / "kit"
+        (kit / "bots/vision").mkdir(parents=True)
+        (kit / "bots/vision/LESSONS.md").write_text(
+            "| Ngày | Tình huống | Bài học | Đã thành luật ở đâu | Mã |\n|---|---|---|---|---|\n"
+            "| 02/12 | PRD cũ | §16 thiếu mã | kiem_brief.py K10 | BH-007 |\n", encoding="utf-8")
+        bh = self.tam / "bh"
+        for ts in (
+            ["--bot", "vision", "--viec", "a", "--luc", "2026-11-30 09:00", "cong", "--cong", "chot-brief",
+             "--ket-qua", "sua-roi-duyet", "--nhan", "sai-nguon", "--cau-anh", "thiếu nguồn"],       # tuần trước
+            ["--bot", "vision", "--viec", "a", "--luc", "2026-12-07 09:00", "cong", "--cong", "chot-brief",
+             "--ket-qua", "duyet-ngay"],
+            ["--bot", "vision", "--viec", "b", "--luc", "2026-12-08 09:00", "cong", "--cong", "chot-brief",
+             "--ket-qua", "sua-roi-duyet", "--nhan", "thieu-buoc", "--cau-anh", "§16 lại thiếu mã",
+             "--bai-hoc-ma", "BH-007"],
+            ["--bot", "jarvis", "--viec", "c", "--luc", "2026-12-09 09:00", "cong", "--cong", "dieu-phoi",
+             "--ket-qua", "chen-vao", "--nhan", "giao-nham", "--nhan-tu", "anh", "--cau-anh", "việc này của Pepper"],
+            ["--bot", "vision", "--viec", "b", "--luc", "2026-12-09 10:00", "do", "--chi-so", "vong-validate",
+             "--gia-tri", "3"],
+        ):
+            rc, ra = im_lang(ghi_su_kien.main, ["--bai-hoc", str(bh), *ts])
+            self.assertEqual(rc, 0, ra)
+        rc, ra = im_lang(so_tuan.main, ["--bai-hoc", str(bh), "--kit", str(kit), "--tuan", "2026-W50"])
+        self.assertEqual(rc, 0, ra)
+        f = bh / "so-tuan" / "2026-W50.md"
+        noi = f.read_text(encoding="utf-8")
+        self.assertIn("anh duyệt ngay 1 (50%)", noi)
+        self.assertIn("Anh can thiệp 2 lần (tuần trước 1)", noi)
+        self.assertIn("| vision | 2 | 1 | 1 | 0 | 0 | 50% | 0% |", noi)
+        self.assertIn("| BH-007 | vision | §16 thiếu mã | kiem_brief.py K10 | 1 |", noi)
+        self.assertIn("| Vòng validate mỗi PRD | 1 | 3.0 | - |", noi)
+        moi, lap = gom_bai_hoc.doc_so_tuan(f)
+        self.assertEqual([(b.bot, b.bai_hoc) for b in moi], [("jarvis", "việc này của Pepper")])
+        self.assertEqual([o[0] for o in lap], ["BH-007"])
+        self.assertIn(("jarvis", "việc này của Pepper"),
+                      [(b.bot, b.bai_hoc) for b in gom_bai_hoc.gom(kit, so_tuan=[f])])
+
+    def test_so_tuan_dong_hong(self):
+        (self.tam / "su-kien.jsonl").write_text('{"luc": "2026-12-07 09:00", "bot": "vision", "loai": "do", '
+                                                '"chi_so": "hoi-lai", "gia_tri": 2}\nkhông phải json\n',
+                                                encoding="utf-8")
+        rc, _ = im_lang(so_tuan.main, ["--bai-hoc", str(self.tam)])
+        self.assertEqual(rc, 1)
+        self.assertIn("Dòng sổ hỏng", (self.tam / "so-tuan" / "2026-W50.md").read_text(encoding="utf-8"))
+
+    def test_ma_bai_hoc_khong_trung(self):
+        ma = [m for p in GOC.glob("bots/*/LESSONS.md")
+              for m in __import__("re").findall(r"\| (BH-\d+) \|", p.read_text(encoding="utf-8"))]
+        self.assertTrue(ma)
+        self.assertEqual(len(ma), len(set(ma)))
+        self.assertEqual([b for b in gom_bai_hoc.gom(GOC) if not b.da_thanh_luat], [])
 
 
 class TestCapNhat(unittest.TestCase):

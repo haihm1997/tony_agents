@@ -72,7 +72,7 @@ Cập nhật `TRANG-THAI.md`: `lan_quet_cuoi`, số câu mới, đường dẫn 
 Mục đích: biết Giám khảo và Checklist DoR có thật sự làm story sạch hơn không. Số câu hỏi lại không giảm thì sửa rubric hoặc DoR, không đánh giá bằng cảm tính.
 
 - Câu **hỏi lại** = comment của QC, dev, Tech Lead hay bot DoR mà em xếp loại a, b, c hoặc `dor` (loại d, e không tính).
-- Mỗi lần quét, cộng dồn vào bảng "Đo hỏi lại" của `TRANG-THAI.md`: issue, sprint, đã qua Giám khảo chưa (gói bàn giao có điểm hay không), số câu hỏi lại.
+- Mỗi lần quét, cộng dồn vào bảng "Đo hỏi lại" của `TRANG-THAI.md`: issue, sprint, đã qua Giám khảo chưa (gói bàn giao có điểm hay không), số câu hỏi lại. Story đóng sprint thì ghi chỉ số `hoi-lai` của story đó vào sổ sự kiện (`ban-giao-bot` mục 8, `--viec` là ký hiệu story, không dùng mã Jira thật).
 - Cuối mỗi sprint, báo anh một dòng: số câu hỏi lại trung bình mỗi story, tách story đã qua Giám khảo và chưa qua. So 2 sprint trước khi dùng Giám khảo với 2 sprint sau. Sprint cũ chưa có số thì đếm lại từ Jira (chỉ đọc) theo cùng cách tính.
 - Số không giảm sau 2 sprint: đề xuất anh sửa rubric hoặc Checklist DoR, kèm 3 câu hỏi lại tiêu biểu.
 

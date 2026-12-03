@@ -2,8 +2,10 @@
 """Gom bài học của cả đội bot cho Tony (bot).
 
     python gom_bai_hoc.py --kit <repo lõi> [--bai-hoc <thư mục> ...] [--de-xuat <thư mục .md>] [--them <file.md> ...]
+                          [--so-tuan <file sổ tuần> ...]
 
-Đọc bảng | Ngày | Tình huống | Bài học | Đã thành luật ở đâu | trong mọi bots/*/LESSONS.md.
+Đọc bảng | Ngày | Tình huống | Bài học | Đã thành luật ở đâu | Mã | trong mọi bots/*/LESSONS.md (cột Mã BH-xxx
+có thể thiếu ở bảng cũ).
 In:
   - dòng chưa thành luật (cột cuối trống), theo bot;
   - nhóm dòng giống nhau (chung từ ≥ 50% theo cột Bài học): ứng viên "lần 2 → script kiểm";
@@ -12,6 +14,8 @@ In:
 có bảng cùng cột với LESSONS.md; mỗi dòng là một bài học, bot lấy theo tên file. Lặp lại cho nhiều dự án.
 --de-xuat và --them: mỗi file .md coi như một bài học mới chưa thành luật (đề xuất luật của Happy Hogan,
 dòng Cải tiến cách làm anh dán).
+--so-tuan: file sổ tuần Karen tạo (so_tuan.py). Mục 5 (can thiệp chưa quy về bài học) thành bài học mới;
+mục 4 (đã thành luật mà còn lặp) in riêng: ứng viên nâng từ sửa skill lên script kiểm.
 Mã thoát 1 khi có dòng lộ dữ liệu, 0 trong các trường hợp còn lại. Script chỉ đọc file.
 """
 
@@ -42,6 +46,7 @@ class BaiHoc:
     bai_hoc: str
     da_thanh_luat: str
     nguon: str
+    ma: str = ""
 
     def tu(self) -> set[str]:
         return {t for t in re.findall(r"\w+", self.bai_hoc.lower()) if len(t) > 1 and t not in TU_BO}
@@ -57,8 +62,29 @@ def doc_lessons(p: Path, bot: str | None = None) -> list[BaiHoc]:
         o = [x.strip() for x in d.strip("|").split("|")]
         if len(o) < 4 or o[0] == "Ngày":
             continue
-        ds.append(BaiHoc(bot, o[0], o[1], o[2], o[3], str(p)))
+        ds.append(BaiHoc(bot, o[0], o[1], o[2], o[3], str(p), o[4] if len(o) > 4 else ""))
     return ds
+
+
+def doc_muc(van_ban: str, so: str) -> list[list[str]]:
+    """Các dòng bảng (đã tách cột, bỏ dòng tiêu đề) của mục '## <so>.' trong sổ tuần."""
+    ra, trong = [], False
+    for d in van_ban.splitlines():
+        if d.startswith("## "):
+            trong = d.startswith(f"## {so}.")
+            continue
+        d = d.strip()
+        if trong and d.startswith("|") and not re.match(r"^\|[\s:|-]+\|$", d):
+            ra.append([x.strip() for x in d.strip("|").split("|")])
+    return ra[1:]
+
+
+def doc_so_tuan(p: Path) -> tuple[list[BaiHoc], list[list[str]]]:
+    """Mục 5 thành bài học mới; mục 4 trả về nguyên dòng (Mã, Bot, Bài học, Đã thành luật, Lặp)."""
+    vb = p.read_text(encoding="utf-8")
+    moi = [BaiHoc(o[0], o[1], f"{o[2]} / {o[3]} / {o[4]}", o[5], "", str(p))
+           for o in doc_muc(vb, "5") if len(o) >= 6]
+    return moi, [o for o in doc_muc(vb, "4") if len(o) >= 5]
 
 
 def doc_file_moi(p: Path, bot: str) -> BaiHoc:
@@ -96,7 +122,7 @@ def nhom_giong(ds: list[BaiHoc], nguong: float = 0.5) -> list[list[BaiHoc]]:
 
 
 def gom(kit: Path, de_xuat: Path | None = None, them: list[Path] | None = None,
-        bai_hoc: list[Path] | None = None) -> list[BaiHoc]:
+        bai_hoc: list[Path] | None = None, so_tuan: list[Path] | None = None) -> list[BaiHoc]:
     ds = []
     for p in sorted(kit.glob("bots/*/LESSONS.md")):
         ds += doc_lessons(p)
@@ -106,6 +132,8 @@ def gom(kit: Path, de_xuat: Path | None = None, them: list[Path] | None = None,
     if de_xuat and de_xuat.is_dir():
         ds += [doc_file_moi(p, "happy-hogan-giam-khao") for p in sorted(de_xuat.glob("*.md"))]
     ds += [doc_file_moi(p, "anh") for p in (them or [])]
+    for p in so_tuan or []:
+        ds += doc_so_tuan(p)[0]
     return ds
 
 
@@ -115,8 +143,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--de-xuat", type=Path)
     ap.add_argument("--them", type=Path, nargs="*", default=[])
     ap.add_argument("--bai-hoc", type=Path, action="append", default=[])
+    ap.add_argument("--so-tuan", type=Path, nargs="*", default=[])
     a = ap.parse_args(argv)
-    ds = gom(a.kit, a.de_xuat, a.them, a.bai_hoc)
+    ds = gom(a.kit, a.de_xuat, a.them, a.bai_hoc, a.so_tuan)
     chua = [b for b in ds if not b.da_thanh_luat]
     print(f"{len(ds)} bài học, {len(chua)} chưa thành luật.\n")
     for b in chua:
@@ -126,6 +155,11 @@ def main(argv: list[str] | None = None) -> int:
         print("\nLặp lại (ứng viên viết script kiểm):")
         for g in nhom:
             print("  * " + " | ".join(f"[{b.bot}] {b.bai_hoc[:60]}" for b in g))
+    lap = [o for p in a.so_tuan for o in doc_so_tuan(p)[1]]
+    if lap:
+        print("\nĐã thành luật mà còn lặp (lần 1 là sửa skill thì nâng lên script kiểm):")
+        for o in lap:
+            print(f"  * {o[0]} [{o[1]}] {o[2][:60]} | đã sửa ở {o[3]} | lặp {o[4]} lần")
     lo = [(b, lo_du_lieu(b)) for b in ds if lo_du_lieu(b)]
     for b, x in lo:
         print(f"\nLỘ DỮ LIỆU trong {b.nguon}: {', '.join(x)}")

@@ -13,6 +13,21 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.1 — 03/12/2026
+
+Sổ tuần đội bot và vòng học khép kín (phương án C anh chọn 03/12/2026).
+
+- Luật chung 15: mỗi lần anh duyệt, sửa hay chen vào, bot ghi một dòng sổ sự kiện kèm câu của anh và một nhãn lý do. Script `skills/ban-giao-bot/scripts/ghi_su_kien.py`, hướng dẫn `skills/ban-giao-bot/so-su-kien.md`.
+- Ba chỉ số đo vào cùng sổ: Vision ghi số vòng validate mỗi PRD, Happy Hogan ghi điểm vòng 1, Foreign Minister ghi số câu hỏi lại mỗi story.
+- Karen có skill mới `karen-so-tuan` (script `so_tuan.py`): file tuần gồm tỉ lệ duyệt ngay theo bot, can thiệp theo nhãn, chỉ số đo, luật đã có mà còn lặp, can thiệp chưa thành bài học.
+- `LESSONS.md` thêm cột Mã (`BH-xxx`). Nạp sẵn 10 bài học: 5 vướng khi cài kit, 1 của Jarvis (tìm bot ở Projects), 4 lỗi lặp của brief rút từ vòng trung chuyển của 3 PRD cũ.
+- Tony: `gom_bai_hoc.py --so-tuan` đọc file tuần; `tony-ra-bai-hoc` cấp mã bài học và có bước rà sổ tuần cùng anh.
+- `vision-kiem-brief` ghi bài học vào thư mục bài học của dự án, không sửa `LESSONS.md` trong repo nữa (khớp luật chung 13).
+
+- **Hồ sơ:** không đổi.
+- **Mở chat mới:** mọi bot (luật chung đổi).
+- **Anh làm tay:** tạo automation Karen sổ tuần đội bot ở trạng thái tắt nếu muốn (CAI-DAT.md mục 21).
+
 ## 1.0 — 03/12/2026
 
 Mốc đầu tiên đánh số. Gồm toàn bộ bốn đợt bot đã merge tới PR #9.

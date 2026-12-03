@@ -35,6 +35,8 @@ python <thư mục skill>/scripts/tinh_diem.py cham/<việc>/vong-<n>.yaml --ngu
 
 Mã thoát 0 ĐẠT, 1 TRẢ LẠI, 2 bảng chưa hợp lệ. Bảng chưa hợp lệ thì sửa bảng rồi chạy lại; không bao giờ báo điểm khi script chưa tính được.
 
+Bảng vòng 1 tính xong thì ghi chỉ số `diem-vong-1` (điểm script tính) vào sổ sự kiện theo `ban-giao-bot` mục 8. Điểm vòng 1 tăng dần qua các tuần là dấu hiệu bot thực thi viết tốt hơn từ đầu.
+
 ## Rà lỗi lặp
 
 Cuối mỗi lượt chấm:

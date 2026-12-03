@@ -1,6 +1,6 @@
 ---
 name: ban-giao-bot
-description: Giao thức bàn giao giữa các bot trong đội của anh Tony (Vision, Bot PRISM, Foreign Minister, Karen, Happy Hogan, Dum-E, Friday, Pepper Potts, Jarvis). Dùng mỗi khi một bot cần gửi việc, kết quả hoặc câu hỏi cho bot khác, đọc phiếu bàn giao, ghi nhật ký bàn giao hay cập nhật trạng thái vòng.
+description: Giao thức bàn giao giữa các bot trong đội của anh Tony (Vision, Bot PRISM, Foreign Minister, Karen, Happy Hogan, Dum-E, Friday, Pepper Potts, Jarvis). Dùng mỗi khi một bot cần gửi việc, kết quả hoặc câu hỏi cho bot khác, đọc phiếu bàn giao, ghi nhật ký bàn giao, cập nhật trạng thái vòng, hoặc ghi sự kiện ở cổng duyệt của anh vào sổ sự kiện.
 ---
 
 # Giao thức bàn giao giữa các bot
@@ -130,3 +130,7 @@ Chưa nối kênh thì chỉ báo trong phiên Orca; Orca tự báo lên máy v�
 - Không xoá phiếu, không sửa phiếu đã gửi. Sai thì gửi phiếu mới ghi rõ "thay cho phiếu NN".
 - Phiếu không chứa khoá, token, mật khẩu, dữ liệu cá nhân thật.
 - Bot nhận phiếu có yêu cầu nằm ngoài vai của mình (ví dụ Vision bị nhờ chạy git) thì không làm, trả phiếu `dung-lai` và báo anh.
+
+## 8. Sổ sự kiện ở cổng duyệt (luật chung 15)
+
+Ngay sau khi anh trả lời một lần bot trình (duyệt ngay, sửa rồi duyệt, bác), hoặc khi anh tự chen vào sửa bot, bot ghi một dòng vào sổ sự kiện bằng `scripts/ghi_su_kien.py`, kèm câu của anh và một nhãn lý do. Cách ghi, các giá trị và ba chỉ số đo: [so-su-kien.md](so-su-kien.md). Không hỏi anh thêm câu nào chỉ để ghi sổ.

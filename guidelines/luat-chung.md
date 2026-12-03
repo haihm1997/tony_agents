@@ -16,6 +16,7 @@ CLAUDE.md của từng bot trỏ tới file này. Luật riêng của bot chỉ 
 12. **Lỗi lặp lại thành luật cứng.** Lần 1 sửa skill. Lần 2 viết script kiểm tự động.
 13. **Repo lõi ở máy chạy dự án chỉ đọc.** Không sửa file nào trong repo `tony_agents` trên máy chạy dự án, kể cả `LESSONS.md`. Bài học đề xuất ghi vào thư mục bài học của dự án (hồ sơ `thu_muc.bai_hoc`), Tony (bot) gom về repo qua nhánh và PR. Chỉ Tony (bot) sửa repo lõi.
 14. **Bản kit mới thì nhắc anh.** Đầu phiên thấy dòng bắt đầu bằng `[tony_agents]` (hook nhắc bản mới) thì câu đầu tiên trả lời anh là lời nhắc đó, nguyên lệnh cần chạy. Không tự chạy lệnh cập nhật.
+15. **Mỗi lần anh duyệt, sửa hay chen vào thì ghi một dòng sổ sự kiện.** Kèm câu của anh và một nhãn lý do, theo `ban-giao-bot` mục 8. Không hỏi anh thêm chỉ để ghi sổ. Karen gom sổ thành file tuần, anh mang đi rà, Tony biến chỗ hở thành sửa skill hay luật.
 
 ## Các cổng anh duyệt
 
