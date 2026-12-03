@@ -14,6 +14,9 @@ co_prism: true            # false: dự án đi đường BRD, đợt 1 chỉ d�
 # Kênh trao đổi giữa anh và bot (checklist cài đặt, dòng 3–4). Chỉ mang tin ngắn và đường dẫn file.
 kenh_trao_doi: ""         # slack | telegram | "" (chưa nối: bot chỉ báo trong Orca)
 kenh_ten: ""              # tên kênh hoặc nhóm; token và secret để ngoài file này
+# Bot lên mục Bots của Orca (có SOUL.md, khung Chat, nối Slack). Bot không có ở đây chạy như cũ trong Projects.
+# Chỉ bot làm việc trực tiếp với anh. Ghi SOUL.md bằng: python3 kit/orca_bot.py --ho-so <file> --that
+orca_bot: []              # ví dụ: [jarvis]; xem CAI-DAT-ORCA-BOT.md
 
 # Đường dẫn tuyệt đối trên máy chạy dự án
 thu_muc:

@@ -56,6 +56,7 @@ Ghi phiếu xong mới gửi. Thứ tự ưu tiên:
 1. Xác định lệnh Orca theo skill `orchestration` (biến `ORCA_CLI_COMMAND`, nếu không có thì `orca`). Trước lệnh đầu tiên của phiên, chạy `orca skills get orchestration` để lấy hướng dẫn đúng phiên bản; không đoán cờ lệnh từ trí nhớ.
 2. Vision là **coordinator**, Bot PRISM là **worker**: mỗi yêu cầu Vision gửi Bot PRISM là một Task, chi tiết ở skill `vision-chay-vong`.
    Giữa các bot chạy thường trực (Vision, Foreign Minister, Karen) không cần Run: bot gửi dùng `orca orchestration send --to <terminal handle của bot nhận> --subject "<loại phiếu>: <việc>" --body "<tóm tắt 3 dòng + đường dẫn phiếu>"`. Tìm handle theo tên pane (`Vision`, `Foreign Minister`, `Karen · Giữ sổ`, `Happy Hogan · Giám khảo`, `Dum-E · Prototype builder`, `Friday`, `Pepper Potts`, `Jarvis`) bằng lệnh trong `orca skills get orca-cli`; không đoán.
+   **Bot ở mục Bots của Orca** (hồ sơ ghi trong `orca_bot`, ví dụ Jarvis) không có pane. Gửi tới nó bằng `orca orchestration send --to bot:<tên> --type handoff|question`. Nhận phiếu từ nó thì trả bằng `orca orchestration reply --id <message_id của tin nó gửi> --body "<tóm tắt 3 dòng + đường dẫn phiếu trả>"`; không gửi `--type status` cho nó (status không đánh thức bot).
 3. Bot PRISM trả kết quả bằng `worker_done`, `--body` chỉ gồm tóm tắt 3 dòng và đường dẫn phiếu.
 4. Bot PRISM cần hỏi giữa chừng (ví dụ file lạ bị đụng) thì dùng `orca orchestration ask`, câu hỏi kèm đường dẫn phiếu, rồi kết thúc lượt chờ trả lời.
 

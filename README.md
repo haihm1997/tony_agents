@@ -17,6 +17,7 @@ Repo này là **lớp lõi**: luật chung, quy ước, khung từng bot và m�
 | `tests/` | Test trên dữ liệu giả: `python -m unittest discover -s tests -v`. |
 
 Cài lên máy chạy dự án: xem [CAI-DAT.md](CAI-DAT.md).
+Đưa Jarvis, Friday, Foreign Minister, Pepper Potts lên mục Bots của Orca và nối Slack: xem [CAI-DAT-ORCA-BOT.md](CAI-DAT-ORCA-BOT.md).
 
 ## Đội bot
 

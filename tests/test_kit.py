@@ -724,5 +724,71 @@ class TestSkillHopLe(unittest.TestCase):
             self.assertIn("description:", dau[1], f)
 
 
+orca_bot = nap("orca_bot", GOC / "kit/orca_bot.py")
+
+
+class TestOrcaBot(unittest.TestCase):
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+        p0 = self.tam / "phase0"
+        p0.mkdir()
+        self.hs = self.tam / "du-an-gia.yaml"
+        self.hs.write_text(
+            "du_an: du-an-gia\nten_hien_thi: Dự án giả\nco_prism: false\n"
+            f"thu_muc:\n  phase0: '{p0.as_posix()}'\n"
+            "bot_bat:\n  jarvis: true\n  friday: true\n  foreign_minister: true\n  pepper_potts: false\n"
+            "orca_bot: [jarvis, friday, foreign_minister, pepper_potts]\n", encoding="utf-8")
+        self.bots = self.tam / "orca-bots"
+
+    def nha(self, thu_muc: str, ten: str, soul: str) -> Path:
+        n = self.bots / thu_muc
+        n.mkdir(parents=True)
+        (n / "bot.json").write_text(json.dumps({"id": thu_muc, "name": ten}), encoding="utf-8")
+        (n / "SOUL.md").write_text(soul, encoding="utf-8")
+        return n
+
+    def chay(self, *them):
+        return im_lang(orca_bot.main, ["--ho-so", str(self.hs), "--thu-muc-bots", str(self.bots), *them])
+
+    def test_mau_soul_dien_du_va_doan_dau_la_mo_ta(self):
+        hs = cai_dat.doc_ho_so(self.hs)
+        for bot in orca_bot.ORCA_BOT_HO_TRO:
+            soul = orca_bot.sinh_soul(hs, bot)
+            self.assertNotIn("{{", soul, bot)
+            self.assertTrue(soul.startswith("# "), bot)                    # không để ghi chú mẫu ở đầu
+            self.assertIn(orca_bot.ten_hien_thi(bot), orca_bot.doan_dau(soul), bot)
+            self.assertLessEqual(len(orca_bot.doan_dau(soul)), 1000, bot)  # vừa ô Identity của Orca
+            self.assertIn(cai_dat.thu_muc_bot(hs, bot).as_posix(), soul, bot)
+        self.assertIn("/AGENTS.md", orca_bot.sinh_soul(hs, "friday"))
+
+    def test_ke_hoach_roi_ghi_that(self):
+        starter = "# Jarvis\n\nDescribe Jarvis here: what it is for, how it talks, and what it must never do.\n"
+        jarvis = self.nha("jarvis", "Jarvis", starter)
+        fm = self.nha("foreign-minister", "foreign minister", "# FM\n\nBản anh tự viết.\n")
+        rc, ra = self.chay()
+        self.assertEqual(rc, 0, ra)
+        self.assertIn("KẾ HOẠCH", ra)
+        self.assertEqual((jarvis / "SOUL.md").read_text(encoding="utf-8"), starter)
+        self.assertIn("Friday: chưa thấy bot", ra)
+        self.assertIn("Pepper Potts: đang tắt", ra)
+        rc, ra = self.chay("--that")
+        self.assertEqual(rc, 0, ra)
+        self.assertIn(orca_bot.DAU_SINH_SOUL, (jarvis / "SOUL.md").read_text(encoding="utf-8"))
+        self.assertEqual(list(jarvis.glob("SOUL.truoc-kit-*")), [])          # bản khởi đầu của Orca không cần lưu
+        self.assertEqual(len(list(fm.glob("SOUL.truoc-kit-*"))), 1)         # bản anh viết được giữ lại
+        rc, ra = self.chay("--that")
+        self.assertIn("giữ nguyên", ra)
+
+    def test_bot_chua_ho_tro(self):
+        self.hs.write_text(self.hs.read_text(encoding="utf-8").replace("pepper_potts]", "vision]"), encoding="utf-8")
+        rc, ra = self.chay()
+        self.assertEqual(rc, 1)
+        self.assertIn("vision", ra)
+
+    def test_mau_ho_so_co_orca_bot(self):
+        self.assertEqual(cai_dat.lay(cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml"), "orca_bot", None), [])
+
+
 if __name__ == "__main__":
     unittest.main()
