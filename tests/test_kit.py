@@ -482,17 +482,32 @@ class TestCaiDatDot3(CoRepoGia):
         rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(hs)])
         self.assertEqual(rc, 0, ra)
 
-    def test_khong_model_thi_khong_tao_settings_va_canh_bao(self):
+    def test_model_mac_dinh_va_du_phong(self):
         hs, home = self.ho_so(), self.tam / "home"
-        im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
-        self.assertFalse((self.tam / "du-an-gia-happy-hogan-giam-khao/.claude").exists())
+        _, ra = im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        doc = lambda f: json.loads(f.read_text(encoding="utf-8"))["model"]  # noqa: E731
+        self.assertEqual(doc(self.tam / "du-an-gia-happy-hogan-giam-khao/.claude/settings.json"), "claude-fable-5-2")
+        self.assertEqual(doc(self.tam / "phase0/.claude/settings.json"), "opus")
+        self.assertEqual(doc(self.tam / "du-an-gia-karen-giu-so/.claude/settings.json"), "sonnet")
+        self.assertEqual(doc(self.repo / ".claude/settings.local.json"), "opus")
+        self.assertEqual(git(self.repo, "status", "--porcelain"), "")          # settings.local.json bị exclude
+        self.assertIn("chưa xác nhận tài khoản có claude-fable-5-2", ra)
+        # tài khoản không có Fable → lùi về Opus, kiem báo rõ
+        hs.write_text(hs.read_text(encoding="utf-8") + "model_co_san:\n  happy_hogan: khong\n", encoding="utf-8")
         _, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(hs)])
-        self.assertIn("Giám khảo: model riêng", ra)
+        self.assertIn("ĐANG DÙNG DỰ PHÒNG opus", ra)
+        self.assertIn("file đang ghi 'claude-fable-5-2'", ra)                   # file cũ lệch hồ sơ
+        self.assertIn("cùng opus", ra)                                         # Giám khảo trùng model Vision
+        shutil.rmtree(self.tam / "du-an-gia-happy-hogan-giam-khao/.claude")
+        im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertEqual(doc(self.tam / "du-an-gia-happy-hogan-giam-khao/.claude/settings.json"), "opus")
 
     def test_mau_ho_so_co_khoi_dot_3(self):
         hs = cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml")
         self.assertEqual(cai_dat.lay(hs, "giam_khao.nguong"), 85)
         self.assertFalse(cai_dat.bot_bat(hs, "happy_hogan"))
+        self.assertEqual(cai_dat.chon_model(hs, "happy_hogan")[0], "claude-fable-5-2")
+        self.assertEqual(cai_dat.chon_model(hs, "foreign_minister"), ("sonnet", ""))
         for k in ("story.skill_du_an", "bao_cao_tuan.trang_bao_cao", "question_pack.dau_moi", "thu_muc.happy_hogan"):
             self.assertIsNotNone(cai_dat.lay(hs, k, None), k)
 

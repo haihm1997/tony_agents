@@ -12,7 +12,9 @@ Hai lệnh:
           CLAUDE.local.md trong repo PRISM (một dòng import), thêm vào .git/info/exclude.
         - Đợt 2, 3 (khi bot_bat bật): sinh CLAUDE.md của Foreign Minister, Karen, Happy Hogan vào thư mục riêng
           của từng bot (cạnh thư mục Phase 0, không nằm trong nó), tạo thư mục con và TRANG-THAI.md ban đầu.
-          Happy Hogan có giam_khao.model thì tạo .claude/settings.json chọn model đó (chỉ lần đầu).
+        - Chọn model cho từng bot theo khối `model` của hồ sơ: tạo .claude/settings.json trong thư mục của bot
+          (repo PRISM: .claude/settings.local.json, đã exclude). Chỉ tạo khi chưa có; đã có thì báo anh tự thêm.
+          Happy Hogan rơi về model dự phòng khi model_co_san.happy_hogan = khong.
         - Chép skill của dùng chung và của các bot đang bật vào ~/.claude/skills/.
         - Tạo thư mục bàn giao.
 
@@ -23,6 +25,7 @@ Không chạy lệnh git ghi, không đụng file nào khác trong repo PRISM.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -55,6 +58,15 @@ THU_MUC_CON = {
     "happy_hogan": ["cham", "de-xuat-luat"],
 }
 TRUONG_BAT_BUOC = ["du_an", "ten_hien_thi", "thu_muc.phase0"]
+# Model mặc định anh chốt 03/12/2026 khi hồ sơ không ghi khối `model`
+MODEL_MAC_DINH = {
+    "vision": "opus",
+    "bot_prism": "opus",
+    "foreign_minister": "sonnet",
+    "karen": "sonnet",
+    "happy_hogan": "claude-fable-5-2",
+}
+MODEL_DU_PHONG = {"happy_hogan": "opus"}
 TRUONG_PRISM = ["thu_muc.repo_prism", "prism.nhanh_sprint", "prism.lenh_import", "commit.mau_subject"]
 
 
@@ -108,6 +120,33 @@ def nam_trong(con: Path, cha_str: str) -> bool:
         return True
     except ValueError:
         return False
+
+
+def chon_model(hs: dict, bot: str) -> tuple[str, str]:
+    """(model dùng, ghi chú). Happy Hogan lùi về model dự phòng khi anh ghi model_co_san.happy_hogan: khong."""
+    model = str(lay(hs, f"model.{bot}", "") or "").strip()
+    if not model and bot == "happy_hogan":
+        model = str(lay(hs, "giam_khao.model")).strip()      # khoá cũ của đợt 3
+    model = model or MODEL_MAC_DINH.get(bot, "")
+    if bot in MODEL_DU_PHONG:
+        du_phong = str(lay(hs, f"model.{bot}_du_phong", "") or "").strip() or MODEL_DU_PHONG[bot]
+        co_san = str(lay(hs, f"model_co_san.{bot}", "") or "").strip().lower()
+        if co_san == "khong":
+            return du_phong, f"ĐANG DÙNG DỰ PHÒNG {du_phong}: tài khoản chưa có {model}"
+        if co_san != "co":
+            return model, (f"chưa xác nhận tài khoản có {model}: mở phiên bot, gõ /model xem có không; "
+                           f"không có thì ghi model_co_san.{bot}: khong để lùi về {du_phong}")
+    return model, ""
+
+
+def file_model(hs: dict, bot: str) -> Path | None:
+    if bot == "vision":
+        return Path(str(lay(hs, "thu_muc.phase0"))) / ".claude" / "settings.json"
+    if bot == "bot_prism":
+        return Path(str(lay(hs, "thu_muc.repo_prism"))) / ".claude" / "settings.local.json"
+    if bot in BOT_RIENG:
+        return thu_muc_bot(hs, bot) / ".claude" / "settings.json"
+    return None
 
 
 def thu_muc_ban_giao(hs: dict) -> Path:
@@ -204,8 +243,24 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
     if bot_bat(hs, "happy_hogan"):
         nguong = lay(hs, "giam_khao.nguong", 85)
         ghi("Giám khảo: ngưỡng", isinstance(nguong, (int, float)) and 0 < nguong <= 100, str(nguong))
-        ghi("Giám khảo: model riêng", bool(str(lay(hs, "giam_khao.model")).strip()) or None,
-            str(lay(hs, "giam_khao.model")) or "trống: Happy Hogan chạy cùng model với bot thực thi (rubric khuyến nghị tách)")
+
+    for bot in BOT:
+        if not bot_bat(hs, bot):
+            continue
+        model, ghi_chu = chon_model(hs, bot)
+        ghi(f"Model {bot}", None if ghi_chu else True, f"{model}" + (f" — {ghi_chu}" if ghi_chu else ""))
+        f = file_model(hs, bot)
+        if f and f.is_file():
+            try:
+                hien = json.loads(f.read_text(encoding="utf-8")).get("model", "")
+            except (ValueError, AttributeError):
+                hien = ""
+            if hien != model:
+                ghi(f"Model {bot} trong {f.name}", None,
+                    f"file đang ghi '{hien or 'không có'}', hồ sơ chọn '{model}': anh sửa tay \"model\" trong {f}")
+    if bot_bat(hs, "happy_hogan") and bot_bat(hs, "vision") and chon_model(hs, "happy_hogan")[0] == chon_model(hs, "vision")[0]:
+        ghi("Giám khảo khác model bot viết", None,
+            f"Happy Hogan và Vision cùng {chon_model(hs, 'vision')[0]}: chấm độc lập chỉ còn dựa vào phiên riêng và bằng chứng")
 
     rong = max(len(d[0]) for d in dong)
     for viec, kq, ct in dong:
@@ -321,11 +376,23 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
         con = THU_MUC_CON[bot] + (["so"] if bot == "karen" and not lay(hs, "notion.dung", False) else [])
         for c in con:
             kh.tao_thu_muc(tm / c)
-        model = str(lay(hs, "giam_khao.model")).strip()
-        if bot == "happy_hogan" and model:
-            import json
-            kh.tao_neu_chua_co(tm / ".claude" / "settings.json",
-                               json.dumps({"model": model}, ensure_ascii=False, indent=2) + "\n")
+
+    for bot in BOT:
+        if not bot_bat(hs, bot):
+            continue
+        model, ghi_chu = chon_model(hs, bot)
+        f = file_model(hs, bot)
+        if not model or f is None:
+            continue
+        if f.exists():
+            kh.canh_bao.append(f"{f} đã có: lệnh cài không sửa. Model hồ sơ chọn cho {bot} là '{model}', "
+                               f"anh tự thêm \"model\": \"{model}\" nếu muốn")
+        else:
+            kh.tao_neu_chua_co(f, json.dumps({"model": model}, ensure_ascii=False, indent=2) + "\n")
+        if ghi_chu:
+            kh.canh_bao.append(f"Model {bot}: {ghi_chu}")
+        if bot == "bot_prism":
+            kh.them_exclude(Path(str(lay(hs, "thu_muc.repo_prism"))), ".claude/settings.local.json")
 
     for nguon in skill_nguon(hs):
         if (nguon / "SKILL.md").is_file():

@@ -183,7 +183,8 @@ bot_bat:
 
 **Việc anh làm ở bước này (OneID):**
 
-- [ ] `giam_khao.model`: model cho Happy Hogan. Rubric khuyến nghị giám khảo chạy cấu hình hoặc model khác bot thực thi; điền tên model anh muốn (lệnh cài ghi `.claude\settings.json` trong thư mục Happy Hogan). Bỏ trống thì Happy Hogan chạy model mặc định và `kiem` sẽ cảnh báo.
+- [ ] Khối `model` (anh chốt 03/12/2026): Vision và Bot PRISM chạy Opus, Foreign Minister và Karen chạy Sonnet, Happy Hogan chạy Fable. Lệnh cài tạo `.claude\settings.json` trong thư mục từng bot (repo PRISM: `.claude\settings.local.json`, đã thêm vào `.git\info\exclude`) khi file chưa có; file đã có thì lệnh cài chỉ báo, anh tự thêm dòng `"model"`.
+- [ ] Mở phiên Happy Hogan, gõ `/model` xem tài khoản công ty có Fable không. Có thì ghi `model_co_san.happy_hogan: co`. Không có thì ghi `khong`, chạy lại bước 4: Happy Hogan lùi về Opus và `kiem` báo "ĐANG DÙNG DỰ PHÒNG".
 - [ ] `giam_khao.cham_brief`: `du` (mặc định, là cổng trước khi anh chốt brief), `nhe` (chỉ tham khảo), hoặc `tat`. `giam_khao.cham_prd`: bật nếu anh muốn chấm cả proposal sau validate.
 - [ ] `story.skill_du_an: oneid-prism-to-jira-story` (skill anh đã có trên máy công ty; kiểm nó còn ở `~\.claude\skills\`).
 - [ ] `bao_cao_tuan.trang_bao_cao` và `bao_cao_tuan.trang_tom_tat_tuan`: link trang "Báo cáo tuần" và trang "Tóm tắt thay đổi tuần" trên Notion. `bao_cao_tuan.muc_tieu`: các mục tiêu anh báo leader.
@@ -196,7 +197,7 @@ Chạy lại bước 3 và bước 4. Lệnh cài thêm:
 
 | Việc | Ghi ở đâu |
 |---|---|
-| CLAUDE.md của Happy Hogan, thư mục `cham\`, `de-xuat-luat\`, `TRANG-THAI.md`, và `.claude\settings.json` khi có `giam_khao.model` | `thu_muc.happy_hogan` (mặc định `<du_an>-happy-hogan-giam-khao` cạnh thư mục Phase 0) |
+| CLAUDE.md của Happy Hogan, thư mục `cham\`, `de-xuat-luat\`, `TRANG-THAI.md`, và `.claude\settings.json` chọn model | `thu_muc.happy_hogan` (mặc định `<du_an>-happy-hogan-giam-khao` cạnh thư mục Phase 0) |
 | Thư mục `goi-ban-giao\`, `question-pack\` | Thư mục Foreign Minister |
 | Thư mục `bao-cao-tuan\` | Thư mục Karen |
 | 6 skill mới, và bản mới của `vision-kiem-brief`, `vision-chay-vong`, `ban-giao-bot` | `~\.claude\skills\` |
@@ -225,4 +226,4 @@ Cổng qua đợt 3 (bản thiết kế v0.6): story Jira và test case qua rubr
 
 ## Gỡ cài
 
-Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister, Karen và Happy Hogan (cùng `.claude\settings.json` của Happy Hogan), `<repo PRISM>\CLAUDE.local.md` (và dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.
+Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister, Karen và Happy Hogan, các `.claude\settings.json` lệnh cài tạo để chọn model (thư mục Phase 0 và thư mục từng bot), `<repo PRISM>\CLAUDE.local.md` và `<repo PRISM>\.claude\settings.local.json` (cùng các dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.
