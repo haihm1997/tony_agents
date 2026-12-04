@@ -21,12 +21,19 @@ Thứ tự cách lấy, theo `jira.cach_noi` của hồ sơ:
 
 Chỉ lấy comment sau mốc `lan_quet_cuoi` trong `TRANG-THAI.md` (lần đầu: 7 ngày gần nhất). Lấy cả tiêu đề issue để tra mã US.
 
+Hồ sơ bật `jira.chi_doc_khi_tag` thì vẫn lấy đủ comment như trên (để nối được reply), script ở bước 2 mới lọc. Có thể thu hẹp JQL bằng điều kiện mention nếu lệnh Orca hay MCP hỗ trợ, nhưng không bắt buộc.
+
 Ghi tất cả về một file JSON chuẩn hoá `hang-doi/<ngày-giờ>.json`, mỗi comment một phần tử:
 
 ```json
 {"issue": "JIRA-01", "tieu_de_issue": "US-010: <tên>", "id": "10001", "tac_gia": "<tên hiển thị>",
  "luc": "2026-12-05T09:00", "noi_dung": "<nguyên văn>", "nguon": "jira", "link": "<url comment>"}
 ```
+
+Hai trường tuỳ chọn, điền khi nguồn có:
+
+- `"mention"`: danh sách tên hiển thị được mention trong comment. Jira trả mention dạng cấu trúc (ADF `mention`, `[~accountid:...]`) thì đổi ra tên hiển thị và ghi vào đây, vì nội dung chữ có thể không còn `@<tên>`.
+- `"tra_loi_cho"`: id comment mà comment này trả lời (reply trong thread). Jira không có thread thì bỏ trống.
 
 Câu anh dán từ kênh chat: mỗi câu một phần tử với `"nguon": "chat"`, `"issue"` để trống nếu anh không nói, `"id"` là `chat-<ngày>-<số thứ tự>`. Anh dán kèm Epic hoặc story thì điền vào `issue`. Không lưu tên người gửi trong chat nếu anh không đưa.
 
@@ -42,12 +49,26 @@ python <thư mục skill>/scripts/loc_comment.py hang-doi/<ngày-giờ>.json \
 Script đọc `jira.ten_po`, `jira.dau_bot_dor`, `jira.vai` từ hồ sơ và:
 
 - bỏ comment của chính anh, bỏ comment đã có thẻ (id có trong `TRANG-THAI.md`);
+- khi `jira.chi_doc_khi_tag: true` (mục "Chỉ đọc khi tag" bên dưới): bỏ comment không tag anh;
 - gán vai người hỏi: `bot-dor` (comment có dấu của bot DoR), `qc`, `dev`, `tech-lead`, `khac`;
 - gợi ý loại a–e và mức ưu tiên (Chưa Ready, retest CHƯA ĐẠT hoặc REOPEN, có @mention anh → cao);
 - rút mã US, AC, BR, FR trong nội dung và tiêu đề issue;
-- đánh dấu "anh đã comment sau trên issue này" để em kiểm có phải đã trả lời rồi không.
+- đánh dấu "anh đã comment sau trên issue này" để em kiểm có phải đã trả lời rồi không;
+- gợi ý nhãn thẻ: `trả lời được, có nguồn?` (loại a/b, còn phải tra nguồn), `cần anh chốt` (b, c, d, dor), `chỉ báo tin` (e). `fm-soan-tra-loi` chốt nhãn.
 
 Gợi ý của script chỉ là gợi ý. Em đọc nguyên văn từng câu và sửa loại khi cần ở bước soạn thẻ.
+
+### Chỉ đọc khi tag (từ bản kit 1.2)
+
+Hồ sơ có ba trường, đều có mặc định:
+
+| Trường | Mặc định | Nghĩa |
+|---|---|---|
+| `jira.chi_doc_khi_tag` | `false` | `true` thì chỉ gom comment có mention một tên trong `ten_tag`, hoặc reply (qua `tra_loi_cho`, nhiều tầng) trong thread của một comment như vậy hay của một comment của anh |
+| `jira.ten_tag` | `[]` = dùng `jira.ten_po` | Tên anh được tag, ví dụ tên hiển thị Jira và tên viết tắt QC hay dùng |
+| `jira.gom_bot_dor_khi_tag` | `true` | Comment của bot DoR vẫn gom dù không tag anh, vì đó là lỗ hổng DoR chặn sprint. `false` thì bot DoR cũng phải tag anh mới gom |
+
+Chạy thử một lần không đổi hồ sơ: thêm `--chi-khi-tag` vào lệnh ở trên. Khi chế độ này bật, mở đầu báo cáo ở bước 4 ghi rõ "chỉ comment tag anh" để anh biết có comment bị bỏ qua. Anh hỏi "có comment nào không tag anh không" thì chạy lại không có cờ và so.
 
 ## Bước 3: gắn bối cảnh
 
@@ -61,7 +82,7 @@ Với mỗi câu trong hàng đợi:
 
 Mở đầu 1–3 câu (bao nhiêu câu mới, bao nhiêu câu chặn sprint), rồi bảng:
 
-| # | Issue | Ai hỏi | Loại (gợi ý) | Ưu tiên | Tóm tắt 1 dòng | Mã liên quan |
+| # | Issue | Ai hỏi | Loại (gợi ý) | Nhãn (gợi ý) | Ưu tiên | Tóm tắt 1 dòng | Mã liên quan |
 
 Sau đó chuyển sang `fm-soan-tra-loi` cho từng câu, câu ưu tiên cao trước. Đã nối kênh trao đổi thì gửi tin 2 dòng: số câu mới, số câu chặn sprint, đường dẫn file hàng đợi.
 

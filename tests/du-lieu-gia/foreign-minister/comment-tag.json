@@ -1,0 +1,22 @@
+[
+  {"issue": "JIRA-03", "tieu_de_issue": "US-020: Liên kết tài khoản", "id": "2001", "tac_gia": "<QC-1>",
+   "luc": "2026-12-05T09:00", "noi_dung": "@<PO> liên kết lần hai thì báo lỗi gì? AC-201 chưa nói.", "nguon": "jira"},
+  {"issue": "JIRA-03", "tieu_de_issue": "US-020: Liên kết tài khoản", "id": "2002", "tac_gia": "<DEV-1>",
+   "luc": "2026-12-05T09:30", "noi_dung": "Bên em cũng cần câu này để làm màn lỗi.", "nguon": "jira", "tra_loi_cho": "2001"},
+  {"issue": "JIRA-03", "tieu_de_issue": "US-020: Liên kết tài khoản", "id": "2003", "tac_gia": "<QC-1>",
+   "luc": "2026-12-05T09:45", "noi_dung": "Thêm ca hết hạn phiên nữa?", "nguon": "jira", "tra_loi_cho": "2002"},
+  {"issue": "JIRA-03", "tieu_de_issue": "US-020: Liên kết tài khoản", "id": "2004", "tac_gia": "<DEV-1>",
+   "luc": "2026-12-05T10:00", "noi_dung": "QC ơi build mới đã lên SIT chưa?", "nguon": "jira"},
+  {"issue": "JIRA-04", "tieu_de_issue": "US-021: Huỷ liên kết", "id": "2005", "tac_gia": "<QC-1>",
+   "luc": "2026-12-05T10:30", "noi_dung": "Anh xem giúp huỷ liên kết có cần OTP không?", "nguon": "jira", "mention": ["<PO>"]},
+  {"issue": "JIRA-04", "tieu_de_issue": "US-021: Huỷ liên kết", "id": "2006", "tac_gia": "<PO>",
+   "luc": "2026-12-05T11:00", "noi_dung": "[Trả lời QC] ...", "nguon": "jira"},
+  {"issue": "JIRA-04", "tieu_de_issue": "US-021: Huỷ liên kết", "id": "2007", "tac_gia": "<QC-1>",
+   "luc": "2026-12-05T11:30", "noi_dung": "Vậy ca không có SIM thì sao?", "nguon": "jira", "tra_loi_cho": "2006"},
+  {"issue": "JIRA-04", "tieu_de_issue": "US-021: Huỷ liên kết", "id": "2008", "tac_gia": "<QC-1>",
+   "luc": "2026-12-05T12:00", "noi_dung": "@<PO>x nhờ xem log giúp em.", "nguon": "jira"},
+  {"issue": "JIRA-05", "tieu_de_issue": "US-022: Xoá tài khoản", "id": "2009", "tac_gia": "<TL-1>",
+   "luc": "2026-12-05T12:30", "noi_dung": "Kết luận DoR: Chưa Ready. (soạn bởi bot review DoR)\n1. Thiếu ca tài khoản đang khoá?", "nguon": "jira"},
+  {"issue": "JIRA-05", "tieu_de_issue": "US-022: Xoá tài khoản", "id": "2010", "tac_gia": "<QC-1>",
+   "luc": "2026-12-05T13:00", "noi_dung": "@<PO-tat> xoá tài khoản có giữ lịch sử không?", "nguon": "jira"}
+]

@@ -245,6 +245,81 @@ class TestLocComment(unittest.TestCase):
             kq = loc_comment.loc(self.ds, ["<PO>"], {}, loc_comment.DAU_BOT_DOR, loc_comment.da_xu_ly(tt))
             self.assertNotIn("1001", [x["id"] for x in kq])
 
+    def test_nhan_goi_y(self):
+        kq = {x["id"]: x for x in loc_comment.loc(self.ds, ["<PO>"], {}, loc_comment.DAU_BOT_DOR, set())}
+        self.assertEqual(kq["1002"]["nhan"], loc_comment.NHAN_CAN_CHOT)          # dor
+        self.assertEqual(kq["1004"]["nhan"], loc_comment.NHAN_CAN_CHOT)          # d
+        self.assertEqual(kq["1003"]["nhan"], loc_comment.NHAN_BAO_TIN)           # e
+        self.assertTrue(kq["1001"]["nhan"].startswith(loc_comment.NHAN_TRA_LOI))  # a/b: còn phải tra nguồn
+        self.assertIn("Nhãn (gợi ý)", loc_comment.bang(list(kq.values())))
+
+    def test_mac_dinh_khong_loc_theo_tag(self):
+        kq = loc_comment.loc(self.ds, ["<PO>"], {}, loc_comment.DAU_BOT_DOR, set())
+        self.assertEqual(len(kq), 5)
+
+
+class TestLocCommentTheoTag(unittest.TestCase):
+    """jira.chi_doc_khi_tag (kit 1.2)."""
+
+    def setUp(self):
+        self.ds = json.loads((DL_FM / "comment-tag.json").read_text(encoding="utf-8"))
+
+    def ids(self, **kw):
+        kw.setdefault("chi_khi_tag", True)
+        return [x["id"] for x in loc_comment.loc(self.ds, ["<PO>"], {"qc": ["<QC-1>"]},
+                                                 loc_comment.DAU_BOT_DOR, set(), **kw)]
+
+    def test_chi_giu_comment_tag_anh_va_reply(self):
+        ids = self.ids()
+        self.assertIn("2001", ids)        # @<PO> trong nội dung
+        self.assertIn("2002", ids)        # reply comment tag anh
+        self.assertIn("2003", ids)        # reply của reply
+        self.assertIn("2005", ids)        # trường mention (Jira trả dạng cấu trúc)
+        self.assertIn("2007", ids)        # reply comment của chính anh
+        self.assertNotIn("2004", ids)     # không tag anh
+        self.assertNotIn("2006", ids)     # comment của anh vẫn bị bỏ
+        self.assertNotIn("2008", ids)     # @<PO>x không phải tag anh
+        self.assertNotIn("2010", ids)     # tag người khác
+
+    def test_bot_dor_van_gom_theo_mac_dinh(self):
+        self.assertIn("2009", self.ids())
+        self.assertNotIn("2009", self.ids(gom_dor_khi_tag=False))
+
+    def test_ten_tag_rieng(self):
+        ids = self.ids(ten_tag=["<PO-tat>"])
+        self.assertIn("2010", ids)        # tag tên tắt
+        self.assertNotIn("2001", ids)     # ten_tag thay cho ten_po khi khai báo
+        self.assertNotIn("2006", ids)     # vẫn bỏ comment của anh theo ten_po
+        self.assertIn("2007", ids)        # reply comment của anh vẫn giữ
+
+    def test_tat_thi_giu_het(self):
+        self.assertEqual(len(self.ids(chi_khi_tag=False)), 9)   # 10 comment, bỏ 1 của anh
+
+    def test_vong_tra_loi_khong_treo(self):
+        ds = [{"id": "a", "tra_loi_cho": "b", "tac_gia": "x", "noi_dung": "?"},
+              {"id": "b", "tra_loi_cho": "a", "tac_gia": "y", "noi_dung": "?"}]
+        self.assertEqual(loc_comment.loc(ds, ["<PO>"], {}, "", set(), chi_khi_tag=True), [])
+
+    def test_doc_ho_so_va_cli(self):
+        with tempfile.TemporaryDirectory() as t:
+            hs = Path(t) / "ho-so.yaml"
+            hs.write_text('jira:\n  ten_po: ["<PO>"]\n  chi_doc_khi_tag: true\n', encoding="utf-8")
+            ra = Path(t) / "hang-doi.json"
+            im_lang(loc_comment.main, [str(DL_FM / "comment-tag.json"), "--ho-so", str(hs), "--ra", str(ra), "--json"])
+            ids = [x["id"] for x in json.loads(ra.read_text(encoding="utf-8"))]
+            self.assertIn("2009", ids)
+            self.assertNotIn("2004", ids)
+            hs.write_text('jira:\n  ten_po: ["<PO>"]\n', encoding="utf-8")
+            _, out = im_lang(loc_comment.main, [str(DL_FM / "comment-tag.json"), "--ho-so", str(hs), "--chi-khi-tag"])
+            self.assertIn("chỉ comment tag anh + bot DoR", out)
+            self.assertNotIn("`2004`", out)
+
+    def test_mau_ho_so_co_truong_moi(self):
+        jira = loc_comment.doc_yaml(GOC / "profiles/_mau/ho-so-du-an.yaml")["jira"]
+        self.assertIs(jira["chi_doc_khi_tag"], False)
+        self.assertEqual(jira["ten_tag"], [])
+        self.assertIs(jira["gom_bot_dor_khi_tag"], True)
+
 
 class TestKiemStory(unittest.TestCase):
     def chay(self, ten: str) -> dict:

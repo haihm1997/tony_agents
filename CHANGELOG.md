@@ -13,6 +13,19 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.2 — 04/12/2026
+
+Foreign Minister chỉ đọc comment tag anh (đề xuất từ buổi cài máy công ty 04/12/2026).
+
+- Hồ sơ thêm `jira.chi_doc_khi_tag` (mặc định `false`), `jira.ten_tag` (trống = `jira.ten_po`) và `jira.gom_bot_dor_khi_tag` (mặc định `true`).
+- `loc_comment.py`: khi bật, chỉ giữ comment mention một tên trong `ten_tag` (chữ `@<tên>` hoặc trường `mention`), hoặc reply (trường `tra_loi_cho`, nhiều tầng) trong thread của comment tag anh hay của comment của anh. Comment bot DoR vẫn gom khi `gom_bot_dor_khi_tag: true`. Cờ `--chi-khi-tag` để chạy thử. `@<tên>` so khớp trọn tên (`@hai` không còn khớp `@hailey`).
+- Thẻ trả lời có nhãn `trả lời được, có nguồn` / `cần anh chốt` / `chỉ báo tin`; script gợi ý, `fm-soan-tra-loi` chốt sau khi tra nguồn. Vẫn duyệt từng comment trước khi đăng (luật chung 8), nhãn không đăng lên Jira.
+- `cai_dat.py kiem` cảnh báo khi bật chế độ tag mà `ten_tag` và `ten_po` đều trống.
+
+- **Hồ sơ:** thêm trường `jira.chi_doc_khi_tag`, `jira.ten_tag`, `jira.gom_bot_dor_khi_tag`, đều có mặc định; không migrate.
+- **Mở chat mới:** Foreign Minister.
+- **Anh làm tay:** muốn bật thì thêm `chi_doc_khi_tag: true` (và `ten_tag` nếu cần) vào khối `jira` của hồ sơ dự án.
+
 ## 1.1 — 03/12/2026
 
 Sổ tuần đội bot và vòng học khép kín (phương án C anh chọn 03/12/2026).

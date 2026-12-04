@@ -120,6 +120,7 @@ bot_bat:
 - [ ] `jira.cach_noi`: `orca` nếu anh nối Jira trong Orca (**Tasks → Jira → Connect Jira**, token cần quyền đọc và ghi comment), hoặc `mcp` nếu máy công ty đã có MCP Jira.
 - [ ] `jira.jql_quet`: JQL lấy các story của sản phẩm cần theo dõi.
 - [ ] `jira.ten_po` và `jira.vai`: tên hiển thị Jira của anh, của QC, dev, Tech Lead. Chỉ ghi trong hồ sơ, không vào repo.
+- [ ] `jira.chi_doc_khi_tag` (mặc định `false`): dự án nhiều comment không dành cho anh thì bật `true`, Foreign Minister chỉ gom comment tag anh. Tên được tag ghi ở `jira.ten_tag` (trống = `ten_po`). Comment bot DoR vẫn gom trừ khi đặt `jira.gom_bot_dor_khi_tag: false`.
 - [ ] `notion.*`: link 4 sổ, trang "Khám phá giải pháp", nơi lưu know-house. Bỏ trống và để `notion.dung: false` thì Karen giữ sổ cục bộ trong thư mục của Karen.
 - [ ] `so_sach.chu_de`: các giá trị Chủ đề đang có trên sổ, để Karen báo khi gặp chủ đề mới.
 - [ ] Duyệt **Checklist DoR bản 0** (`bots\foreign-minister\skills\fm-soat-dor\checklist-dor-ban-0.md`). Có checklist hay prompt thật của bot DoR thì đặt ngoài repo và trỏ `dor.checklist` tới đó.

@@ -20,6 +20,20 @@ Bắt đầu từ gợi ý của `fm-gom-cau-hoi`, đọc nguyên văn rồi ch�
 | e. Chỉ báo tin | Không có câu hỏi, không cần PO trả lời |
 | dor | Comment của bot DoR: tách từng câu đánh số, mỗi câu một mục a–d trong cùng thẻ |
 
+## Bước 1b: gắn nhãn thẻ
+
+Mỗi thẻ một nhãn ở front matter `nhan`, để anh lướt hàng đợi biết thẻ nào chỉ cần gật, thẻ nào cần anh nghĩ:
+
+| Nhãn | Khi nào |
+|---|---|
+| `trả lời được, có nguồn` | Loại a, và sau bước 2 mọi ý trả lời đều có nguồn ở bản đang hiệu lực |
+| `cần anh chốt` | Loại b, c, d, mục DoR chưa có nguồn trả lời trọn, hoặc nguồn mâu thuẫn |
+| `chỉ báo tin` | Loại e |
+
+Gợi ý nhãn của `fm-gom-cau-hoi` chỉ là điểm bắt đầu; chốt nhãn sau bước 2. Tra nguồn thấy thiếu thì hạ từ `trả lời được, có nguồn` xuống `cần anh chốt`, không bao giờ nâng ngược khi chưa có nguồn. Thẻ `dor` nhiều mục thì nhãn thẻ là nhãn nặng nhất của các mục, và ghi nhãn từng mục trong thẻ.
+
+**Nhãn không thay việc duyệt.** Thẻ `trả lời được, có nguồn` vẫn chờ anh duyệt từng comment trước khi đăng (luật chung 8). Không gộp duyệt theo nhãn, không tự đăng thẻ nào.
+
 ## Bước 2: tra nguồn
 
 Theo `nguon_chan_ly` của hồ sơ, cao nhất trước. Mặc định:
@@ -67,6 +81,7 @@ Còn mở: <điểm, người đối chiếu (SA, Tech Lead, Legal)>.
 ## Bước 5: tự kiểm trước khi trình
 
 - [ ] Loại đúng; loại b, c, d chưa có câu chốt nào em tự viết.
+- [ ] Nhãn khớp bước 1b: `trả lời được, có nguồn` chỉ khi mọi ý có nguồn.
 - [ ] Mỗi ý có nguồn; mã dẫn có thật ở bản đang hiệu lực (`git grep` trong repo PRISM).
 - [ ] Câu trích trong ngoặc kép trùng nguyên văn nguồn.
 - [ ] Không có nội dung lấy từ comment khác issue mà không dẫn.
@@ -74,4 +89,4 @@ Còn mở: <điểm, người đối chiếu (SA, Tech Lead, Legal)>.
 
 ## Bước 6: trình anh
 
-Trình theo lô, câu chặn sprint trước. Mỗi thẻ một khối: tóm tắt câu hỏi, loại, nháp (hoặc các phương án), phần đi kèm, đường dẫn thẻ. Anh trả "đồng ý", sửa, chọn phương án, hoặc "bỏ". Ghi kết quả vào front matter của thẻ (`trang_thai`, `anh_duyet_luc`) rồi chuyển sang `fm-dang-jira`.
+Trình theo lô, câu chặn sprint trước; trong cùng mức, thẻ `cần anh chốt` trước thẻ `trả lời được, có nguồn`. Mỗi thẻ một khối: nhãn, tóm tắt câu hỏi, loại, nháp (hoặc các phương án), phần đi kèm, đường dẫn thẻ. Anh trả "đồng ý", sửa, chọn phương án, hoặc "bỏ", cho từng thẻ (luật chung 8). Ghi kết quả vào front matter của thẻ (`trang_thai`, `anh_duyet_luc`) rồi chuyển sang `fm-dang-jira`.
