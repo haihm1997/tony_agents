@@ -4,6 +4,7 @@ issue: <JIRA-KEY>
 link_comment: <url, trống nếu từ chat>
 nguoi_hoi: qc | dev | tech-lead | bot-dor | khac
 loai: a | b | c | d | e | dor
+nhan: trả lời được, có nguồn | cần anh chốt | chỉ báo tin
 uu_tien: cao | trung bình | thấp
 trang_thai: nhap | cho-anh | anh-da-duyet | da-dang | bo
 nguon_doc: "<nhánh> @ <commit>"
@@ -12,6 +13,8 @@ link_da_dang:
 ---
 
 # <issue> · <tóm tắt câu hỏi, một dòng>
+
+**<nhãn>** · vẫn chờ anh duyệt trước khi đăng.
 
 ## Câu hỏi (nguyên văn)
 

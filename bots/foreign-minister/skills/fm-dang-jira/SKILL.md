@@ -9,7 +9,7 @@ Luật chung số 8: ghi ra hệ thống ngoài chỉ khi anh duyệt **từng l
 
 ## Trước khi đăng
 
-1. Thẻ có `trang_thai: anh-da-duyet` và `anh_duyet_luc`. Không có thì dừng, hỏi anh.
+1. Thẻ có `trang_thai: anh-da-duyet` và `anh_duyet_luc`. Không có thì dừng, hỏi anh. Nhãn `trả lời được, có nguồn` không thay cho bước này. Nhãn là ghi chú nội bộ, không đăng lên Jira.
 2. Điền ngày anh duyệt vào dòng "PO chốt". Nội dung đăng là **nguyên văn** bản anh đã duyệt; anh sửa câu chữ thì đăng bản anh sửa.
 3. Đọc lại issue (chỉ đọc) để chắc từ lúc soạn tới giờ chưa có ai trả lời câu đó. Có rồi thì báo anh, không đăng.
 

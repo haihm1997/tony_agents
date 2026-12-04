@@ -294,6 +294,11 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
                 str(lay(hs, "jira.jql_quet")) or "jira.jql_quet đang trống, bot sẽ hỏi anh")
         ghi("Jira: tên của anh (ten_po)", bool(lay(hs, "jira.ten_po", []) or []) or None,
             "" if lay(hs, "jira.ten_po", []) else "trống: không lọc được comment của chính anh")
+        if lay(hs, "jira.chi_doc_khi_tag", False):
+            ten_tag = lay(hs, "jira.ten_tag", []) or lay(hs, "jira.ten_po", []) or []
+            ghi("Jira: chỉ đọc comment tag anh (ten_tag)", bool(ten_tag) or None,
+                ", ".join(map(str, ten_tag)) if ten_tag else "bật chi_doc_khi_tag mà ten_tag và ten_po đều trống: "
+                "Foreign Minister sẽ bỏ mọi comment trừ bot DoR")
         ck = str(lay(hs, "dor.checklist")).strip()
         ghi("Checklist DoR", (Path(ck).is_file() if ck else None) if ck else None,
             ck or "dùng Checklist DoR bản 0 của kit (chờ anh duyệt)")

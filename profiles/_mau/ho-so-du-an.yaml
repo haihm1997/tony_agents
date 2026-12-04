@@ -109,6 +109,9 @@ jira:
   jql_quet: ""                              # ví dụ: project = KEY AND issuetype = Story AND updated >= -2d
   nhip_quet: "2 lần mỗi ngày làm việc"      # đề xuất; anh đổi tuỳ dự án
   ten_po: []                                # tên hiển thị Jira của anh, để bỏ comment của chính anh
+  chi_doc_khi_tag: false                    # true = Foreign Minister chỉ gom comment tag anh (hoặc reply trong thread đó)
+  ten_tag: []                               # tên anh được tag (@...); trống = dùng ten_po
+  gom_bot_dor_khi_tag: true                 # khi chi_doc_khi_tag = true, comment bot DoR vẫn gom dù không tag anh
   dau_bot_dor: "soạn bởi bot review DoR"    # dòng nhận ra comment của bot DoR bên Tech Lead
   vai:                                      # tên hiển thị Jira theo vai; tên thật chỉ ở hồ sơ này, không vào repo
     qc: []
