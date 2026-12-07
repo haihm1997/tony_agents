@@ -21,6 +21,13 @@ kenh_ten: ""              # tên kênh hoặc nhóm; token và secret để ngo�
 # Chỉ bot làm việc trực tiếp với anh. Ghi SOUL.md bằng: python3 kit/orca_bot.py --ho-so <file> --that
 orca_bot: []              # ví dụ: [jarvis]; xem CAI-DAT-ORCA-BOT.md
 
+# Quyền anh cấp cho Jarvis (retro 07/12/2026). Trống = Jarvis không push, không duyệt thay (như cũ).
+# Merge, approve, ghi Jira/Confluence/Notion/Drive và câu loại D luôn là cổng của anh, không cấp ở đây được.
+quyen_jarvis:
+  push: []                # kho Jarvis được push, ví dụ: [99_ban-giao]
+  duyet_thay: []          # loại việc Jarvis duyệt thay anh, ví dụ: ["lô ghi sổ Karen không có câu loại D"]
+  tu_chon_viec_tiep: false  # true: Jarvis tự chọn việc kế tiếp trong kế hoạch anh đã giao
+
 # Đường dẫn tuyệt đối trên máy chạy dự án
 thu_muc:
   phase0: ""              # nơi Vision làm việc (không phải repo), ví dụ ...\OneID-phase0
@@ -152,7 +159,7 @@ giam_khao:
 # Gói bàn giao dev (Foreign Minister, đợt 3)
 story:
   skill_du_an: ""                           # skill soạn story của dự án, ví dụ: oneid-prism-to-jira-story; trống = khung v0.2 của kit
-  tc_nhap: true                             # sinh test case nháp từ AC để Giám khảo chấm và QC tham khảo
+  tc_nhap: true                             # sinh test case nháp từ AC; false khi PO chốt test case là việc của QC (OneID công ty, 06/12/2026): Giám khảo không chấm test case
 
 # Question pack (Foreign Minister, đợt 3)
 question_pack:
@@ -202,7 +209,7 @@ model:
   # Đợt 4: anh chốt 03/12/2026
   dum_e: sonnet                             # dựng UI khối lượng lớn, nhiều vòng sửa
   pepper_potts: opus                        # tách triệu chứng và nguyên nhân gốc, giữ nguyên văn: đầu vào của cả chuỗi
-  jarvis: sonnet                            # định tuyến và theo dõi, nhiều lượt ngắn
+  jarvis: opus                              # retro 07/12/2026: cửa chính anh làm việc, cần phán đoán (trước là sonnet)
   tony: claude-fable-5-2                    # sửa luật và skill của cả đội: anh chọn Fable như Giám khảo
   tony_du_phong: opus
   friday_du_phong: sonnet                   # chỉ dùng khi friday.agent = claude; Friday mặc định chạy Gemini

@@ -25,10 +25,14 @@ if hasattr(sys.stdout, "reconfigure"):
 
 BOT = ("vision", "bot-prism", "foreign-minister", "karen", "happy-hogan", "dum-e", "friday", "pepper-potts",
        "jarvis", "tony")
-CONG = ("chot-brief", "tra-loi-lo", "duyet-ghi-ngoai", "duyet-goi", "nghiem-thu", "duyet-diff", "dieu-phoi", "khac")
-KET_QUA = ("duyet-ngay", "sua-roi-duyet", "bac", "chen-vao")
+CONG = ("chot-brief", "tra-loi-lo", "duyet-ghi-ngoai", "duyet-goi", "nghiem-thu", "duyet-diff", "dieu-phoi",
+        "tran-vong", "khac")
+KET_QUA = ("duyet-ngay", "sua-roi-duyet", "bac", "chen-vao", "chap-nhan-duoi-nguong")
 NHAN = ("sai-nguon", "thieu-buoc", "sai-pham-vi", "sai-giong", "giao-nham", "loi-cong-cu", "khac")
-CHI_SO = ("vong-validate", "diem-vong-1", "hoi-lai")
+# retro 07/12/2026: thêm số câu hỏi lên anh (loại D) và số câu bot tự quyết (loại A, B, C) mỗi việc,
+# số vòng chấm tới ĐẠT, để thẻ điểm retro đo đội có khá lên không
+CHI_SO = ("vong-validate", "diem-vong-1", "hoi-lai", "cau-hoi-anh", "tu-quyet", "vong-cham")
+RE_LUC = re.compile(r"^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$")
 TEN_SO = "su-kien.jsonl"
 DAI_CAU = 200
 
@@ -41,6 +45,8 @@ def kiem(sk: dict) -> list[str]:
     loi = []
     if sk.get("bot") not in BOT:
         loi.append(f"bot '{sk.get('bot')}' không có trong {', '.join(BOT)}")
+    if not RE_LUC.match(str(sk.get("luc", ""))):
+        loi.append("lúc ghi dạng YYYY-MM-DD HH:MM, hoặc chỉ YYYY-MM-DD khi không biết giờ (không ước lượng giờ)")
     if not str(sk.get("viec", "")).strip():
         loi.append("thiếu việc (tên thư mục việc trong thư mục bàn giao)")
     if sk.get("loai") == "cong":
@@ -48,7 +54,7 @@ def kiem(sk: dict) -> list[str]:
             loi.append(f"cổng '{sk.get('cong')}' không có trong {', '.join(CONG)}")
         if sk.get("ket_qua") not in KET_QUA:
             loi.append(f"kết quả '{sk.get('ket_qua')}' không có trong {', '.join(KET_QUA)}")
-        if sk.get("ket_qua") != "duyet-ngay":
+        if sk.get("ket_qua") not in ("duyet-ngay", "chap-nhan-duoi-nguong"):
             if sk.get("nhan") not in NHAN:
                 loi.append(f"anh không duyệt ngay thì phải có nhãn lý do: {', '.join(NHAN)}")
             if not str(sk.get("cau_anh", "")).strip():
@@ -87,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--bai-hoc", type=Path, required=True, help="thư mục bài học của dự án (thu_muc.bai_hoc)")
     ap.add_argument("--bot", required=True)
     ap.add_argument("--viec", required=True)
-    ap.add_argument("--luc", help="YYYY-MM-DD HH:MM, mặc định bây giờ")
+    ap.add_argument("--luc", help="YYYY-MM-DD HH:MM, hoặc YYYY-MM-DD khi chỉ biết ngày; mặc định bây giờ")
     sub = ap.add_subparsers(dest="loai", required=True)
     c = sub.add_parser("cong")
     c.add_argument("--cong", required=True)
@@ -103,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     sk = {"luc": a.luc or datetime.now().strftime("%Y-%m-%d %H:%M"), "bot": a.bot, "viec": a.viec, "loai": a.loai}
     if a.loai == "cong":
         sk.update({"cong": a.cong, "ket_qua": a.ket_qua})
-        if a.ket_qua != "duyet-ngay":
+        if a.ket_qua not in ("duyet-ngay", "chap-nhan-duoi-nguong") or a.nhan:
             sk.update({"nhan": a.nhan, "nhan_tu": a.nhan_tu})
         if a.cau_anh:
             sk["cau_anh"] = a.cau_anh.strip()

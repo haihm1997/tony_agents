@@ -15,6 +15,8 @@ Vision viết hợp đồng theo [mau-hop-dong-dung.md](mau-hop-dong-dung.md), l
 |---|---|
 | Mục đích: prototype chứng minh điều gì, cho ai xem (anh, leader, BO) | Hỏi |
 | Phạm vi: danh sách màn hoặc luồng, mỗi dòng một file | Hỏi |
+| Luồng trong phạm vi: mỗi luồng có bắt đầu, các bước, kết thúc | Hỏi; không dựng màn rời không thuộc luồng nào |
+| Luồng bị ảnh hưởng: luồng cũ lát này đụng tới, lấy từ `FEATURE-MAP.md` | Ghi "không có" nếu Vision ghi vậy; trống thì hỏi |
 | Mỗi màn: thành phần, trường, hành động, trạng thái (rỗng, đang tải, lỗi, thành công, không có quyền) | Hỏi phần thiếu, đề xuất trạng thái hay gặp |
 | Câu chữ hiển thị đã duyệt, nguyên văn | Hỏi; không tự viết câu chữ nghiệp vụ |
 | Dữ liệu mẫu dùng chung (persona, ví dụ) | Đề xuất bộ dữ liệu giả, chờ Vision gật |

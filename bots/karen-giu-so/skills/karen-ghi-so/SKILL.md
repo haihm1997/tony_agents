@@ -12,7 +12,7 @@ Một lô = các dòng sinh ra từ một nguồn (một phiếu, một buổi a
 | Đầu vào | Từ đâu | Thường sinh dòng gì |
 |---|---|---|
 | Phiếu `ghi-so` của Foreign Minister | Thẻ anh đã duyệt và đã đăng | Quyết định (anh chốt ca mới, bug hay spec, mở rộng phạm vi), Câu hỏi mở (còn chờ SA, Tech Lead, Legal), đổi trạng thái dòng cũ |
-| Phiếu `ghi-so` của Vision | Anh chốt giải pháp (bước 4), lô trả lời câu hỏi PRISM, phiếu kết thúc vòng | Quyết định, Câu hỏi mở chặn hay hoãn, Action cho anh (push, merge, approve) |
+| Phiếu `ghi-so` của Vision | Anh chốt giải pháp (bước 4), lô trả lời câu hỏi PRISM, phiếu kết thúc vòng, mỗi gói đặc tả (PRD) ĐẠT và được anh chốt ở dự án không PRISM | Quyết định, Câu hỏi mở chặn hay hoãn, Action cho anh (push, merge, approve) |
 | Anh nói thẳng | "ghi sổ: ..." | Theo lời anh |
 
 Đọc thêm sổ hiện tại (Notion qua MCP, hoặc `so/` khi không dùng Notion) để biết dòng nào đã có, tránh ghi trùng và tìm dòng bị thay thế.
@@ -30,7 +30,7 @@ dong:
       Quyết định: "<Epic>: cài lại app trên cùng máy tính là thiết bị cũ"
       Chủ đề: <giá trị chọn có sẵn>
       Ngày: 2026-12-05
-      Người chốt: PO
+      Người chốt: "PO · lô viec-a-Q1 câu 2"
       Lý do: "..."
       Phương án bị loại: "..."
       Nguồn: "<link comment Jira đã đăng>"
@@ -46,7 +46,10 @@ Quy tắc soạn:
 
 - Tiêu đề dòng có tiền tố Epic (`<Epic>: ...`) như sổ đang dùng; câu hỏi mở giữ mã `OI-<nhóm>-nn` nếu nguồn đã có mã đó, không tự đặt mã mới.
 - Cột **Nguồn** là link (comment Jira, trang Notion, commit PRISM), không phải đường dẫn máy hay tên phiếu.
-- **Người chốt** ghi vai (PO, SA, Tech Lead) như sổ đang ghi; không thêm tên người ngoài những gì sổ đang có.
+- **Người chốt** ghi vai (PO, SA, Tech Lead) như sổ đang ghi; không thêm tên người ngoài những gì sổ đang có. Ghi hai phần: ai chốt và xuất xứ, ví dụ "PO · lô `<viec>-Q2` câu 3", "PO · lời anh 2026-12-07", "Vision quyết theo nguồn · Happy Hogan soát" (câu loại A, B của ma trận đội bot).
+- **Chỉ ghi "Đã chốt"** khi phiếu dẫn đúng câu đã hỏi anh và câu anh trả lời (mã lô và số câu), hoặc nhãn tự quyết của bot kèm nguồn. Phiếu chỉ ghi "anh đã đồng ý" mà không chỉ ra câu nào thì hỏi lại bot gửi phiếu, không ghi.
+- **Lời nói miệng** của anh (trong họp, trong chat không có link): cột Lý do mở đầu "lời anh, ngày YYYY-MM-DD"; Nguồn để link trang hay phiếu ghi lại lời đó, không có thì để trống và nêu trong lô trình anh.
+- **Anh đảo quyết định** (của chính anh hay của bot tự quyết): dòng mới `thay_the` dòng cũ, Lý do ghi "anh đảo, ngày ..." và vì sao; dòng cũ thành "Đã thay thế". Không sửa nội dung dòng cũ.
 - Quyết định thay quyết định cũ: dòng mới có `thay_the`, cột Lý do nói rõ thay cho dòng nào, và lô có dòng `sua` đổi dòng cũ thành "Đã thay thế".
 - Action chỉ khi phải chờ người khác và ảnh hưởng kết quả. Cột Ghi chú ghi người làm.
 - Cải tiến: khi anh sửa cách làm của bot hay quy trình; đánh "Ứng viên skill" nếu lặp lại được.

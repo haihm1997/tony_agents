@@ -8,7 +8,8 @@ LỖI:
   - nạp tài nguyên ngoài: script/link/img/iframe/source có src hay href http(s) hoặc //;
     @import hay url() tới http(s); font từ mạng;
   - gọi mạng trong JS: fetch(, XMLHttpRequest, WebSocket, sendBeacon tới http(s);
-  - dữ liệu trông như thật: email không thuộc example.com/.org/.net/.test, số điện thoại không phải 0900 000 xxx,
+  - id trùng trong một file; chữ "Ngoài phạm vi" trên giao diện (dùng "Chưa làm ở lát này");
+  - dữ liệu trông như thật: email không thuộc example.com/.org/.net hay đuôi .example/.test/.invalid/.localhost, số điện thoại không phải 0900 000 xxx,
     chuỗi 12 chữ số liền (giống số căn cước), chuỗi 16 chữ số (giống số thẻ).
 CẢNH BÁO: còn [CHƯA CÓ CÂU CHỮ]; không thấy thẻ meta viewport; file lớn hơn 2 MB.
 
@@ -32,7 +33,10 @@ RE_CSS_NGOAI = re.compile(r"(?:@import\s+(?:url\()?|url\()\s*[\"']?(?:https?:)?/
 RE_GOI_MANG = re.compile(r"(?:\bfetch\s*\(\s*[\"'`](?:https?:)?//|\bXMLHttpRequest\b|\bnew\s+WebSocket\b|sendBeacon\s*\()",
                          re.I)
 RE_EMAIL = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
-MIEN_GIA = ("example.com", "example.org", "example.net", "example.test")
+# RFC 2606 và RFC 6761: miền dành riêng, không bao giờ là địa chỉ thật
+MIEN_GIA = ("example.com", "example.org", "example.net", ".example", ".test", ".invalid", ".localhost")
+RE_ID = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""", re.I)
+CAM = ("Ngoài phạm vi",)
 RE_SDT = re.compile(r"(?<![\d-])(?:\+?84|0)(?:[\s.]?\d){9,10}(?![\d-])")
 RE_SDT_GIA = re.compile(r"^(?:\+?84|0)\s?9\s?0\s?0[\s.]?0[\s.]?0[\s.]?0")
 RE_CCCD = re.compile(r"(?<![\d-])\d{12}(?![\d-])")
@@ -54,7 +58,7 @@ def kiem_file(p: Path) -> tuple[list[str], list[str]]:
     email_that = sorted({m.group(0) for m in RE_EMAIL.finditer(sach)
                          if not m.group(1).lower().endswith(MIEN_GIA)})
     if email_that:
-        loi.append("email không thuộc example.*: " + ", ".join(email_that[:3]))
+        loi.append("email không thuộc miền dành riêng (example.com, .example, .test): " + ", ".join(email_that[:3]))
     sdt = sorted({m.group(0).strip() for m in RE_SDT.finditer(sach) if not RE_SDT_GIA.match(m.group(0).strip())})
     if sdt:
         loi.append("số điện thoại trông như thật: " + ", ".join(sdt[:3]))
@@ -62,6 +66,15 @@ def kiem_file(p: Path) -> tuple[list[str], list[str]]:
         loi.append("chuỗi 12 chữ số giống số căn cước: dùng mã có tiền tố GIA-")
     if RE_THE.search(sach):
         loi.append("chuỗi 16 chữ số giống số thẻ")
+    dem: dict[str, int] = {}
+    for i in RE_ID.findall(sach):
+        dem[i] = dem.get(i, 0) + 1
+    trung = sorted(i for i, n in dem.items() if n > 1)
+    if trung:
+        loi.append("id trùng (nút hay preset bấm nhầm chỗ): " + ", ".join(trung[:5]))
+    for c in CAM:
+        if c in sach:
+            loi.append(f"có chữ \"{c}\" trên giao diện: dùng nhãn \"Chưa làm ở lát này\"")
     if "[CHƯA CÓ CÂU CHỮ]" in sach:
         canh_bao.append(f"còn {sach.count('[CHƯA CÓ CÂU CHỮ]')} chỗ [CHƯA CÓ CÂU CHỮ]")
     if not re.search(r"<meta[^>]+name=[\"']viewport", sach, re.I):

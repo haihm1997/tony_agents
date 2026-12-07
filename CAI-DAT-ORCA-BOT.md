@@ -50,7 +50,7 @@ Mục **Bots** ở thanh bên → **New bot**:
 | Name (gõ đúng, kể cả hoa thường) | `Jarvis` | `Friday` | `Foreign Minister` | `Pepper Potts` |
 | Identity | Câu lệnh ở bước 1 in ra | như trái | như trái | như trái |
 | Agent | Claude Code | Antigravity | Claude Code | Claude Code |
-| Model | Sonnet | mặc định | Sonnet | Opus |
+| Model | Opus (từ bản 1.3) | mặc định | Sonnet | Opus |
 
 Bấm **Create**. Bot chạy lượt đầu và có thể tự viết SOUL.md từ câu Identity; bước 3 thay bằng bản của kit.
 

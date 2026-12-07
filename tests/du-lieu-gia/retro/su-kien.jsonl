@@ -1,0 +1,11 @@
+{"luc": "2026-12-03 10:00", "bot": "vision", "viec": "v1", "loai": "cong", "cong": "chot-brief", "ket_qua": "bac", "nhan": "sai-nguon", "cau_anh": "sai"}
+{"luc": "2026-12-03 11:00", "bot": "vision", "viec": "v1", "loai": "cong", "cong": "chot-brief", "ket_qua": "duyet-ngay"}
+{"luc": "2026-12-04 09:00", "bot": "happy-hogan", "viec": "v1", "loai": "do", "chi_so": "diem-vong-1", "gia_tri": 70}
+{"luc": "2026-12-04 09:00", "bot": "jarvis", "viec": "v1", "loai": "do", "chi_so": "cau-hoi-anh", "gia_tri": 8}
+{"luc": "2026-12-04 09:00", "bot": "jarvis", "viec": "v1", "loai": "do", "chi_so": "tu-quyet", "gia_tri": 2}
+dòng hỏng
+{"luc": "2026-12-08 10:00", "bot": "vision", "viec": "v2", "loai": "cong", "cong": "chot-brief", "ket_qua": "duyet-ngay"}
+{"luc": "2026-12-08 11:00", "bot": "vision", "viec": "v2", "loai": "cong", "cong": "tran-vong", "ket_qua": "chap-nhan-duoi-nguong"}
+{"luc": "2026-12-09 09:00", "bot": "happy-hogan", "viec": "v2", "loai": "do", "chi_so": "diem-vong-1", "gia_tri": 88}
+{"luc": "2026-12-09 09:00", "bot": "jarvis", "viec": "v2", "loai": "do", "chi_so": "cau-hoi-anh", "gia_tri": 2}
+{"luc": "2026-12-09 09:00", "bot": "jarvis", "viec": "v2", "loai": "do", "chi_so": "tu-quyet", "gia_tri": 6}

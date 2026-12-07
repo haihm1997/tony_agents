@@ -15,9 +15,18 @@ Thứ tự ưu tiên công cụ:
 2. Playwright nếu máy có (`python -c "import playwright"`): mở `file:///...`, chụp màn 1440 và 375.
 3. Không có công cụ nào: ghi "chưa tự chạy được" ở đầu báo cáo, trạng thái phiếu `can-anh`. Không báo đạt khi chưa chạy.
 
+Kiểm theo phạm vi của hợp đồng, không chạy lại cả dự án (anh chốt 07/12/2026):
+
+1. **Mỗi luồng ở "Luồng trong phạm vi": đi hết từ Bắt đầu tới Kết thúc** bằng thao tác thật (bấm, nhập), không mở thẳng màn giữa. Kẹt ở bước nào thì luồng đó là Lệch.
+2. **Mọi nút và liên kết trên luồng phải dẫn tới đâu đó**: tới màn kế, đổi trạng thái, hoặc hiện nhãn "Chưa làm ở lát này". Nút bấm không có phản hồi là lỗi.
+3. **Luồng bị ảnh hưởng**: chỉ đi lại đúng các luồng hợp đồng liệt kê, ghi kết quả từng luồng. Luồng không có trong danh sách thì không chạy lại.
+4. **Chất lượng UI/UX** là tiêu chí chính: căn lề, khoảng cách, cỡ chữ, trạng thái hover và focus, thông báo lỗi đặt cạnh trường, màn 375 không vỡ. Đối chiếu với checklist của skill `ui-ux-pro-max` khi máy có.
+
 Với mỗi file: tắt mạng (hoặc chặn mọi request ngoài) rồi mở; đi hết hành động; bật từng trạng thái; mở console xem lỗi JS. Ảnh lưu `<thư mục việc>/anh/<file>_<trang-thai>_<cỡ>.png`. Ảnh chỉ ở lại máy, không đưa lên Notion, kênh chat hay repo.
 
 ## Bước 2: đối chiếu
+
+Bảng luồng trước, rồi bảng NT. Mỗi luồng một kết luận: **Đi hết** (kèm chuỗi ảnh từng bước) hoặc **Kẹt ở bước k** (thấy gì).
 
 Mỗi dòng NT của hợp đồng một kết luận: **Đạt** (kèm ảnh), **Lệch** (thấy gì, khác hợp đồng ở đâu), **Chưa làm được** (vì sao). Không có ảnh thì không ghi Đạt.
 
@@ -38,6 +47,8 @@ tu_chay: <trình duyệt Orca | Playwright | chưa>
 Tóm tắt 3 dòng: đạt bao nhiêu NT, còn gì lệch, cần Vision quyết gì.
 
 ## Cách mở và bật trạng thái
+## Luồng
+| Luồng | Trong phạm vi hay bị ảnh hưởng | Kết luận | Ảnh từng bước |
 ## Đối chiếu hợp đồng
 | NT | Kết luận | Bằng chứng (ảnh) | Ghi chú |
 ## Giả định em tự đặt (chờ Vision xác nhận)

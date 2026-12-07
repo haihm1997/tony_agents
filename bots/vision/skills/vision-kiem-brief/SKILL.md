@@ -41,6 +41,31 @@ Kết quả mỗi dòng là một trong: ĐẠT, LỖI, CẦN XÉT, CẢNH BÁO,
 | K11 | Không ảnh, không dẫn chiếu mơ hồ, không phần khám phá | File tự đứng được |
 | K12 | Sprint đích thống nhất | Phân loại "Conflicting" lúc import |
 
+## Bước 1b: kiểm gói đặc tả (dự án không PRISM, gói có B6, B10, B11)
+
+Với gói đặc tả kiểu Lab (quy tắc ở B6, kịch bản ở B10, câu chữ ở B11), chạy thêm trước khi gửi chấm:
+
+```
+python <thư mục skill>/scripts/kiem_goi.py <gói.md> [--goi PRD-X] [--json]
+```
+
+| Mã | Kiểm | Mức |
+|---|---|---|
+| G1 | Mỗi Quy tắc ở B6 có dòng "Kịch bản:" trỏ tới mã 10.x.y có thật | LỖI |
+| G2 | Mỗi dòng B11 trỏ tới kịch bản có thật | LỖI |
+| G3 | Cột Hành động chỉ một hành động (không "rồi", không hai lần "bấm") | LỖI |
+| G4 | PRD khác được nhắc tới đã khai ở mục 7, C1 hoặc dòng "kế thừa" của mục 6 | LỖI |
+| G5 | "[GIẢ ĐỊNH]", "em suy luận" ở mục 5–16 có C1.n đi kèm | CẢNH BÁO |
+| G6 | Nhóm kịch bản có Happy; nhóm từ 3 dòng có Error | CẢNH BÁO |
+| G7 | Không dùng câu "Ngoài phạm vi nguyên mẫu" | LỖI |
+
+Mã thoát 0 là sạch, 1 là còn LỖI, 2 là không đọc được file. Còn LỖI thì sửa rồi chạy lại, không gửi chấm. Lưu kết quả vào `kiem/kiem-goi-lan-<n>.md`. Phần script đã kiểm thì không tự kiểm tay lại (ví dụ "mỗi Must có Happy và Error" đã nằm trong G6).
+
+Khi soạn AC hoặc kịch bản, tự kiểm thêm hai điểm script chưa bắt được:
+
+- Tra đúng luật của ca đang viết (mã luật trong B6), không chép câu của ca gần giống.
+- Câu dự phòng ("nếu không được thì ...") nêu rõ chỗ sửa: màn nào, nút nào, ai làm.
+
 ## Bước 2: Vision tự đối chiếu 8 dòng
 
 Đọc effective truth tại commit đã ghim (git chỉ đọc). Với mỗi dòng, ghi ĐẠT hoặc chỗ lệch kèm mã và đường dẫn file.
@@ -73,6 +98,7 @@ Sau lần 1, khi linter không còn LỖI và brief đã sửa xong phần tự 
 | Kết quả | Vision làm gì |
 |---|---|
 | ĐẠT (chế độ đủ) | Trình anh chốt, kèm điểm và đường dẫn bảng chấm |
+| ĐẠT CÓ ĐIỀU KIỆN | Lỗi còn lại không do bot sửa được (anh đã chấp nhận, hoặc bên ngoài). Trình anh kèm danh sách lỗi còn lại, anh ghi chấp nhận thì coi như ĐẠT |
 | TRẢ LẠI | Sửa lỗi tự sửa được; lỗi "cần anh quyết" gom vào lô hỏi anh; gửi phiếu chấm vòng mới. Trần 3 vòng, vòng 3 vẫn TRẢ LẠI thì trình anh kèm danh sách lỗi, anh quyết có chốt không |
 | Chế độ nhẹ | Chỉ tham khảo, không phải cổng; báo anh điểm và lỗi lớn nhất |
 
@@ -84,4 +110,4 @@ Báo cáo ngắn cho anh: mở đầu một câu (đạt hay không, điểm Gi�
 
 ## Ghi nhận để cải tiến
 
-Mỗi khi PRISM vẫn hỏi một câu mà linter lẽ ra chặn được, ghi một dòng đề xuất vào file bài học của Vision ở thư mục bài học của dự án (mục Cuối phiên trong CLAUDE.md của em), không sửa `LESSONS.md` trong repo lõi (luật chung 13). Lỗi đó đã có dòng trong `LESSONS.md` (cột Mã, ví dụ BH-007 cho §16 thiếu mã) thì ghi mã vào sổ sự kiện khi anh phải sửa (luật chung 15), để Tony thấy luật đã có mà còn lặp và nâng lên bước kiểm trong script (luật chung 12).
+Mỗi finding PRISM của phần mình ghi vào sổ tay PRISM theo `vision-chay-vong`. Mỗi khi PRISM vẫn hỏi một câu mà linter lẽ ra chặn được, ghi một dòng đề xuất vào file bài học của Vision ở thư mục bài học của dự án (mục Cuối phiên trong CLAUDE.md của em), không sửa `LESSONS.md` trong repo lõi (luật chung 13). Lỗi đó đã có dòng trong `LESSONS.md` (cột Mã, ví dụ BH-007 cho §16 thiếu mã) thì ghi mã vào sổ sự kiện khi anh phải sửa (luật chung 15), để Tony thấy luật đã có mà còn lặp và nâng lên bước kiểm trong script (luật chung 12).

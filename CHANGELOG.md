@@ -13,6 +13,27 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.3 — 07/12/2026
+
+Retro lần 1 (07/12/2026): sửa theo các topic anh đã chốt (T1–T18; T19, T20 để lần sau). Mốc thẻ điểm retro: 2026-12-07.
+
+- Đội bot biết nhau (T5): `guidelines/ma-tran-doi-bot.md` (ai làm gì, ai gửi được cho ai, việc làm thẳng với anh, bốn loại câu A–D) và danh bạ `DOI-BOT.md` lệnh cài sinh vào thư mục bàn giao; mọi bot đọc đầu phiên.
+- Luật chung 16–21: kiểm rồi mới báo (Đã kiểm / Chưa kiểm), câu hỏi cho anh có mô tả tối đa 2 dòng, mỗi việc một phiên và subagent cho việc một lượt, giữ nguyên vẹn nguồn chung, ma trận đội bot, việc làm tốt thì đúc thành skill.
+- Jarvis (T1, T8, T13): model mặc định Opus; lô hỏi gom theo nhóm và bước bị chặn, chuyển một phiếu khi đủ nhóm; tự quyết câu có căn cứ (loại A, B qua Happy Hogan soát, C nhờ Friday); quyền thật đọc từ khối `quyen_jarvis` của hồ sơ.
+- Giao thức phiếu: loại `soat-quyet-dinh`, `tom-tat`, `retro`, `diem-danh`; trường `thay_cho`, `bo_sung_cho`, `lo`, `nhom`, `chan`; giờ lấy bằng `date`; sổ sự kiện thêm cổng `tran-vong`, kết quả `chap-nhan-duoi-nguong`, chỉ số `cau-hoi-anh`, `tu-quyet`, `vong-cham`.
+- Happy Hogan (T11, T12): mức 7,5; tối đa 3 ghi chú mỗi tiêu chí; ĐẠT CÓ ĐIỀU KIỆN khi lỗi còn lại không do bot; `tinh_diem.py --loi --ghi-so`; soát quyết định loại B; được nhờ Friday quét một mảng kiến thức.
+- Friday: skill mới `friday-goi-kien-thuc` (gói ca tham chiếu theo mảng, nguồn công khai, anh duyệt mới thành nguồn chấm).
+- Vision và PRISM (T2, T15): `kiem_goi.py` kiểm gói đặc tả không PRISM (G1–G7); cổng bảng chấm ĐẠT trước inbox; một lô feedback mỗi vòng validate, validate chỉ khi đủ trả lời và 4 lệnh kiểm sạch; sổ tay PRISM `<bai_hoc>/prism-so-tay.md` để Vision học dần mẫu finding; trần 5 vòng chỉ vượt khi anh cho phép bằng lời; Bot PRISM kiểm khoá validate, cấp mã sau khi kiểm nhánh remote, giữ phần người khác khi gộp.
+- Prototype (T9): hợp đồng dựng có "Luồng trong phạm vi" và "Luồng bị ảnh hưởng" (từ `FEATURE-MAP.md`); Dum-E và Vision đi hết từng luồng, mọi nút dẫn tới đâu đó, nhãn "Chưa làm ở lát này"; không chạy lại cả dự án; `kiem_html.py` bắt id trùng, chữ "Ngoài phạm vi", nhận email miền `.example`, `.test`.
+- Foreign Minister (T14): ghi lô lên Jira từ file, đóng băng nguồn, quyền theo trường, file trạng thái lô, chế độ nhanh; `so_jira.py` so story trên Jira với file nguồn.
+- Karen (T18): Người chốt ghi hai phần (ai chốt · xuất xứ), chỉ "Đã chốt" khi dẫn đúng câu anh trả lời, quy ước lời miệng và đảo quyết định; Vision gửi ghi sổ ngay khi mỗi PRD ĐẠT.
+- Phiên (T6, T7): `kit/mo_phien.py` mở phiên cho cả đội đúng thư mục, model, tên pane; hook đầu phiên nhắc khi model lệch hồ sơ và nhắc đọc lại `TRANG-THAI.md` sau khi nén.
+- Tony (T10, T16): `the_diem.py` so chỉ số giữa các kỳ retro; quy trình retro chốt một lô; gom đề xuất "đúc skill".
+
+- **Hồ sơ:** thêm khối `quyen_jarvis` (mặc định không quyền nào); `model.jarvis` mặc định đổi sang `opus`; không migrate.
+- **Mở chat mới:** mọi bot (dùng `kit/mo_phien.py`); Jarvis, Pepper Potts, Friday mở chat mới trong mục Bots.
+- **Anh làm tay:** ghi `model.jarvis: opus` vào hồ sơ và đổi model Jarvis trong Orca Bot; điền `quyen_jarvis` nếu muốn trao quyền; hồ sơ máy công ty đặt `story.tc_nhap: false` nếu PO giữ test case cho QC; chạy `cap_nhat.py` rồi `mo_phien.py` (CAI-DAT.md mục 22–23). Các thay đổi ở `guidelines/` (luật 16–21, ma trận) cần anh duyệt khi xem PR.
+
 ## 1.2 — 04/12/2026
 
 Foreign Minister chỉ đọc comment tag anh (đề xuất từ buổi cài máy công ty 04/12/2026).

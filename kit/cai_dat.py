@@ -95,7 +95,7 @@ MODEL_MAC_DINH = {
     # đợt 4: anh chốt 03/12/2026
     "dum_e": "sonnet",
     "pepper_potts": "opus",
-    "jarvis": "sonnet",
+    "jarvis": "opus",                 # retro 07/12/2026: anh đổi Sonnet lên Opus (cửa chính anh làm việc)
     "tony": "claude-fable-5-2",
 }
 MODEL_DU_PHONG = {"happy_hogan": "opus", "tony": "opus", "friday": "sonnet"}
@@ -390,6 +390,74 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
 
 # ---------------------------------------------------------------- cai
 
+TEN_DAY_DU = {"vision": "Vision", "bot_prism": "Bot PRISM", "tony": "Tony", **BOT_RIENG}
+VAI_NGAN = {
+    "vision": "Phase 0, brief/gói đặc tả, dẫn vòng PRISM, giao Dum-E",
+    "bot_prism": "worker PRISM: import, feedback, validate, commit cục bộ",
+    "foreign_minister": "Jira, comment QC/TL, gói bàn giao dev, question pack",
+    "karen": "sổ Quyết định, Câu hỏi mở, Action; sổ tuần đội bot",
+    "happy_hogan": "chấm độc lập; soát căn cứ quyết định bot tự đưa",
+    "dum_e": "dựng nguyên mẫu HTML theo hợp đồng của Vision",
+    "friday": "research công khai, bản tin, gói kiến thức ngành; không nhận dữ liệu dự án",
+    "pepper_potts": "gom yêu cầu BO, chuẩn bị họp, tổng hợp đối chiếu",
+    "jarvis": "cửa vào của anh, điều phối, gác cổng, gom câu hỏi",
+    "tony": "kiến trúc sư đội bot, sửa kit (chỉ anh giao)",
+}
+
+
+def orca_bot_ds(hs: dict) -> list[str]:
+    ds = lay(hs, "orca_bot", []) or []
+    return [str(x).strip() for x in ds] if isinstance(ds, list) else []
+
+
+def file_doi_bot(hs: dict) -> Path:
+    return thu_muc_ban_giao(hs) / "DOI-BOT.md"
+
+
+def sinh_doi_bot(hs: dict) -> str:
+    """Danh bạ đội ở máy này: bot nào bật, ở Bots hay Projects, gửi bằng gì, model, thư mục (retro 07/12/2026)."""
+    ob = orca_bot_ds(hs)
+    dong = [DAU_SINH, f"# Đội bot của dự án {lay(hs, 'ten_hien_thi')} ở máy này", "",
+            "Vai và ai gửi được cho ai: `guidelines/ma-tran-doi-bot.md` của bộ kit. File này do lệnh cài sinh từ hồ sơ; "
+            "bật hay tắt bot thì cài lại.", "",
+            "| Bot | Vai | Ở đâu trong Orca | Gửi bằng | Model | Thư mục làm việc |", "|---|---|---|---|---|---|"]
+    for bot in BOT:
+        if not bot_bat(hs, bot):
+            continue
+        ten = TEN_DAY_DU[bot]
+        if bot == "vision":
+            tm = str(lay(hs, "thu_muc.phase0"))
+        elif bot == "bot_prism":
+            tm = str(lay(hs, "thu_muc.repo_prism"))
+        else:
+            tm = thu_muc_bot(hs, bot).as_posix()
+        if bot in ob:
+            o, gui = "Bots (khung Chat, Slack)", f"`--to bot:{ten}`"
+        elif bot == "bot_prism":
+            o, gui = "worker do Vision mở", "chỉ Vision, Task orchestration"
+        else:
+            o, gui = "Projects (pane)", f"tìm pane \"{ten}\" (ban-giao-bot mục Tìm bot nhận)"
+        model = "agent " + friday_agent(hs) if bot == "friday" and friday_agent(hs) != "claude" else chon_model(hs, bot)[0]
+        dong.append(f"| {ten} | {VAI_NGAN[bot]} | {o} | {gui} | {model} | `{tm}` |")
+    dong += ["", "Bot không có trong bảng là chưa bật ở máy này: không gửi phiếu cho nó, việc của nó báo Jarvis hoặc anh."]
+    return "\n".join(dong) + "\n"
+
+
+def mo_ta_quyen_jarvis(hs: dict) -> str:
+    """Khối quyen_jarvis của hồ sơ thành câu cho SOUL/CLAUDE của Jarvis (anh chốt 07/12/2026, retro topic 13)."""
+    q = lay(hs, "quyen_jarvis", {}) or {}
+    q = q if isinstance(q, dict) else {}
+    push = [str(x) for x in (q.get("push") or [])]
+    duyet = [str(x) for x in (q.get("duyet_thay") or [])]
+    cau = []
+    cau.append("Được push: " + (", ".join(f"`{x}`" for x in push) if push else "không kho nào") + ".")
+    cau.append("Được duyệt thay anh: " + ("; ".join(duyet) if duyet else "không loại việc nào") + ".")
+    cau.append("Tự chọn việc tiếp theo trong kế hoạch anh đã giao: "
+               + ("được" if q.get("tu_chon_viec_tiep") else "không, hỏi anh") + ".")
+    cau.append("Luôn là cổng của anh: merge, approve, ghi Jira, Confluence, Notion, Drive, câu hỏi loại D của ma trận đội bot.")
+    return " ".join(cau)
+
+
 def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path) -> str:
     noi_dung = mau.read_text(encoding="utf-8")
     # bỏ khối ghi chú của mẫu
@@ -402,6 +470,9 @@ def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path) -> str:
         "{{HO_SO}}": ho_so.resolve().as_posix(),
         "{{KIT}}": KIT.as_posix(),
         "{{BAI_HOC}}": thu_muc_bai_hoc(hs).as_posix(),
+        "{{DOI_BOT}}": file_doi_bot(hs).as_posix(),
+        "{{BAN_GIAO}}": thu_muc_ban_giao(hs).as_posix(),
+        "{{QUYEN_JARVIS}}": mo_ta_quyen_jarvis(hs),
     }
     for k, v in thay.items():
         noi_dung = noi_dung.replace(k, v)
@@ -468,6 +539,24 @@ class KeHoach:
 
 def ten_bot(bot: str) -> str:
     return {"vision": "Vision", "bot_prism": "Bot PRISM", "tony": "Tony"}.get(bot) or BOT_RIENG[bot]
+
+
+def model_theo_thu_muc(hs: dict) -> dict[str, str]:
+    """Thư mục làm việc → model hồ sơ chọn, để hook đầu phiên báo khi phiên mở sai model (retro 07/12/2026)."""
+    ra = {}
+    for bot in BOT:
+        if not bot_bat(hs, bot) or (bot == "friday" and friday_agent(hs) != "claude"):
+            continue
+        model = chon_model(hs, bot)[0]
+        if bot == "vision":
+            tm = str(lay(hs, "thu_muc.phase0")).strip()
+        elif bot == "bot_prism":
+            tm = str(lay(hs, "thu_muc.repo_prism")).strip()
+        else:
+            tm = thu_muc_bot(hs, bot).as_posix()
+        if tm and model:
+            ra[Path(tm).resolve().as_posix()] = model
+    return ra
 
 
 def thu_muc_da_cai(hs: dict) -> list[Path]:
@@ -560,12 +649,17 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
 
     kh.tao_thu_muc(thu_muc_ban_giao(hs))
     kh.tao_thu_muc(thu_muc_bai_hoc(hs))
+    kh.ghi_file(file_doi_bot(hs), sinh_doi_bot(hs))
+    for bot in BOT_RIENG:
+        if bot_bat(hs, bot):
+            kh.tao_thu_muc(thu_muc_bot(hs, bot) / "cong-cu")
 
     # dấu đã cài và hook nhắc bản mới (CAP-NHAT.md)
     kh.buoc.append(f"ghi dấu    {phien_ban.file_da_cai(home, du_an)} (kit {phien_ban.doc_phien_ban(KIT)})")
     if that:
         phien_ban.ghi_da_cai(home, du_an, **phien_ban.dau_cai_moi(
-            KIT, ho_so, thu_muc_da_cai(hs), [ten_bot(b) for b in BOT if bot_bat(hs, b)]))
+            KIT, ho_so, thu_muc_da_cai(hs), [ten_bot(b) for b in BOT if bot_bat(hs, b)]),
+            model_theo_thu_muc=model_theo_thu_muc(hs))
     if lay(hs, "nhac_ban_moi", True) is not False:
         bao = phien_ban.them_hook(home / ".claude" / "settings.json", phien_ban.lenh_hook(KIT), that)
         (kh.canh_bao if bao.startswith("CẢNH BÁO") else kh.buoc).append(bao.removeprefix("CẢNH BÁO "))

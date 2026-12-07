@@ -13,14 +13,16 @@ python <thư mục skill ban-giao-bot>/scripts/ghi_su_kien.py --bai-hoc <thư m�
 
 | Trường | Giá trị |
 |---|---|
-| `--cong` | `chot-brief`, `tra-loi-lo`, `duyet-ghi-ngoai` (Jira, Notion), `duyet-goi` (gói bàn giao, báo cáo tuần, question pack), `nghiem-thu`, `duyet-diff`, `dieu-phoi`, `khac` |
-| `--ket-qua` | `duyet-ngay` (anh đồng ý, không sửa gì), `sua-roi-duyet`, `bac`, `chen-vao` (anh sửa khi bot chưa trình) |
+| `--cong` | `chot-brief`, `tra-loi-lo`, `duyet-ghi-ngoai` (Jira, Notion), `duyet-goi` (gói bàn giao, báo cáo tuần, question pack), `nghiem-thu`, `duyet-diff`, `dieu-phoi`, `tran-vong` (đầu ra chạm trần vòng chấm hay validate), `khac` |
+| `--ket-qua` | `duyet-ngay` (anh đồng ý, không sửa gì), `sua-roi-duyet`, `bac`, `chen-vao` (anh sửa khi bot chưa trình), `chap-nhan-duoi-nguong` (anh cho đi tiếp dù dưới ngưỡng, dùng ở cổng `tran-vong`) |
 | `--nhan` | Bắt buộc khi không phải `duyet-ngay`: `sai-nguon` (dùng sai hoặc thiếu nguồn), `thieu-buoc` (bỏ bước của skill), `sai-pham-vi` (làm quá hoặc thiếu việc), `sai-giong` (dài, rườm, sai cách trình bày), `giao-nham` (sai bot), `loi-cong-cu` (lệnh, kit, Orca lỗi), `khac` |
 | `--nhan-tu` | `anh` khi anh tự gõ nhãn; `bot` khi bot đề xuất. Bot đề xuất nhãn ở cuối câu trả lời kế tiếp, một dòng, anh sửa nếu sai |
 | `--cau-anh` | Câu của anh nguyên văn, tối đa 200 ký tự, thay tên người, mã Jira thật bằng ký hiệu |
 | `--bai-hoc-ma` | Khi lỗi này đúng là một dòng đã có trong `LESSONS.md` của bot (cột Mã). Nhờ vậy sổ tuần đếm được luật nào đã có mà vẫn lặp |
 
-Ba chỉ số đo ghi bằng `... do --chi-so <chỉ số> --gia-tri <số>`: Vision ghi `vong-validate` ở phiếu kết thúc mỗi PRD; Happy Hogan ghi `diem-vong-1` sau bảng chấm vòng 1; Foreign Minister ghi `hoi-lai` cho mỗi story khi cộng dồn bảng Đo hỏi lại.
+Chỉ số đo ghi bằng `... do --chi-so <chỉ số> --gia-tri <số>`: Vision ghi `vong-validate` ở phiếu kết thúc mỗi PRD; Happy Hogan ghi `diem-vong-1` (`tinh_diem.py --ghi-so` tự ghi) và `vong-cham` (số vòng tới ĐẠT); Foreign Minister ghi `hoi-lai` cho mỗi story; Jarvis (hoặc bot nhận việc trực tiếp) ghi ở phiếu kết thúc mỗi việc `cau-hoi-anh` (số câu loại D đã hỏi anh) và `tu-quyet` (số câu bot tự quyết loại A, B, C). Các chỉ số này vào thẻ điểm retro của Tony.
+
+Giờ: lấy bằng lệnh `date`, không gõ tay. Chỉ biết ngày thì ghi `--luc YYYY-MM-DD`, không ước lượng giờ.
 
 Luật:
 

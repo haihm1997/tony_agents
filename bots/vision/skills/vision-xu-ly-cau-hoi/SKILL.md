@@ -30,6 +30,19 @@ Nguồn để tự trả lời, theo thứ tự nguồn chân lý của hồ sơ
 
 Không chắc câu thuộc mức nào thì xếp lên mức cao hơn. Không có nguồn thì không bao giờ xếp mức 1.
 
+### Ứng với loại A–D của ma trận đội bot (mục 4)
+
+Anh muốn Vision cùng Happy Hogan tự quyết câu có căn cứ rõ, chỉ hỏi anh khi thật cần (chốt 07/12/2026). Trước khi đưa câu vào lô hỏi anh:
+
+| Mức ở trên | Loại | Đi đâu |
+|---|---|---|
+| 1 | A | Tự quyết theo nguồn, như cũ |
+| 2, không chạm dữ liệu cá nhân, consent, quyền truy cập, tiền, pháp lý, phạm vi | B | Gửi Happy Hogan phiếu `soat-quyet-dinh` (skill `ban-giao-bot`). `dong-y` thì quyết, nhãn "Vision quyết, Happy Hogan soát, `<ngày>`"; `tra-ve` thì lên anh |
+| 2 hoặc 3 mà thiếu thông tin thị trường, chuẩn ngành | C | Gửi Friday phiếu `research` (bỏ hết dữ liệu dự án), có kết quả thì xử như B |
+| 3, 3b, hoặc mức 2 chạm các vùng trên | D | Lô hỏi anh |
+
+Hồ sơ chưa bật Happy Hogan thì loại B lên anh như mức 2 cũ. Câu nhóm "consent" hoặc "quyền": hỏi anh từng câu, không gộp "đồng ý cả nhóm".
+
 ## Bước 3: lô hỏi anh (một lô mỗi vòng)
 
 Ghi phiếu `NN-vision-den-anh.md`, loại `hoi-anh`, theo khung:
@@ -40,7 +53,7 @@ Ghi phiếu `NN-vision-den-anh.md`, loại `hoi-anh`, theo khung:
 - Anh trả lời ngay trong phiên Vision theo dạng: "1 đồng ý; 2 chọn b; 3 sửa: ..."
 
 ## Cần anh quyết (mức 3), xếp theo mức chặn
-### 1. <một dòng: chỗ lệch>
+### 1. <mô tả tối đa 2 dòng, đọc hiểu không cần nhớ mã> (BR-xxx)
 - Mã và vị trí: <BR/AC/US, mục brief>
 - Chỗ lệch: <brief nói gì, effective truth nói gì>
 - Ví dụ: <một khách giả định, một tình huống cụ thể>
@@ -48,13 +61,18 @@ Ghi phiếu `NN-vision-den-anh.md`, loại `hoi-anh`, theo khung:
 - Cần ai chốt thêm: <SA/Security/Legal nếu có>
 
 ## Em đề xuất, anh gật hoặc sửa (mức 2)
-### 4. <...>
+### 4. <mô tả tối đa 2 dòng> (mã)
 - Đề xuất: <...>
 - Nguồn: <đường dẫn, commit, mã>
 
-## Đã tự xử lý (mức 1), anh không cần làm gì
-| # | Câu hoặc finding | Cách xử lý | Nguồn |
+## Đã tự xử lý (loại A) và đã quyết qua Happy Hogan soát (loại B, C), anh soát lướt
+| # | Câu hoặc finding | Cách xử lý | Nguồn | Nhãn |
+
+## Rủi ro anh đã chấp nhận (nếu có)
+| Rủi ro | Anh chấp nhận lúc | Câu nguyên văn của anh |
 ```
+
+Luật chung 17: mỗi câu gửi anh có mô tả tối đa 2 dòng, mã chỉ để trong ngoặc. Anh bác một dòng ở bảng đã tự quyết thì dòng đó thành câu loại D ở lô sau, ghi sổ sự kiện nhãn lý do theo `so-su-kien.md`.
 
 Dùng dữ liệu giả hoặc mô tả trong ví dụ, không đưa dữ liệu cá nhân thật. Báo anh qua kênh trao đổi (nếu đã nối) bằng một dòng: số câu cần anh và đường dẫn phiếu.
 

@@ -26,10 +26,14 @@ Theo dòng `doc_cho.<goi-story|ket-qua-dev>` của rubric. Điểm cần soi:
 **goi-story**
 
 - TC1: so từng AC với bản hiệu lực, **từng chữ**. Lệch một chữ là lỗi. Mỗi tình huống trong Description phải dẫn tới AC; tình huống không có AC là ý thêm.
-- TC2: mỗi AC có ít nhất một test case nháp; ca Edge, Error, hết phiên, mất mạng có test case; mỗi test case ghi bằng chứng cần nộp. Dòng `[CẦN QC XÉT]` của `sinh_tc.py` là chỗ spec có câu chữ mà chưa có AC: ghi lỗi TC2 hoặc TC5 tuỳ trường hợp.
+- TC2: **không chấm test case** (việc của QC, quy ước PO 06/12/2026; hồ sơ `story.tc_nhap: false` hoặc phiếu ghi rõ). Chấm: mỗi AC có kết quả quan sát được; ca Edge, Error, hết phiên, mất mạng có AC; nguồn (commit PRISM) dev đọc được. Nguồn chỉ có ở máy (chưa push) là lỗi `ai_sua: anh`, không tính vào bot gửi. Dự án vẫn giữ test case nháp thì chấm như cũ.
+- TC3: product chỉ nghiệp vụ. Ràng buộc kiến trúc chỉ cần có AC; Description nêu bằng lời nghiệp vụ. Không đòi trạng thái kỹ thuật hay thứ tự ghi trong Description.
+- Câu chờ SA, Legal mà anh đã cho dev bắt đầu: lỗi ghi `anh_chap_nhan` (câu anh kèm giờ), không hạ mức. Chờ người khác (SA, người dựng sơ đồ): `ai_sua: ben-ngoai`; kết luận có thể là ĐẠT CÓ ĐIỀU KIỆN.
+- Loại lỗi thuộc tiêu chí nào: theo bảng đầu file `rubric/ban-giao.yaml`, để cùng một kiểu lỗi không lúc TC1 lúc TC5.
+- So AC với PRISM bằng script của Giám khảo (`so_ac.py` trong `cong-cu/` của em, đúc thành skill khi đã ổn), không dùng kết quả so của bot gửi.
 - TC4: story vượt 32.000 ký tự, gom nhiều mục tiêu, phần chờ Security hay bên khác chưa tách.
 - TC5: câu chữ hiển thị đủ; vai được phép; Còn chờ xác nhận có người và hạn.
-- Đối chiếu Checklist DoR (`dor.checklist` của hồ sơ, hoặc bản 0 trong skill `fm-soat-dor`): dòng DoR không đạt thì ghi lỗi vào tiêu chí gần nhất, `loai_loi` bắt đầu bằng `dor-`.
+- Đối chiếu Checklist DoR (`dor.checklist` của hồ sơ, hoặc bản 0 trong skill `fm-soat-dor`): dòng DoR không đạt thì ghi lỗi vào tiêu chí gần nhất, `loai_loi` bắt đầu bằng `dor-`. Dòng DoR cần sổ Quyết định mà Notion tắt: đọc sổ cục bộ của Karen; không có thì ghi "không kiểm được" thay vì bỏ trống.
 
 **ket-qua-dev**
 

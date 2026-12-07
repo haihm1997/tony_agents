@@ -116,6 +116,10 @@ def kiem(lo: dict, cau_truc: dict, chu_de: list[str]) -> tuple[list[str], list[s
                 loi.append(f"{nhan}: 'Đã trả lời' mà cột Trả lời trống")
             if thao_tac == "sua" and not str(tt.get("Nguồn", "") or d.get("ly_do_de_xuat", "")).strip():
                 canh_bao.append(f"{nhan}: đổi sang 'Đã trả lời' nên kèm nguồn câu trả lời")
+        if ten_so == "quyet_dinh" and thao_tac == "them" and tt.get("Trạng thái") == "Đã chốt" \
+                and "·" not in str(tt.get("Người chốt", "")):
+            # retro 07/12/2026: Người chốt ghi hai phần, ai chốt · xuất xứ (lô câu hỏi, lời anh ngày, bot quyết)
+            canh_bao.append(f"{nhan}: 'Đã chốt' nên ghi Người chốt dạng 'PO · lô <viec>-Q<n> câu k' (ai chốt · xuất xứ)")
         if ten_so == "action" and tt.get("Trạng thái") == "Chờ người khác" and not str(tt.get("Ghi chú", "")).strip():
             canh_bao.append(f"{nhan}: 'Chờ người khác' nên ghi chờ ai ở cột Ghi chú")
 

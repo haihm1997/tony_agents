@@ -19,6 +19,16 @@ Kiểm chứng luồng đăng nhập hai bước với anh trước khi viết b
 |---|---|---|
 | 1 | Đăng nhập | 2026-12-05_dang-nhap_v1.html |
 
+## Luồng trong phạm vi
+
+| Luồng | Bắt đầu | Các bước (màn → hành động) | Kết thúc |
+|---|---|---|---|
+| L1 | Đăng nhập | Đăng nhập · nhập số · bấm Tiếp tục | Đăng nhập, trạng thái thành công |
+
+## Luồng bị ảnh hưởng
+
+Không có.
+
 ## Mỗi màn
 
 ### 1. Đăng nhập
