@@ -1,0 +1,29 @@
+doi_tuong: brief
+che_do: du
+vong: 1
+viec: 2026-12-07-viec-c
+bot_thuc_thi: vision
+file_duoc_cham: "phase0/goi-gia.md"
+nguon_doi_chieu: ["gói đã chốt bản giả"]
+tieu_chi:
+  TC1: {muc: 10, nhan_xet: "ok", loi: [], ghi_chu: ["câu 1 hơi dài"]}
+  TC2:
+    muc: 5
+    nhan_xet: "thiếu số liệu nền, chờ bên ngoài"
+    loi:
+      - vi_tri: "§8 KPI"
+        trich: "tỉ lệ đăng nhập thành công"
+        mo_ta: "chưa có số nền, đội dữ liệu chưa cấp"
+        loai_loi: kpi-thieu-so-nen
+        ai_sua: ben-ngoai
+  TC3:
+    muc: 7.5
+    nhan_xet: "một ca biên còn mơ hồ"
+    loi:
+      - vi_tri: "B10 10.1.3"
+        trich: "Khoá 15 phút"
+        mo_ta: "chưa nói mở khoá thế nào"
+        loai_loi: ca-bien-mo-ho
+        ai_sua: anh
+  TC4: {muc: 10, nhan_xet: "ok", loi: []}
+  TC5: {muc: 10, nhan_xet: "ok", loi: []}

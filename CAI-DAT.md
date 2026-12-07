@@ -317,6 +317,35 @@ Cổng qua đợt 4 (em đề xuất, theo cách đo của các đợt trước)
 
 Cách đọc file tuần: tỉ lệ duyệt ngay tăng và số can thiệp giảm qua các tuần là bot đang khá lên. Một nhãn lặp ở cùng bot hai tuần liền là chỗ cần sửa skill. Mục 4 có dòng là luật đã có mà chưa ăn: nâng lên script kiểm.
 
+## Retro lần 1 (bản 1.3)
+
+Các thay đổi từ retro 07/12/2026. Danh sách đủ ở mục 1.3 của `CHANGELOG.md`.
+
+### 22. Cập nhật
+
+1. Sửa hồ sơ dự án:
+   - `model.jarvis: opus` (anh chốt Jarvis lên Opus). Jarvis là Orca Bot nên đổi thêm ô Model trong mục Bots → Jarvis → Settings.
+   - Khối `quyen_jarvis` (xem hồ sơ mẫu): `push` là danh sách repo Jarvis được push thay anh, `duyet_thay` là danh sách cổng Jarvis được duyệt thay, `tu_chon_viec_tiep` cho phép Jarvis tự mở việc kế tiếp trong kế hoạch. Để trống là Jarvis không có quyền nào trong số đó.
+   - Máy công ty, khi PO nói test case là việc của QC: `story.tc_nhap: false`.
+2. `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that`. Lệnh cài ghi thêm danh bạ đội `DOI-BOT.md` vào thư mục bàn giao và thư mục `cong-cu/` cho mỗi bot.
+3. Mở phiên mới cho cả đội bằng lệnh ở mục 23.
+
+### 23. Mở phiên mới cho cả đội bằng một lệnh
+
+```bash
+python3 kit/mo_phien.py --ho-so <hồ sơ>                                    # xem lệnh sẽ chạy
+python3 kit/mo_phien.py --ho-so <hồ sơ> --that                             # mở mọi bot trong Projects
+python3 kit/mo_phien.py --ho-so <hồ sơ> --bot vision,happy_hogan --viec "PRD-H" --that
+```
+
+Mỗi bot mở đúng thư mục, đúng model trong hồ sơ, pane đặt tên `<Bot> · <việc>`. Bot chào một dòng: model đang chạy, bản kit, việc đang mở; model sai thì hook đầu phiên nhắc gõ `/model <model đúng>`. Bot PRISM (Vision mở worker theo phiếu), bot ở mục Bots và Friday chạy Gemini không mở bằng lệnh này. Phiên cũ không tự đóng: đóng tab cũ khi phiên mới đã chào.
+
+Lần đầu một bot mở trong thư mục mới, Claude Code có thể hỏi cho phép nạp CLAUDE.md nằm ngoài thư mục (import từ kit): chọn cho phép một lần.
+
+### 24. Retro lần sau
+
+Nhắn Tony "retro". Tony mở bằng thẻ điểm so với kỳ trước (`bots/tony/skills/tony-ra-bai-hoc/scripts/the_diem.py`, mốc là ngày retro 07/12/2026), rồi danh sách topic để anh chốt một lô.
+
 ## Gỡ cài
 
 Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister, Karen, Happy Hogan, Dum-E, Pepper Potts, Jarvis, Friday (cùng `AGENTS.md`, `GEMINI.md`), `CLAUDE.local.md` và `.claude\settings.local.json` ở gốc repo lõi (Tony), các skill trong `~\.agents\skills\` có file `.tony-agents`, các `.claude\settings.json` lệnh cài tạo để chọn model (thư mục Phase 0 và thư mục từng bot), `<repo PRISM>\CLAUDE.local.md` và `<repo PRISM>\.claude\settings.local.json` (cùng các dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.

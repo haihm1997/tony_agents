@@ -4,7 +4,7 @@
     python kiem_hop_dong.py <hop-dong.md>
 
 LỖI: thiếu front matter (viec, duong); duong không phải html hay figma; thiếu mục bắt buộc; bảng Phạm vi
-không có dòng; tên file trong Phạm vi sai dạng YYYY-MM-DD_<ten>_vN.html (nhánh html); không có tiêu chí NT-n;
+không có dòng; Luồng trong phạm vi không có luồng; Luồng bị ảnh hưởng trống mà không ghi "không có"; tên file trong Phạm vi sai dạng YYYY-MM-DD_<ten>_vN.html (nhánh html); không có tiêu chí NT-n;
 còn chỗ giữ chỗ <...>.
 CẢNH BÁO: mục Câu chữ đã duyệt hay Dữ liệu mẫu dùng chung trống; màn không nêu trạng thái lỗi hoặc rỗng.
 
@@ -21,7 +21,7 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-MUC = ["Mục đích", "Phạm vi", "Mỗi màn", "Câu chữ đã duyệt", "Dữ liệu mẫu dùng chung",
+MUC = ["Mục đích", "Phạm vi", "Luồng trong phạm vi", "Luồng bị ảnh hưởng", "Mỗi màn", "Câu chữ đã duyệt", "Dữ liệu mẫu dùng chung",
        "Quy tắc thấy được trên UI", "Ràng buộc design", "Ngoài phạm vi", "Tiêu chí nghiệm thu"]
 RE_TEN_FILE = re.compile(r"^\d{4}-\d{2}-\d{2}_[a-z0-9-]+_v\d+\.html$")
 RE_GIU_CHO = re.compile(r"<[^<>\n]{2,80}>")
@@ -70,6 +70,11 @@ def kiem(meta: dict, than: str) -> tuple[list[str], list[str]]:
         for d in pham_vi:
             if len(d) >= 3 and not RE_TEN_FILE.match(d[2]):
                 loi.append(f"tên file sai dạng YYYY-MM-DD_<ten>_vN.html: {d[2]}")
+    if "Luồng trong phạm vi" in k and not [d for d in dong_bang(k["Luồng trong phạm vi"]) if any(d)]:
+        loi.append("Luồng trong phạm vi chưa có luồng nào: mỗi prototype phải đi hết được ít nhất một luồng")
+    if "Luồng bị ảnh hưởng" in k and not [d for d in dong_bang(k["Luồng bị ảnh hưởng"]) if any(d)] \
+            and "không có" not in k["Luồng bị ảnh hưởng"].lower():
+        loi.append("Luồng bị ảnh hưởng trống: ghi các luồng từ FEATURE-MAP.md hoặc ghi \"không có\"")
     if "Tiêu chí nghiệm thu" in k and not re.search(r"\bNT-\d+\b", k["Tiêu chí nghiệm thu"]):
         loi.append("Tiêu chí nghiệm thu chưa có dòng NT-n")
     giu = sorted(set(RE_GIU_CHO.findall(than)))

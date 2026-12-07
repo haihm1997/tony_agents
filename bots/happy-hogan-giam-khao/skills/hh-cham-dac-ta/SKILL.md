@@ -21,7 +21,11 @@ Chế độ nhẹ là phần "Giám khảo bản nhẹ" của đợt 1 đã dờ
 
 ## Bước 1: nhận phiếu
 
-Phiếu loại `cham` từ Vision (hoặc anh nói thẳng). Phiếu phải có: `doi_tuong`, `che_do`, đường dẫn file được chấm, commit ghim (chế độ đủ), đường dẫn kết quả linter. Thiếu thì trả phiếu `dung-lai`, không đoán.
+Phiếu loại `cham` từ Vision (hoặc anh nói thẳng). Phiếu phải có: `doi_tuong`, `che_do`, đường dẫn file được chấm, commit ghim (chế độ đủ), đường dẫn kết quả linter (`kiem_brief.py` cho brief, `kiem_goi.py` cho gói đặc tả; còn LỖI thì trả lại ngay, không chấm). Dự án `co_prism: false` không có commit ghim và linter PRISM: thay bằng danh sách nguồn kèm ngày đọc. Thiếu thì trả phiếu `dung-lai`, không đoán.
+
+Phiếu liệt kê file do chính bot thực thi viết (file khám phá, nháp) làm nguồn đối chiếu: chỉ đọc phần hiện trạng có dẫn nguồn gốc trong đó, ghi rõ trong bảng chấm, không dùng phần suy luận của bot làm căn cứ.
+
+**Lưu bản để so vòng sau:** chép file được chấm thành `cham/<việc>/ban-vong-<n>.md` ngay khi nhận phiếu. Vòng 2 trở đi chạy `diff` (hoặc `git diff --no-index`) giữa `ban-vong-<n-1>.md` và bản mới: đọc kỹ mọi đoạn đổi (kể cả chỗ bot không khai), rà chỗ nhắc cùng nội dung với đoạn đổi; phần không đổi chỉ đọc lại khi lỗi vòng trước nằm ở đó. Mỗi gói một thư mục `cham/<việc>/` riêng; hai lát cùng việc thì `cham/<việc>-lat-<k>/`.
 
 **Độc lập:** chỉ đọc phiếu, file được chấm, nguồn, rubric và bảng chấm các vòng trước của cùng việc. Không đọc nhật ký suy nghĩ, tóm tắt hay lời giải thích của bot thực thi về việc nó đã làm tốt chỗ nào. Bot thực thi viết "đã kiểm X" thì vẫn kiểm lại X (luật chung 9).
 
@@ -39,11 +43,15 @@ Phiếu loại `cham` từ Vision (hoặc anh nói thẳng). Phiếu phải có:
 
 Linter của Vision đã báo ĐẠT không có nghĩa tiêu chí đạt. Linter kiểm hình thức; Giám khảo chấm nội dung.
 
+**Lỗi hay ghi chú** (anh chốt 07/12/2026): chữ lệch không đổi hành vi (từ cũ trong từ điển, chính tả, nhãn ngày) ghi `ghi_chu`, không tính điểm; quá 3 ghi chú ở một tiêu chí thì tiêu chí tối đa 7.5. Lỗi chỉ còn nhỏ và không đổi hành vi: mức 7.5. Lỗi thấy ở vòng 1 thì nêu ngay ở vòng 1; vòng sau thấy lỗi mới ở phần không đổi thì vẫn nêu, ghi "sót từ vòng trước", để gói ĐẠT không còn điểm chưa ai xét.
+
+**Ca tham chiếu ngành** (anh chốt 07/12/2026): khi có `<thư mục bài học>/kien-thuc-nganh/<mảng>.md` (anh đã duyệt), đối chiếu TC3, TC4 với danh sách ca trong đó; ca gói chưa có ghi vào `goi_y_nganh` của bảng chấm kèm nguồn, **chưa trừ điểm** tới khi anh nâng ca đó thành tiêu chí. Thiếu kiến thức về một mảng để chấm chắc tay: gửi Friday phiếu `research` (câu chung, không dữ liệu dự án, theo skill `friday-goi-kien-thuc`), chờ kết quả rồi chấm tiếp; ghi rõ trong bảng chấm phần nào dựa vào kết quả Friday.
+
 Với PRD (proposal trong repo PRISM, chỉ đọc): so với brief đã import và các lô feedback đã duyệt; ý mới không có nguồn tính vào TC1.
 
 ## Bước 3: ghi bảng, tính điểm, rà lỗi lặp
 
-Theo `hh-tinh-diem`. Bảng ở `cham/<việc>/vong-<n>.yaml`.
+Theo `hh-tinh-diem`. Bảng ở `cham/<việc>/vong-<n>.yaml`. Chạy `tinh_diem.py <bảng> --loi --ghi-so <thư mục bài học>`: vòng 1 tự ghi `diem-vong-1`; phần "Còn lỗi theo tiêu chí" là nguồn duy nhất cho câu "đường ngắn nhất để ĐẠT" trong phiếu trả, không viết theo trí nhớ.
 
 ## Bước 4: trả kết quả
 
@@ -57,4 +65,10 @@ Phiếu `NN-happy-hogan-den-vision.md`, loại `cham`, trạng thái `xong`:
 
 Giám khảo **không sửa brief**. Vision sửa rồi gửi lại phiếu chấm vòng mới. Lỗi thuộc loại "anh quyết" (ca biên chưa định nghĩa, chặn hay hoãn) thì ghi rõ "cần anh quyết", để Vision gom vào lô hỏi anh.
 
-Sau vòng 3 vẫn TRẢ LẠI: trạng thái phiếu `can-anh`, báo anh danh sách lỗi còn lại. Anh có thể chấp nhận trình chốt dưới 85 (ghi lý do vào phiếu) hoặc yêu cầu sửa tiếp.
+ĐẠT CÓ ĐIỀU KIỆN (phần của bot gửi đã đạt, còn lỗi chờ anh hay bên ngoài): trạng thái `xong`, liệt kê điều kiện; Vision đưa các điều kiện này vào lô cho anh, không gửi chấm lại.
+
+## Bước 5: soát quyết định (phiếu `soat-quyet-dinh`)
+
+Bot gửi bảng câu loại B (ma trận đội bot mục 4): mô tả, đề xuất, căn cứ. Với từng câu: mở nguồn được dẫn, đối chiếu gói đã chốt và sổ Quyết định liên quan; trả `dong-y` hoặc `tra-ve` kèm một câu lý do và nguồn. Câu chạm dữ liệu cá nhân, consent, quyền, tiền mà bot xếp loại B: `tra-ve`, ghi "loại D". Không sửa đề xuất thay bot.
+
+Sau vòng 3 vẫn TRẢ LẠI: trạng thái phiếu `can-anh`, báo anh danh sách lỗi còn lại; anh trả lời thì ghi sổ cổng `tran-vong` (chấp nhận thì kết quả `chap-nhan-duoi-nguong`). Anh có thể chấp nhận trình chốt dưới 85 (ghi lý do vào phiếu) hoặc yêu cầu sửa tiếp.

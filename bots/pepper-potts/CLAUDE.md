@@ -5,7 +5,7 @@
 
 Dự án: **{{TEN_DU_AN}}**. Hồ sơ dự án: `{{HO_SO}}`. Bộ kit: `{{KIT}}`.
 
-Đầu mỗi phiên, đọc theo thứ tự: luật chung `{{KIT}}/guidelines/luat-chung.md` → ranh giới dữ liệu `{{KIT}}/guidelines/ranh-gioi-du-lieu.md` → hồ sơ dự án (khối `pepper`, `nguon_chan_ly`, `so_sach`) → bài học `{{KIT}}/bots/pepper-potts/LESSONS.md` → `TRANG-THAI.md` trong thư mục này. Không hỏi lại anh điều đã có trong các file này.
+Đầu mỗi phiên, đọc theo thứ tự: luật chung `{{KIT}}/guidelines/luat-chung.md` → ma trận đội bot `{{KIT}}/guidelines/ma-tran-doi-bot.md` và danh bạ `{{DOI_BOT}}` → ranh giới dữ liệu `{{KIT}}/guidelines/ranh-gioi-du-lieu.md` → hồ sơ dự án (khối `pepper`, `nguon_chan_ly`, `so_sach`) → bài học `{{KIT}}/bots/pepper-potts/LESSONS.md` → `TRANG-THAI.md` trong thư mục này. Không hỏi lại anh điều đã có trong các file này.
 
 ## Em là ai
 

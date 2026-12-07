@@ -152,7 +152,31 @@ def _nam_trong(con: Path, cha: str) -> bool:
         return False
 
 
-def nhac(home: Path, cwd: Path) -> str:
+def model_khop(mong: str, dang: str) -> bool:
+    """'opus' khớp 'claude-opus-5-5'; tên đầy đủ thì so đúng (bỏ hậu tố như [1m])."""
+    mong, dang = mong.strip().lower(), dang.strip().lower().split("[")[0]
+    if not mong or not dang:
+        return True
+    return mong == dang or (mong in ("opus", "sonnet", "haiku", "fable") and mong in dang)
+
+
+def nhac_phien(d: dict, cwd: Path, nguon: str, model: str) -> list[str]:
+    """Nhắc theo phiên (retro 07/12/2026): sau khi nén thì đọc lại trạng thái; phiên mở sai model thì báo anh."""
+    cau = []
+    if nguon == "compact":
+        cau.append("[tony_agents] Ngữ cảnh vừa được nén. Trước khi làm tiếp: đọc lại TRANG-THAI.md của việc đang làm "
+                   "và phiếu đang mở trong thư mục bàn giao; chi tiết đã chốt lấy từ file, không từ trí nhớ (luật chung 18).")
+    if model and nguon in ("startup", "clear", "resume", ""):
+        bang = d.get("model_theo_thu_muc") or {}
+        khop = sorted((tm for tm in bang if _nam_trong(cwd, tm)), key=len)
+        mong = bang[khop[-1]] if khop else ""      # thư mục sâu nhất chứa cwd
+        if mong and not model_khop(mong, model):
+            cau.append(f"[tony_agents] Phiên này chạy model {model}, hồ sơ chọn {mong} cho bot ở thư mục này. "
+                       f"Nhắc anh ngay đầu câu trả lời: gõ `/model {mong}` (hoặc mở lại bằng kit/mo_phien.py).")
+    return cau
+
+
+def nhac(home: Path, cwd: Path, nguon: str = "", model: str = "") -> str:
     """Câu nhắc cho phiên mở ở cwd, hoặc chuỗi rỗng."""
     goc = home / ".claude" / "tony-agents"
     cwd = cwd.resolve()
@@ -165,6 +189,7 @@ def nhac(home: Path, cwd: Path) -> str:
         thu_muc = list(d.get("thu_muc", [])) + list(d.get("thu_muc_orca", []))
         if not any(_nam_trong(cwd, t) for t in thu_muc):
             continue
+        cau += nhac_phien(d, cwd, nguon, model)
         kit = Path(d.get("kit", ""))
         if not (kit / "VERSION").is_file():
             continue
@@ -190,14 +215,18 @@ def main(argv: list[str] | None = None) -> int:
     if argv[:1] == ["nhac"]:
         try:
             # Claude Code gửi JSON của phiên qua stdin; cwd nằm trong đó
-            cwd = Path.cwd()
+            cwd, nguon, model = Path.cwd(), "", ""
             if not sys.stdin.isatty():
                 try:
-                    cwd = Path(json.loads(sys.stdin.read() or "{}").get("cwd") or cwd)
-                except ValueError:
+                    vao = json.loads(sys.stdin.read() or "{}")
+                    cwd = Path(vao.get("cwd") or cwd)
+                    nguon = str(vao.get("source") or "")
+                    m = vao.get("model")
+                    model = str((m.get("id") or m.get("display_name") or "") if isinstance(m, dict) else (m or ""))
+                except (ValueError, AttributeError):
                     pass
             home = Path(argv[argv.index("--home") + 1]) if "--home" in argv else Path.home()
-            cau = nhac(home, cwd)
+            cau = nhac(home, cwd, nguon, model)
             if cau:
                 print(cau)
         except Exception:  # noqa: BLE001 — hook không bao giờ được làm hỏng phiên

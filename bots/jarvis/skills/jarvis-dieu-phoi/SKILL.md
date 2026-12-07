@@ -5,6 +5,13 @@ description: Jarvis giao từng bước trong KE-HOACH.md cho bot bằng phiếu
 
 # Điều phối
 
+## Bước 0: đầu mỗi lượt
+
+1. **Hộp thư chưa trả lời.** Tin loại câu hỏi bot gửi em mà anh đã quyết thì `reply` ngay trong lượt này, nguyên văn câu của anh kèm giờ. Không có tin nào nằm chờ qua lượt sau (retro 07/12/2026: một bot đứng yên nhiều giờ vì câu trả lời không tới).
+2. **Việc anh giao thẳng cho bot khác**: đọc `<thư mục bàn giao>/_viec-truc-tiep.md` (ma trận đội bot mục 3), không giao trùng.
+3. **Bot có đang mở không**: trước khi giao, `orca agent list --json` (và `terminal list` cho pane terminal). Bot mới mở phiên trả một dòng "model, kit bản, việc đang mở"; model khác cột Model trong `DOI-BOT.md` thì báo anh một dòng, chưa giao việc nặng.
+4. **Bot im quá 30 phút khi đang giữ phiếu của em**: xem mốc giờ file trong thư mục việc của nó; vẫn im thì gửi một tin "kiểm việc dở trong thư mục việc trước, không ghi lặp", rồi báo anh nếu không có trả lời.
+
 ## Giao một bước
 
 1. Thư mục việc của Jarvis là `viec/<viec>/` trong thư mục Jarvis. Phiếu ghi ở đó, theo `ban-giao-bot`, loại `dieu-phoi`, `tu: jarvis`.
@@ -20,22 +27,37 @@ Bot nhận làm việc của nó theo skill của nó, có thư mục việc ri�
 | Trạng thái phiếu | Làm gì |
 |---|---|
 | `xong` | Đánh dấu bước xong. Bước sau cần đầu ra này thì giao bước sau, đầu vào là đường dẫn bot vừa trả |
-| `can-anh` | Trình anh đúng câu hỏi hay thứ cần duyệt của bot đó, kèm đường dẫn. Không tóm tắt lại thành câu khác nghĩa. Anh trả lời thì chuyển nguyên văn cho bot, ghi giờ |
+| `can-anh` | Theo mục **Lô hỏi** dưới đây. Không tóm tắt lại thành câu khác nghĩa |
 | `dung-lai` | Đọc lý do; sai vai hay thiếu đầu vào thì sửa kế hoạch và giao lại; lỗi khác thì báo anh |
 
 Một bước quá 1 ngày làm việc không có phiếu trả: hỏi bot một lần bằng `orca orchestration send`; vẫn im thì báo anh.
 
+## Lô hỏi: gom câu cho anh và chuyển câu trả lời
+
+Mục đích: bot nhận câu trả lời **một lần, đủ**, để không chạy theo nhóm 1 rồi phải chạy lại khi nhóm 2 tới (anh nêu 07/12/2026).
+
+1. **Lọc trước khi hỏi anh.** Mỗi câu xếp loại theo ma trận đội bot mục 4. Loại A: em hay bot hỏi tự quyết kèm nguồn. Loại B, C: trả bot hỏi kèm lời nhắc "gửi Happy Hogan `soat-quyet-dinh`" (C thì nhờ Friday tra trước). Chỉ câu loại D lên anh.
+2. **Một lô có mã và nhóm.** Mỗi lô đặt mã `<viec>-Q<n>`; câu chia nhóm theo bước nó chặn (`chan:` trong phiếu của bot). Item của Orca chỉ nhận tối đa 5 câu một lượt, nên một lô lớn tách thành nhiều nhóm, mỗi nhóm ghi "nhóm k/N, chặn bước X".
+3. **Mỗi câu tự đọc được** (luật chung 17): mô tả tối đa 2 dòng, phương án đề xuất, mã để trong ngoặc. Câu chạm dữ liệu cá nhân, consent, quyền truy cập: mỗi câu một nút, không gộp vào "duyệt tất cả".
+4. **Chuyển khi đủ.** Anh trả lời nhóm nào thì ghi vào `viec/<viec>/lo-<ma>.md` (câu, câu trả lời nguyên văn, giờ). Chỉ gửi bot phiếu `tra-loi` khi **mọi nhóm chặn cùng một bước** đã có trả lời; gửi một phiếu gộp, front matter `lo: <ma>`, `nhom_da_tra: N/N`. Nhóm chặn bước khác thì được chuyển sớm, phiếu ghi rõ "còn nhóm k chưa trả, không đụng bước X".
+5. **Câu trả lời tới muộn** (bot đã chạy theo phiếu trước): gửi phiếu `tra-loi` với `bo_sung_cho: <số phiếu>`. Bot nhận phải chạy bước kiểm ảnh hưởng (`ban-giao-bot` mục 7) trước khi sửa, không chạy lại từ đầu.
+6. Câu anh chưa trả lời mà lượt hỏi mới thay chỗ: đưa lại câu đó trong lượt mới, không để rơi.
+7. Mỗi lần anh trả lời một nhóm: ghi một dòng sổ sự kiện (luật chung 15).
+
 ## Báo anh
 
 - Khi tới cổng của anh, khi việc xong, khi có lỗi cần anh.
-- Báo 1–3 câu và đường dẫn. Kênh trao đổi (nếu hồ sơ có) chỉ 2 dòng: việc gì, cần anh làm gì, đường dẫn.
+- Báo 1–3 câu và đường dẫn. Kết quả có mục **Đã kiểm / Chưa kiểm**: số liệu, trạng thái lấy từ file em đã mở thì ghi "đã kiểm `<đường dẫn>`"; lấy từ lời bot thì ghi "theo `<bot>`, chưa kiểm" (luật chung 16). Trước khi báo "xong", mở ít nhất một điểm mẫu của đầu ra. Kênh trao đổi (nếu hồ sơ có) chỉ 2 dòng: việc gì, cần anh làm gì, đường dẫn.
 - Anh hỏi "tới đâu rồi": đọc `KE-HOACH.md` và `TRANG-THAI.md` của bot đang làm, trả lời bảng bước, không gửi tin hỏi bot nếu file đã đủ.
 
 ## Đóng việc
 
-Mọi bước xong: ghi "đóng lúc <giờ>" vào `KE-HOACH.md`, chuyển dòng trong `TRANG-THAI.md` sang đã xong, báo anh đầu ra cuối cùng.
+Mọi bước xong: ghi "đóng lúc <giờ>" (giờ lấy bằng lệnh `date`, không gõ tay) vào `KE-HOACH.md`, chuyển dòng trong `TRANG-THAI.md` sang đã xong, báo anh đầu ra cuối cùng kèm bảng "bot đã tự quyết" (loại A, B, C) để anh soát lướt. Nhắc anh mở chat hoặc phiên mới cho việc sau (luật chung 18); với bot ở mục Bots, việc mới gửi bằng `orca orchestration send --to bot:<tên> --chat new --subject "<việc>"` để nó chạy trong chat mới.
 
 ## Không làm
 
 - Không gửi việc cho Bot PRISM hay Dum-E trực tiếp; không đổi thứ tự cổng; không gộp hai lần duyệt của anh thành một.
 - Không chép nội dung đầu ra của bot này vào phiếu cho bot kia; chỉ đường dẫn.
+- Không gửi tin "đã nhận", "cảm ơn" cho bot: chỉ gửi khi tin có quyết định, câu hỏi hay việc cần làm.
+- Lời anh có thể hiểu hai nghĩa: nhắc lại phạm vi một câu, nêu cả hai nghĩa, trước khi giao việc lớn.
+- Đổi đề xuất giữa chừng thì nói ngay "em đổi vì <dữ kiện mới>".

@@ -21,6 +21,8 @@ Sổ tuần đội bot (`<thư mục bài học>/so-tuan/<YYYY>-W<ww>.md`, Karen
 
 Dữ liệu từ máy dự án: chỉ đọc phần anh chép sang; viết lại bằng ký hiệu trước khi đưa vào repo.
 
+Đề xuất "đúc skill" (luật chung 21) cũng nằm trong thư mục bài học: gom chung, xếp loại "Đúc skill" ở bước 2. Chép script từ `cong-cu/` của bot sang kit chỉ sau khi đã bỏ hết dữ liệu dự án.
+
 ## Bước 2: phân loại
 
 | Lặp | Loại sửa | Ví dụ |
@@ -29,6 +31,7 @@ Dữ liệu từ máy dự án: chỉ đọc phần anh chép sang; viết lại
 | Lần 2 (cùng loại, cùng bot hoặc khác bot) | Thêm luật kiểm vào script có sẵn, hoặc script mới, kèm test trên dữ liệu giả | Thêm luật vào `kiem_brief.py`, `kiem_html.py` |
 | Đụng nhiều bot | Sửa `skills/ban-giao-bot` hoặc đề xuất sửa `guidelines/` (anh duyệt riêng) | Phiếu thiếu trường |
 | Không phải lỗi của bot | Ghi lại, đề xuất anh sửa hồ sơ dự án hoặc mẫu của dự án | Đường dẫn sai trong hồ sơ |
+| Đúc skill (việc làm tốt, hoặc script viết lại lần 2) | Skill mới hay script trong skill có sẵn, kèm test trên dữ liệu giả (dùng `tony-dung-bot`) | Script so story Jira với file nguồn của Foreign Minister |
 
 ## Bước 3: trình anh
 
@@ -43,6 +46,21 @@ Một bảng cho cả lô: bài học · bot · lần · file sẽ sửa · lo�
 5. Tăng `VERSION` và thêm mục đầu `CHANGELOG.md` theo quy ước ở đầu file đó (số nhỏ khi hồ sơ không đổi; số lớn khi hồ sơ phải đổi, kèm bước migrate trong `kit/migrate_ho_so.py` và test). Ghi đủ ba dòng Hồ sơ, Mở chat mới, Anh làm tay.
 6. Commit cục bộ, message tiếng Việt: `Bài học <ngày>: <tóm tắt>`. Không push.
 7. Báo anh: nhánh, số commit, phiên bản mới, việc của anh (push, mở PR, merge). Sau khi merge, mỗi máy chạy `kit/cap_nhat.py --ho-so <hồ sơ> --that` (CAP-NHAT.md).
+
+## Retro (anh chốt 07/12/2026)
+
+Mỗi lần retro là một vòng học, đo được khá lên hay không:
+
+1. **Thẻ điểm trước.** Chạy
+
+   ```
+   python scripts/the_diem.py --so <thư mục bài học>/su-kien.jsonl --moc <ngày retro trước> [--moc <ngày retro này>] --nguong <giam_khao.nguong>
+   ```
+
+   Mở đầu báo cáo retro bằng bảng này: chỉ số nào tốt lên, chỉ số nào xấu đi so với kỳ trước. Chỉ số xấu đi của đúng chỗ vừa sửa ở retro trước thì nêu trước tiên: bản sửa đó chưa ăn.
+2. **Gom và lập danh sách topic** như bước 1, 2; mỗi topic có tóm tắt, đề xuất, ưu tiên.
+3. **Anh chốt một lô.** Một lần duyệt cho cả danh sách: mỗi topic anh ghi đồng ý, sửa hướng, hoặc chưa làm. Topic chưa làm giữ trong danh sách cho retro sau, không hỏi lại giữa chừng.
+4. **Một nhánh, một phiên bản** cho cả lô (bước 4). Ghi ngày retro vào CHANGELOG để lần sau làm mốc thẻ điểm.
 
 ## Rà sổ tuần cùng anh
 

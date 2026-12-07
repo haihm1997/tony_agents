@@ -12,9 +12,10 @@ nguon_doi_chieu:            # chế độ đủ bắt buộc; ghi commit, ngày 
   - "effective truth tại commit <hash>"
 tieu_chi:
   TC1:
-    muc: 10                 # 0 | 5 | 10
+    muc: 10                 # 0 | 5 | 7.5 | 10
     nhan_xet: "Một câu vì sao ở mức này"
     loi: []
+    ghi_chu: []             # chữ lệch không đổi hành vi; không tính điểm; quá 3 thì tối đa 7.5
   TC2:
     muc: 5
     nhan_xet: "..."
@@ -26,6 +27,9 @@ tieu_chi:
         loai_loi: vong-doi-thieu-trang-thai-loi   # chữ thường không dấu; dùng lại tên đã có trong sổ lỗi nếu cùng loại
         nghiem_trong: ""    # tien | trang-thai | bao-mat | "" (không)
         nguon: "<file, mã, commit chứng minh đây là lỗi>"
+        ai_sua: bot         # bot | anh (ví dụ chưa push) | ben-ngoai (chờ SA, người dựng sơ đồ)
+        anh_chap_nhan: ""   # câu nguyên văn của anh kèm giờ khi anh đã chấp nhận rủi ro này; có thì không hạ mức
   TC3: {muc: 10, nhan_xet: "...", loi: []}
   TC4: {muc: 10, nhan_xet: "...", loi: []}
   TC5: {muc: 10, nhan_xet: "...", loi: []}
+goi_y_nganh: []             # ca tham chiếu ngành (kien-thuc-nganh) gói chưa có; 2 tuần đầu chỉ gợi ý, không trừ điểm

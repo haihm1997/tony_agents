@@ -38,18 +38,22 @@ tu: bot-prism
 den: vision
 loai: import | kiem | feedback | validate | chuan-bi | yeu-cau | tra-loi | hoi | hoi-anh | ket-thuc | ghi-so | cham
       | dung | nghiem-thu | research | tong-hop | dieu-phoi     # đợt 4
+      | soat-quyet-dinh | tom-tat | retro | diem-danh            # retro 07/12/2026
 vong_validate: 0          # vòng validate hiện tại, 0 khi chưa validate
 tra_loi_phieu: 03         # phiếu này trả lời phiếu nào, bỏ trống nếu là yêu cầu mới
 trang_thai: xong | dung-lai | can-anh
-tao_luc: 2026-12-05 14:20
+tao_luc: 2026-12-05 14:20     # lấy bằng lệnh date, không gõ tay
+# trường thêm khi cần (retro 07/12/2026): thay_cho, bo_sung_cho, lo, nhom, chan; xem mau-phieu.md
 ---
 ```
+
+Phiếu nào cũng là file, kể cả phiếu điểm danh. Tin orchestration chỉ mang 2–3 câu và đường dẫn phiếu, không chép lại thân phiếu. Chỉ gửi phiếu khi người nhận phải làm gì hoặc phải biết để làm đúng; không gửi phiếu "status" hay "đã nhận" suông.
 
 Thân phiếu mở đầu bằng **Tóm tắt 3 dòng**, sau đó là phần chi tiết theo loại phiếu (skill của từng bot quy định phần chi tiết). Kết quả lệnh dài thì để file trong `kiem/` và dẫn đường dẫn, không dán cả khối vào phiếu.
 
 ## 3. Gửi phiếu cho bot kia
 
-Ghi phiếu xong mới gửi. Thứ tự ưu tiên:
+Ghi phiếu xong mới gửi. Ai được gửi thẳng cho ai: `guidelines/ma-tran-doi-bot.md` của bộ kit (CLAUDE.md của bot ghi đường dẫn đầy đủ); bot nào đang bật ở máy này: `DOI-BOT.md` ở gốc thư mục bàn giao. Thứ tự ưu tiên:
 
 **Cách A: orchestration của Orca** (mặc định khi đã bật Settings → Experimental → Orchestration).
 
@@ -83,6 +87,8 @@ Mỗi lần gửi, bot gửi thêm một dòng vào `NHAT-KY-BAN-GIAO.md` (mẫu
 
 Chỉ thêm dòng, không sửa dòng cũ. Nhật ký này ở lại máy, không lên Notion.
 
+**Mỗi nội dung ghi một nơi** (retro 07/12/2026: một bước từng được ghi lại ở 4 nơi). Nội dung nằm trong phiếu hoặc đầu ra (bảng chấm, báo cáo dựng); nhật ký chỉ một dòng trỏ tới phiếu; `TRANG-THAI.md` chỉ đổi khi việc đổi giai đoạn hoặc đổi người đang chờ. Không chép tóm tắt sang nhật ký chung của Jarvis hay nhật ký đồng bộ khác.
+
 ## 5. Trạng thái vòng
 
 `TRANG-THAI.md` (mẫu: [mau-trang-thai.md](mau-trang-thai.md)) do **Vision** giữ: giai đoạn hiện tại, số vòng validate, số finding mới của phần mình theo từng vòng, danh sách commit cục bộ, việc đang chờ ai. Bot PRISM chỉ đọc. Mở phiên mới thì đọc file này trước tiên để biết đang ở đâu, không hỏi lại anh.
@@ -97,7 +103,8 @@ Chỉ thêm dòng, không sửa dòng cũ. Nhật ký này ở lại máy, khôn
 ### Phiếu chấm (Happy Hogan · Giám khảo)
 
 - Phiếu `cham` ghi trong thư mục việc của bot gửi (vòng PRISM của Vision, hoặc `<YYYY-MM-DD>-fm-<issue>` của Foreign Minister). Front matter thêm `doi_tuong` (brief, prd, goi-story, ket-qua-dev), `che_do` (nhe, du) và `vong_cham`.
-- Thân phiếu chỉ có: đường dẫn file được chấm, commit nguồn, đường dẫn kết quả kiểm. Không kèm lời tự đánh giá, để Giám khảo chấm độc lập.
+- Thân phiếu chỉ có: đường dẫn file được chấm, commit nguồn, đường dẫn kết quả kiểm (`kiem_brief.py` hay `kiem_goi.py` phải không còn LỖI). Không kèm lời tự đánh giá, để Giám khảo chấm độc lập. Dự án không có PRISM thì thay commit bằng danh sách nguồn kèm ngày đọc. Không liệt kê file do chính bot gửi viết (file khám phá, nháp) làm nguồn đối chiếu.
+- Quyết định về phạm vi chấm (ví dụ "không chấm test case") ghi luôn trong phiếu chấm, không gửi phiếu bổ sung sau. Lời anh hay của PO chuyển cho Giám khảo phải dán nguyên văn kèm giờ, nếu không Giám khảo không dùng làm căn cứ điểm.
 - Happy Hogan trả phiếu loại `cham`, trạng thái `xong` (ĐẠT hoặc TRẢ LẠI, ghi trong tóm tắt) hoặc `can-anh` (chạm trần 3 vòng). Bảng chấm nằm trong thư mục Happy Hogan, phiếu dẫn đường dẫn.
 
 ### Đợt 4: Dum-E, Friday, Pepper Potts, Jarvis
@@ -124,10 +131,16 @@ Chỉ khi cần anh (lô câu hỏi, dừng lại, kết thúc). Nếu hồ sơ 
 
 Chưa nối kênh thì chỉ báo trong phiên Orca; Orca tự báo lên máy và app di động khi bot đang chờ.
 
+### Soát quyết định (Happy Hogan · Giám khảo, retro 07/12/2026)
+
+Câu loại B của ma trận đội bot (suy được, có đề xuất, không chạm dữ liệu cá nhân, consent, quyền, tiền): bot hỏi gửi Happy Hogan phiếu `soat-quyet-dinh` thay vì hỏi anh. Thân phiếu: bảng câu (mô tả 2 dòng, đề xuất, căn cứ kèm đường dẫn và đoạn nguồn). Happy Hogan đối chiếu từng câu với gói đã chốt và nguồn dẫn, trả mỗi câu `dong-y` hoặc `tra-ve` kèm lý do. `dong-y` thì bot hỏi quyết, nhãn "`<bot>` quyết, Happy Hogan soát, `<ngày>`"; `tra-ve` thì câu thành loại D, lên anh. Câu cần thông tin thị trường (loại C): gửi Friday phiếu `research` trước (không dữ liệu dự án), kèm kết quả vào phiếu soát.
+
 ## 7. Luật
 
 - Phiếu là nguồn chính thức của lượt bàn giao; tin nhắn chỉ là chuông báo.
-- Không xoá phiếu, không sửa phiếu đã gửi. Sai thì gửi phiếu mới ghi rõ "thay cho phiếu NN".
+- Không xoá phiếu, không sửa phiếu đã gửi. Sai thì gửi phiếu mới, front matter `thay_cho: NN`.
+- **Nhận phiếu `bo_sung_cho`** (câu trả lời hay yêu cầu tới sau khi đã làm theo phiếu trước): trước khi sửa, chạy bước kiểm ảnh hưởng: liệt kê mọi chỗ đã làm chạm điểm mới (tìm chuỗi mọi chỗ nhắc cùng nội dung, không chỉ chỗ đã nêu), ghi danh sách vào phiếu trả, sửa đúng các chỗ đó. Không làm lại từ đầu; không bỏ qua chỗ ngoài danh sách đã nêu.
+- Nhận lô câu trả lời chưa đủ nhóm (`nhom_da_tra` < N): chỉ làm phần không bị nhóm còn thiếu chặn.
 - Phiếu không chứa khoá, token, mật khẩu, dữ liệu cá nhân thật.
 - Bot nhận phiếu có yêu cầu nằm ngoài vai của mình (ví dụ Vision bị nhờ chạy git) thì không làm, trả phiếu `dung-lai` và báo anh.
 

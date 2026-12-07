@@ -1,6 +1,16 @@
 # Rubric chấm bản đặc tả — thang 100 điểm.
 # Nguồn: "Bộ Tiêu Chí Eval Chấm Điểm Đặc Tả & Bàn Giao Dev (AI Agents)", mục 2 và mục 4 (file của anh Tony).
-# Mức của mỗi tiêu chí chỉ là 0, 5 hoặc 10. Tổng = Σ mức × trọng số × 10.
+# Mức của mỗi tiêu chí: 0, 5, 7.5 hoặc 10. Tổng = Σ mức × trọng số × 10.
+# Anh chốt 07/12/2026 (retro lần 1):
+#   - 7.5: tiêu chí chỉ còn lỗi nhỏ không đổi hành vi dựng hay hành vi hệ thống.
+#   - Ghi chú: chữ lệch không đổi hành vi (từ cũ trong từ điển, lỗi chính tả, nhãn ngày) ghi vào `ghi_chu`, không tính điểm;
+#     quá 3 ghi chú ở một tiêu chí thì tiêu chí đó tối đa 7.5.
+#   - Lỗi anh đã chấp nhận (có `anh_chap_nhan`: câu nguyên văn kèm giờ) không hạ mức.
+#   - Lỗi chờ bên ngoài (`ai_sua: ben-ngoai`, ví dụ chờ SA) hay chờ anh (`ai_sua: anh`, ví dụ chưa push) tách khỏi điểm bot gửi:
+#     kết luận ĐẠT CÓ ĐIỀU KIỆN khi phần của bot đã đạt.
+#   - Gói POC nguồn mỏng (giả định có nhãn, nguồn chỉ là ảnh chụp chỉ đọc): TC1 giữ mức 5 nhưng ghi "giới hạn nguồn, không phải lỗi bot".
+#   - Quy ước PO: product chỉ nghiệp vụ (kiến trúc để SA chốt); không chấm test case (việc của QC); câu chờ SA/Legal ghi thành
+#     rủi ro đã chấp nhận có hạn là hợp lệ, không phải lỗi.
 # "doc_cho" là cách Happy Hogan đọc tiêu chí cho từng loại đầu ra (em suy luận từ rubric gốc, anh duyệt lại sau lần chạy thật).
 ten: dac-ta
 nguong: 85
@@ -15,6 +25,7 @@ tieu_chi:
     muc:
       0: Tự suy diễn hoặc bịa quy tắc, đổi sai phạm vi hoặc chạm vào vùng ngoài phạm vi.
       5: Có đối chiếu tài liệu, ngữ cảnh nhưng vẫn còn suy diễn chưa kiểm chứng.
+      7.5: Đối chiếu đúng; chỉ còn lỗi nhỏ không đổi hành vi (một dẫn chiếu lệch, một nhãn thiếu).
       10: Đối chiếu chính xác với tài liệu, hệ thống gốc; nêu rõ phạm vi cho phép và vùng cấm sửa.
     doc_cho:
       brief: "§16 mã hiện có bị chạm đủ theo effective truth tại commit ghim; mục ngoài phạm vi có nhãn; không có ý ngoài phần đã chốt"
@@ -25,6 +36,7 @@ tieu_chi:
     muc:
       0: Luồng mơ hồ, thiếu bước xử lý cốt lõi hoặc trạng thái mâu thuẫn nhau.
       5: Có luồng chuẩn nhưng còn thiếu một số chuyển trạng thái hoặc điều kiện rẽ nhánh.
+      7.5: Luồng và trạng thái đủ; chỉ còn lỗi nhỏ về cách gọi tên hay mốc thời gian, không đổi hành vi.
       10: Luồng rõ từng bước, đủ trạng thái tạm và cuối, quy tắc chuyển trạng thái nhất quán.
     doc_cho:
       brief: "Vòng đời có trạng thái sau sự kiện lỗi, bị từ chối; tên trạng thái mới có trong vòng đời chung; mốc thời gian nói rõ sự kiện được tính"
@@ -35,6 +47,7 @@ tieu_chi:
     muc:
       0: Thiếu quy tắc tiền, trùng lặp, phân quyền hoặc chỉ dặn chung chung không có cơ chế chặn.
       5: Có nhắc chống trùng lặp hoặc bảo vệ tiền nhưng thiếu giới hạn cụ thể hoặc điều kiện chặn.
+      7.5: Ràng buộc đủ cơ chế chặn; chỉ còn một giới hạn ghi chưa thống nhất giữa hai chỗ.
       10: Ràng buộc rõ, có cơ chế chống trùng lặp, lạm dụng, giới hạn tiền hoặc số lượng và phân quyền chặt.
     doc_cho:
       brief: "Giới hạn số lần, số lượng, tiền; ai được làm gì; chống gửi lặp; dữ liệu cá nhân và bảo mật theo lăng kính lĩnh vực của hồ sơ"
@@ -45,9 +58,10 @@ tieu_chi:
     muc:
       0: Không có trường hợp biên hoặc liệt kê qua loa thiếu hành vi xử lý.
       5: Có một vài lỗi cơ bản nhưng thiếu hành vi hệ thống hoặc thông báo, log kèm theo.
+      7.5: Đủ ca biên và lỗi có hành vi; chỉ còn thiếu câu chữ hay log ở một ca nhỏ.
       10: Đủ tình huống biên, lỗi, timeout, nghẽn luồng; có hành vi kỳ vọng, thông báo và log truy vết.
     doc_cho:
-      brief: "Kịch bản Edge và Error đủ cho mỗi luật; nhánh lỗi khi gọi hệ thống ngoài; câu chữ hiển thị cho lỗi, hết phiên, mất mạng"
+      brief: "Kịch bản Edge và Error đủ cho mỗi luật; nhánh lỗi khi gọi hệ thống ngoài; câu chữ hiển thị cho lỗi, hết phiên, mất mạng. Đối chiếu thêm danh sách ca tham chiếu ngành (kien-thuc-nganh) nếu có: ca thiếu ghi vào goi_y_nganh, chưa trừ điểm"
       prd: "Mỗi ca biên có AC; câu chữ lỗi có trong AC hoặc bảng câu chữ"
   - ma: TC5
     ten: Tiêu chí nghiệm thu và bằng chứng
@@ -55,6 +69,7 @@ tieu_chi:
     muc:
       0: Không có tiêu chí nghiệm thu hoặc chỉ ghi chung chung không kiểm chứng được.
       5: Có tiêu chí nghiệm thu nhưng thiếu danh mục bằng chứng để xác minh độc lập.
+      7.5: Tiêu chí đo được; chỉ còn một hai kịch bản gộp hành động hay kết quả chưa quan sát được.
       10: Tiêu chí nghiệm thu đo được, gắn với danh sách bằng chứng kiểm chứng bắt buộc.
     doc_cho:
       brief: "Mỗi kịch bản một hành động và một kết quả kiểm được; KPI đủ số nền, mục tiêu, mốc, người đo"
