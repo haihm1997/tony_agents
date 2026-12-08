@@ -1,8 +1,12 @@
 """Ghi SOUL.md cho các bot anh đưa lên mục Bots của Orca (hồ sơ: khối `orca_bot`).
 
 Orca Bot sống ở ~/.orca/bots/<thư mục>/: SOUL.md và MEMORY.md là của anh, còn AGENTS.md, CLAUDE.md, bot.json
-do Orca tự ghi lại. Vì vậy lệnh này chỉ ghi SOUL.md: một lối vào ngắn trỏ về CLAUDE.md trong thư mục làm việc
+do Orca tự ghi lại. Vì vậy lệnh này ghi SOUL.md: một lối vào ngắn trỏ về CLAUDE.md trong thư mục làm việc
 của bot (do kit/cai_dat.py sinh), để vai, skill, file trạng thái vẫn một nguồn.
+
+Kit 1.4: skill của bot không còn ở ~/.claude/skills (mọi bot thấy) mà ở thư mục của từng bot. Phiên của Orca Bot
+chạy trong nhà bot, nên lệnh này chép skill của bot vào <nhà bot>/.claude/skills/ (Claude Code nạp skill của thư
+mục đang mở). Friday chạy Gemini vẫn lấy skill ở ~/.agents/skills do lệnh cài chép.
 
 Cách dùng (tạo bot trong Orca trước, xem CAI-DAT-ORCA-BOT.md):
     python3 kit/orca_bot.py --ho-so <file hồ sơ>            # xem kế hoạch, chưa ghi gì
@@ -56,6 +60,16 @@ def sinh_soul(hs: dict, bot: str) -> str:
         noi_dung = noi_dung.replace(f"{thu_muc}/AGENTS.md", f"{thu_muc}/{file_vai(hs, bot)}")
     # dấu sinh để cuối: Orca lấy đoạn văn đầu không phải tiêu đề làm chuyên môn của bot
     return noi_dung.rstrip("\n") + "\n\n" + DAU_SINH_SOUL + "\n"
+
+
+def chep_skill_nha(hs: dict, bot: str, nha: Path, that: bool) -> list[str]:
+    """Chép skill của bot vào <nhà bot>/.claude/skills/ (kit 1.4). Friday chạy Gemini thì bỏ qua."""
+    if bot == "friday" and cai_dat.friday_agent(hs) != "claude":
+        return []
+    kh = cai_dat.KeHoach(that)
+    for nguon in cai_dat.skill_cua_bot(bot):
+        kh.chep_skill(nguon, nha / ".claude" / "skills" / nguon.name)
+    return kh.buoc + [f"CẢNH BÁO {c}" for c in kh.canh_bao]
 
 
 def doan_dau(soul: str) -> str:
@@ -114,6 +128,7 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None) -> 
         cu = dich.read_text(encoding="utf-8") if dich.is_file() else ""
         if cu == soul:
             buoc.append(f"giữ nguyên  {dich} (không đổi)")
+            buoc += chep_skill_nha(hs, bot, nha, that)
             continue
         if cu and DAU_SINH_SOUL not in cu and SOUL_MAU_KHOI_DAU not in cu:
             luu = nha / f"SOUL.truoc-kit-{date.today().isoformat()}.md"
@@ -123,6 +138,7 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None) -> 
         buoc.append(f"ghi        {dich}")
         if that:
             dich.write_text(soul, encoding="utf-8")
+        buoc += chep_skill_nha(hs, bot, nha, that)
 
     du_an = str(cai_dat.lay(hs, "du_an")).strip()
     if that and nha_da_ghi and du_an:

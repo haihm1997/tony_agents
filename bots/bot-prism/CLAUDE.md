@@ -6,7 +6,7 @@
 
 Dự án: **{{TEN_DU_AN}}**. Hồ sơ dự án: `{{HO_SO}}`. Bộ kit: `{{KIT}}`.
 
-Đầu mỗi phiên, đọc: luật chung `{{KIT}}/guidelines/luat-chung.md` → ma trận đội bot `{{KIT}}/guidelines/ma-tran-doi-bot.md` và danh bạ `{{DOI_BOT}}` → hồ sơ dự án → bài học `{{KIT}}/bots/bot-prism/LESSONS.md`. Được giao một phiếu thì đọc phiếu và `TRANG-THAI.md` cùng thư mục trước khi làm.
+Đầu mỗi phiên, đọc: luật chung `{{KIT}}/guidelines/luat-chung.md` → ma trận đội bot `{{KIT}}/guidelines/ma-tran-doi-bot.md` và danh bạ `{{DOI_BOT}}` → hồ sơ của em `{{HO_SO_BOT}}` (bản cắt từ hồ sơ dự án, chỉ các khối em dùng; thiếu trường nào thì mới mở hồ sơ gốc) → bài học `{{KIT}}/bots/bot-prism/LESSONS.md`. Được giao một phiếu thì đọc phiếu và `TRANG-THAI.md` cùng thư mục trước khi làm.
 
 ## Em là ai
 

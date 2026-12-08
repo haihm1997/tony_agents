@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -204,9 +205,14 @@ class TestCaiDat(CoRepoGia):
         self.assertIn("@~/.claude/tony-agents/du-an-gia/bot-prism.md",
                       (self.repo / "CLAUDE.local.md").read_text(encoding="utf-8"))
         self.assertEqual(git(self.repo, "status", "--porcelain"), "")  # CLAUDE.local.md bị exclude
-        for ten in ("ban-giao-bot", "vision-kiem-brief", "vision-chay-vong", "bot-prism-van-hanh",
-                    "bot-prism-commit-cuc-bo"):
+        for ten in ("ban-giao-bot", "bot-prism-van-hanh", "bot-prism-commit-cuc-bo"):   # skill toàn máy
             self.assertTrue((home / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
+        for ten in ("vision-kiem-brief", "vision-chay-vong", "dume-hop-dong-dung"):        # kit 1.4: theo thư mục bot
+            self.assertTrue((self.tam / "phase0/.claude/skills" / ten / "SKILL.md").is_file(), ten)
+            self.assertFalse((home / ".claude/skills" / ten).exists(), ten)
+        ban_cat = home / ".claude/tony-agents/du-an-gia/ho-so/vision.yaml"
+        self.assertIn(ban_cat.as_posix(), vision)
+        self.assertIn("nhanh_sprint", ban_cat.read_text(encoding="utf-8"))
         self.assertTrue((self.tam / "phase0" / "_ban-giao").is_dir())
         # chạy lại không nhân đôi dòng exclude
         im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
@@ -417,10 +423,18 @@ class TestCaiDatDot2(CoRepoGia):
             self.assertTrue((fm / d).is_dir(), d)
         for d in ("lo-ghi", "doi-chieu", "trang", "so"):
             self.assertTrue((karen / d).is_dir(), d)
-        for ten in ("fm-gom-cau-hoi", "fm-soan-tra-loi", "fm-soat-dor", "fm-dang-jira",
-                    "karen-ghi-so", "karen-doi-chieu", "karen-trang-tong-hop", "vision-chay-vong"):
-            self.assertTrue((home / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
-        self.assertTrue((home / ".claude/skills/fm-soat-dor/checklist-dor-ban-0.md").is_file())
+        for tm, ten in ((fm, "fm-gom-cau-hoi"), (fm, "fm-soan-tra-loi"), (fm, "fm-soat-dor"), (fm, "fm-dang-jira"),
+                        (karen, "karen-ghi-so"), (karen, "karen-doi-chieu"), (karen, "karen-trang-tong-hop"),
+                        (self.tam / "phase0", "vision-chay-vong")):
+            self.assertTrue((tm / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
+        self.assertTrue((fm / ".claude/skills/fm-soat-dor/checklist-dor-ban-0.md").is_file())
+        self.assertFalse((karen / ".claude/skills/fm-gom-cau-hoi").exists())            # bot chỉ thấy skill của mình
+        # hồ sơ cắt: Karen không thấy khối jira, Foreign Minister có
+        hs_karen = (home / ".claude/tony-agents/du-an-gia/ho-so/karen-giu-so.yaml").read_text(encoding="utf-8")
+        hs_fm = (home / ".claude/tony-agents/du-an-gia/ho-so/foreign-minister.yaml").read_text(encoding="utf-8")
+        self.assertNotIn("jql_quet", hs_karen)
+        self.assertIn("jql_quet", hs_fm)
+        self.assertIn("ho-so/foreign-minister.yaml", noi)
         # TRANG-THAI.md bot đã sửa thì chạy lại không ghi đè
         (fm / "TRANG-THAI.md").write_text("bot đã ghi", encoding="utf-8")
         im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
@@ -436,7 +450,7 @@ class TestCaiDatDot2(CoRepoGia):
         im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
         self.assertFalse((self.tam / "du-an-gia-foreign-minister").exists())
         self.assertFalse((home / ".claude/skills/fm-gom-cau-hoi").exists())
-        self.assertTrue((home / ".claude/skills/karen-ghi-so").is_dir())
+        self.assertTrue((self.tam / "du-an-gia-karen-giu-so/.claude/skills/karen-ghi-so").is_dir())
 
     def test_thu_muc_bot_trong_phase0_la_loi(self):
         hs = self.ho_so(f"  karen: '{(self.tam / 'phase0' / 'karen').as_posix()}'\n")
@@ -557,15 +571,17 @@ class TestCaiDatDot3(CoRepoGia):
                          {"model": "claude-model-gia"})
         self.assertTrue((self.tam / "du-an-gia-foreign-minister" / "goi-ban-giao").is_dir())
         self.assertTrue((self.tam / "du-an-gia-karen-giu-so" / "bao-cao-tuan").is_dir())
-        for ten in ("hh-cham-dac-ta", "hh-cham-ban-giao", "hh-tinh-diem", "fm-goi-ban-giao",
-                    "fm-question-pack", "karen-bao-cao-tuan"):
-            self.assertTrue((home / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
-        self.assertTrue((home / ".claude/skills/hh-tinh-diem/rubric/dac-ta.yaml").is_file())
+        fm, karen = self.tam / "du-an-gia-foreign-minister", self.tam / "du-an-gia-karen-giu-so"
+        for tm, ten in ((hh, "hh-cham-dac-ta"), (hh, "hh-cham-ban-giao"), (hh, "hh-tinh-diem"),
+                        (hh, "fm-soat-dor"), (fm, "fm-goi-ban-giao"), (fm, "fm-question-pack"),
+                        (karen, "karen-bao-cao-tuan")):
+            self.assertTrue((tm / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
+        self.assertTrue((hh / ".claude/skills/hh-tinh-diem/rubric/dac-ta.yaml").is_file())
         # script của skill đã cài vẫn chạy được (rubric và bộ đọc story nằm đúng chỗ)
-        kq = nap("tinh_diem_cai", home / ".claude/skills/hh-tinh-diem/scripts/tinh_diem.py").tinh(
+        kq = nap("tinh_diem_cai", hh / ".claude/skills/hh-tinh-diem/scripts/tinh_diem.py").tinh(
             tinh_diem.doc_yaml(DL_HH / "cham/2026-12-05-viec-a/vong-2.yaml"))
         self.assertEqual(kq.tong, 90.0)
-        tc = nap("sinh_tc_cai", home / ".claude/skills/fm-goi-ban-giao/scripts/sinh_tc.py")
+        tc = nap("sinh_tc_cai", fm / ".claude/skills/fm-goi-ban-giao/scripts/sinh_tc.py")
         self.assertEqual(len(tc.sinh(tc.kiem_story.doc_story(DL_FM / "story-dat.md"))[0]), 2)
         # settings.json anh đã sửa thì không ghi đè
         (hh / ".claude/settings.json").write_text('{"model": "anh-chon"}', encoding="utf-8")
@@ -749,8 +765,15 @@ class TestCaiDatDot4(CoRepoGia):
             for c in con:
                 self.assertTrue((tm / c).is_dir(), f"{thu_muc}/{c}")
         fri = self.tam / "du-an-gia-friday"
-        for ten in ("AGENTS.md", "GEMINI.md"):
-            self.assertEqual((fri / ten).read_text(encoding="utf-8"), (fri / "CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertEqual((fri / "AGENTS.md").read_text(encoding="utf-8"), (fri / "CLAUDE.md").read_text(encoding="utf-8"))
+        gem = (fri / "GEMINI.md").read_text(encoding="utf-8")                   # kit 1.4: chỉ trỏ, không nạp đôi
+        self.assertIn("AGENTS.md", gem)
+        self.assertLess(len(gem), 400)
+        # hồ sơ cắt của Friday chỉ có khối friday và thư mục nó cần, không có thư mục Phase 0
+        hs_fri = (home / ".claude/tony-agents/du-an-gia/ho-so/friday.yaml").read_text(encoding="utf-8")
+        self.assertIn("ProjectSecret", hs_fri)
+        self.assertNotIn("phase0", hs_fri)
+        self.assertNotIn("bot_bat", hs_fri)
         self.assertFalse((fri / ".claude/settings.json").exists())               # Friday chạy Gemini
         self.assertTrue((home / ".agents/skills/friday-quet-tin/nguon.yaml").is_file())
         self.assertTrue((home / ".agents/skills/ban-giao-bot/SKILL.md").is_file())
@@ -762,13 +785,21 @@ class TestCaiDatDot4(CoRepoGia):
         self.assertIn("Tony (bot)", (kit_tony / "CLAUDE.local.md").read_text(encoding="utf-8"))
         self.assertEqual(doc(kit_tony / ".claude/settings.local.json"), "claude-fable-5-2")
         self.assertNotIn("CLAUDE.local.md", git(kit_tony, "status", "--porcelain", "--untracked-files=all"))
-        for ten in ("dume-hop-dong-dung", "dume-dung-prototype", "dume-tu-nghiem-thu", "friday-quet-tin",
-                    "friday-ban-tin-tuan", "friday-tim-tuong-tu", "pepper-tong-hop-yeu-cau", "pepper-chuan-bi-hop",
-                    "jarvis-nhan-viec", "jarvis-dieu-phoi", "tony-ra-bai-hoc", "tony-dung-bot", "tony-soat-doi",
-                    "vision-giao-prototype"):
-            self.assertTrue((home / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
+        tm = lambda t: self.tam / f"du-an-gia-{t}"  # noqa: E731
+        for goc, ten in ((tm("dum-e-prototype-builder"), "dume-hop-dong-dung"),
+                         (tm("dum-e-prototype-builder"), "dume-dung-prototype"),
+                         (tm("dum-e-prototype-builder"), "dume-tu-nghiem-thu"),
+                         (tm("pepper-potts"), "pepper-tong-hop-yeu-cau"), (tm("pepper-potts"), "pepper-chuan-bi-hop"),
+                         (tm("jarvis"), "jarvis-nhan-viec"), (tm("jarvis"), "jarvis-dieu-phoi"),
+                         (kit_tony, "tony-ra-bai-hoc"), (kit_tony, "tony-dung-bot"), (kit_tony, "tony-soat-doi"),
+                         (self.tam / "phase0", "vision-giao-prototype")):
+            self.assertTrue((goc / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
+            self.assertFalse((home / ".claude/skills" / ten).exists(), ten)
+        self.assertFalse((tm("friday") / ".claude/skills").exists())             # Friday Gemini: ~/.agents/skills
+        self.assertEqual(sorted(p.name for p in (home / ".claude/skills").iterdir()), ["ban-giao-bot"])
+        self.assertIn(".claude/skills/", (kit_tony / ".git/info/exclude").read_text(encoding="utf-8"))
         # script của skill đã cài chạy được ở chỗ mới
-        dt = nap("dinh_tuyen_cai", home / ".claude/skills/jarvis-nhan-viec/scripts/dinh_tuyen.py")
+        dt = nap("dinh_tuyen_cai", tm("jarvis") / ".claude/skills/jarvis-nhan-viec/scripts/dinh_tuyen.py")
         self.assertTrue(dt.BANG_MAC_DINH.is_file())
         rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(hs)])
         self.assertEqual(rc, 0, ra)
@@ -1359,3 +1390,131 @@ class TestRetroLan1(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+kiem_noi_phien = nap("kiem_noi_phien", GOC / "skills/ban-giao-bot/scripts/kiem_noi_phien.py")
+do_ngu_canh = nap("do_ngu_canh", GOC / "kit/do_ngu_canh.py")
+
+
+class TestKit14NgheCanh(unittest.TestCase):
+    """Kit 1.4 (anh chốt 08/12/2026): nối phiên, hồ sơ cắt, skill theo thư mục bot, đo phần nạp đầu phiên."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+        self.home = self.tam / "home"
+        p0 = self.tam / "phase0"
+        p0.mkdir()
+        self.hs = self.tam / "ho-so" / "du-an-gia.yaml"
+        self.hs.parent.mkdir()
+        self.hs.write_text(
+            "du_an: du-an-gia\nten_hien_thi: Dự án giả\nco_prism: false\n"
+            f"thu_muc:\n  phase0: '{p0.as_posix()}'\n"
+            "jira:\n  jql_quet: 'project = KEY'\n"
+            "bot_bat:\n  vision: true\n  karen: true\n  happy_hogan: true\n  jarvis: true\n"
+            "orca_bot: [jarvis]\n", encoding="utf-8")
+
+    def cai(self):
+        rc, ra = im_lang(cai_dat.main, ["cai", "--ho-so", str(self.hs), "--home", str(self.home), "--that"])
+        self.assertEqual(rc, 0, ra)
+        return ra
+
+    def test_go_skill_toan_may_cu_chi_khi_co_dau_kit(self):
+        cu, cua_anh = self.home / ".claude/skills/karen-ghi-so", self.home / ".claude/skills/vision-viet-brief"
+        for d in (cu, cua_anh):
+            d.mkdir(parents=True)
+            (d / "SKILL.md").write_text("---\nname: x\ndescription: y\n---\n", encoding="utf-8")
+        (cu / cai_dat.DAU_SKILL).write_text("kit cũ", encoding="utf-8")
+        ra = self.cai()
+        self.assertFalse(cu.exists())                                          # bản kit cũ toàn máy: gỡ
+        self.assertTrue(cua_anh.exists())                                      # không có dấu kit: không đụng
+        self.assertIn("gỡ skill", ra)
+        self.assertTrue((self.tam / "du-an-gia-karen-giu-so/.claude/skills/karen-ghi-so/SKILL.md").is_file())
+
+    def test_ho_so_cat_ngan_hon_va_dung_khoi(self):
+        self.cai()
+        goc = self.home / ".claude/tony-agents/du-an-gia/ho-so"
+        hh = (goc / "happy-hogan-giam-khao.yaml").read_text(encoding="utf-8")
+        self.assertNotIn("jql_quet", hh)
+        self.assertIn("Hồ sơ gốc:", hh)
+        hs = cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml")
+        mau = (GOC / "profiles/_mau/ho-so-du-an.yaml").read_text(encoding="utf-8")
+        for bot in ("dum_e", "karen", "happy_hogan", "pepper_potts", "jarvis", "friday"):
+            self.assertLess(len(cai_dat.sinh_ho_so_bot(hs, bot, self.hs)), len(mau) * 0.6, bot)
+        self.assertNotIn("thu_muc.phase0", str(cai_dat.cat_ho_so(hs, "friday")))
+        self.assertNotIn("phase0", cai_dat.cat_ho_so(hs, "friday").get("thu_muc", {}))
+
+    def test_moi_mau_claude_tro_ho_so_cat_va_co_nhom_phien(self):
+        for bot in ("vision", "foreign-minister", "karen-giu-so", "happy-hogan-giam-khao", "dum-e-prototype-builder",
+                    "friday", "pepper-potts", "jarvis", "bot-prism"):
+            noi = (GOC / "bots" / bot / "CLAUDE.md").read_text(encoding="utf-8")
+            self.assertIn("{{HO_SO_BOT}}", noi, bot)
+            if bot != "bot-prism":
+                self.assertIn("## Phiên của em", noi, bot)
+                self.assertRegex(noi, r"Nhóm [ABC] \(luật chung 18\)", bot)
+        for f in list(GOC.glob("bots/*/mau-trang-thai.md")) + [GOC / "skills/ban-giao-bot/mau-trang-thai.md"]:
+            self.assertIn("## Nối phiên", f.read_text(encoding="utf-8"), f)
+
+    def test_kiem_noi_phien(self):
+        mau = (GOC / "bots/karen-giu-so/mau-trang-thai.md").read_text(encoding="utf-8")
+        self.assertTrue(kiem_noi_phien.kiem(mau))                              # mẫu còn chỗ trống: chưa đạt
+        self.assertEqual(kiem_noi_phien.kiem("# x\n\n## Lô\n"), ["không có khối '## Nối phiên'"])
+        du = mau
+        for t in kiem_noi_phien.TRUONG:
+            du = re.sub(rf"(- {re.escape(t)}:).*", rf"\1 đã điền", du)
+        self.assertEqual(kiem_noi_phien.kiem(du), [])
+        f = self.tam / "TRANG-THAI.md"
+        f.write_text(du, encoding="utf-8")
+        rc, ra = im_lang(kiem_noi_phien.main, [str(f)])
+        self.assertEqual(rc, 0, ra)
+
+    def test_ban_giao_bot_gon_va_loai_phieu_tach_ra(self):
+        skill = (GOC / "skills/ban-giao-bot/SKILL.md").read_text(encoding="utf-8")
+        self.assertLess(len(skill), 10500)
+        self.assertIn("loai-phieu.md", skill)
+        self.assertIn("## 8. Sổ sự kiện", skill)                               # luật chung 15 trỏ mục 8
+        self.assertIn("Tìm bot nhận", skill)                                    # ma trận trỏ mục này
+        loai = (GOC / "skills/ban-giao-bot/loai-phieu.md").read_text(encoding="utf-8")
+        for y in ("soat-quyet-dinh", "Phiếu chấm", "`dieu-phoi`", "ghi-so"):
+            self.assertIn(y, loai)
+
+    def test_nhac_khi_ho_so_sua_sau_lan_cai(self):
+        self.cai()
+        f = phien_ban.file_da_cai(self.home, "du-an-gia")
+        d = json.loads(f.read_text(encoding="utf-8"))
+        self.assertEqual(phien_ban.nhac_ho_so(d, f), [])
+        import os
+        t = f.stat().st_mtime + 60
+        os.utime(self.hs, (t, t))
+        self.assertIn("bản cắt hồ sơ", phien_ban.nhac_ho_so(d, f)[0])
+        self.assertIn("bản cắt hồ sơ", phien_ban.nhac(self.home, self.tam / "phase0"))
+
+    def test_nhac_sau_khi_nen_nhac_noi_phien(self):
+        cau = phien_ban.nhac_phien({}, self.tam, "compact", "")
+        self.assertIn("Nối phiên", cau[0])
+
+    def test_do_ngu_canh(self):
+        self.cai()
+        rc, ra = im_lang(do_ngu_canh.main, ["--ho-so", str(self.hs), "--home", str(self.home), "--chi-tiet"])
+        self.assertEqual(rc, 0, ra)
+        for ten in ("Vision", "Karen · Giữ sổ", "Happy Hogan · Giám khảo", "luat-chung.md", "happy-hogan-giam-khao.yaml"):
+            self.assertIn(ten, ra)
+        r = do_ngu_canh.do_bot(cai_dat.doc_ho_so(self.hs), "karen", self.home)
+        self.assertEqual(r["so_skill"], 1 + len(cai_dat.skill_rieng("karen")))   # ban-giao-bot + skill của Karen
+        # thư mục cha có CLAUDE.md thì cũng bị tính (Claude Code tự nạp)
+        (self.tam / "CLAUDE.md").write_text("x" * 50000, encoding="utf-8")
+        rc, ra = im_lang(do_ngu_canh.main, ["--ho-so", str(self.hs), "--home", str(self.home), "--bot", "karen"])
+        self.assertEqual(rc, 1, ra)
+        self.assertIn("VƯỢT", ra)
+
+    def test_orca_bot_chep_skill_vao_nha(self):
+        self.cai()
+        nha = self.tam / "orca-bots" / "jarvis"
+        nha.mkdir(parents=True)
+        (nha / "bot.json").write_text(json.dumps({"name": "Jarvis"}), encoding="utf-8")
+        rc, ra = im_lang(orca_bot.main, ["--ho-so", str(self.hs), "--thu-muc-bots", str(self.tam / "orca-bots"),
+                                         "--home", str(self.home), "--that"])
+        self.assertEqual(rc, 0, ra)
+        for ten in ("jarvis-dieu-phoi", "jarvis-nhan-viec"):
+            self.assertTrue((nha / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
+        self.assertFalse((nha / ".claude/skills/karen-ghi-so").exists())

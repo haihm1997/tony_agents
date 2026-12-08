@@ -70,7 +70,8 @@ def chon_bot(hs: dict, chi: list[str] | None) -> tuple[list[str], list[str]]:
 def loi_chao(viec: str) -> str:
     dau = f"Phiên mới cho việc: {viec}. " if viec else "Phiên mới. "
     return (dau + "Đọc CLAUDE.md theo thứ tự đầu phiên, rồi trả lời đúng một dòng: model đang chạy, kit bản mấy "
-            "(file VERSION của bộ kit), việc đang mở theo TRANG-THAI.md. Chưa làm việc gì khác.")
+            "(file VERSION của bộ kit), việc đang mở và bước đầu tiên theo khối Nối phiên của TRANG-THAI.md "
+            "(chưa có khối thì nói \"chưa có Nối phiên\"). Chưa làm việc gì khác.")
 
 
 def lenh_mo(orca: str, hs: dict, bot: str, viec: str) -> list[str]:

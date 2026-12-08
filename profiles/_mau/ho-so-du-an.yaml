@@ -9,6 +9,7 @@
 
 phien_ban_ho_so: 1        # do kit/migrate_ho_so.py ghi; đừng sửa tay
 nhac_ban_moi: true        # false: lệnh cài không thêm hook nhắc bản kit mới vào ~/.claude/settings.json
+ngan_sach_nap: 15000      # token; kit/do_ngu_canh.py cảnh báo bot nào nạp đầu phiên quá mức này (kit 1.4)
 
 du_an: ""                 # mã ngắn, chữ thường không dấu, ví dụ: oneid
 ten_hien_thi: ""          # tên đọc được, ví dụ: OneID

@@ -164,8 +164,10 @@ def nhac_phien(d: dict, cwd: Path, nguon: str, model: str) -> list[str]:
     """Nhắc theo phiên (retro 07/12/2026): sau khi nén thì đọc lại trạng thái; phiên mở sai model thì báo anh."""
     cau = []
     if nguon == "compact":
-        cau.append("[tony_agents] Ngữ cảnh vừa được nén. Trước khi làm tiếp: đọc lại TRANG-THAI.md của việc đang làm "
-                   "và phiếu đang mở trong thư mục bàn giao; chi tiết đã chốt lấy từ file, không từ trí nhớ (luật chung 18).")
+        cau.append("[tony_agents] Ngữ cảnh vừa được nén. Trước khi làm tiếp: đọc lại khối \"Nối phiên\" trong "
+                   "TRANG-THAI.md của việc đang làm và phiếu đang mở trong thư mục bàn giao; chi tiết đã chốt lấy từ file, "
+                   "không từ trí nhớ. Làm xong bước đang dở thì ghi Nối phiên và báo anh mở phiên mới, không làm tiếp "
+                   "tới lần nén thứ hai (luật chung 18).")
     if model and nguon in ("startup", "clear", "resume", ""):
         bang = d.get("model_theo_thu_muc") or {}
         khop = sorted((tm for tm in bang if _nam_trong(cwd, tm)), key=len)
@@ -174,6 +176,19 @@ def nhac_phien(d: dict, cwd: Path, nguon: str, model: str) -> list[str]:
             cau.append(f"[tony_agents] Phiên này chạy model {model}, hồ sơ chọn {mong} cho bot ở thư mục này. "
                        f"Nhắc anh ngay đầu câu trả lời: gõ `/model {mong}` (hoặc mở lại bằng kit/mo_phien.py).")
     return cau
+
+
+def nhac_ho_so(d: dict, f_da_cai: Path) -> list[str]:
+    """Kit 1.4: bot đọc bản cắt hồ sơ do lệnh cài sinh; hồ sơ gốc sửa sau lần cài cuối thì bản cắt đã cũ."""
+    try:
+        ho_so = Path(d.get("ho_so", ""))
+        if not d.get("ho_so") or ho_so.stat().st_mtime <= f_da_cai.stat().st_mtime + 1:
+            return []
+    except OSError:
+        return []
+    lenh = f"{d.get('python', 'python3')} {d.get('kit', '<kit>')}/kit/cai_dat.py cai --ho-so {ho_so.as_posix()} --that"
+    return [f"[tony_agents] Hồ sơ dự án đã sửa sau lần cài cuối: bản cắt hồ sơ của bot có thể cũ. "
+            f"Nhắc anh ngay đầu câu trả lời: chạy `{lenh}`; trong lúc chờ, trường vừa đổi thì đọc ở hồ sơ gốc."]
 
 
 def nhac(home: Path, cwd: Path, nguon: str = "", model: str = "") -> str:
@@ -190,6 +205,7 @@ def nhac(home: Path, cwd: Path, nguon: str = "", model: str = "") -> str:
         if not any(_nam_trong(cwd, t) for t in thu_muc):
             continue
         cau += nhac_phien(d, cwd, nguon, model)
+        cau += nhac_ho_so(d, f)
         kit = Path(d.get("kit", ""))
         if not (kit / "VERSION").is_file():
             continue

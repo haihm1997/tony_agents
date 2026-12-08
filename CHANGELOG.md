@@ -13,6 +13,23 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.4 — 08/12/2026
+
+Tối ưu context window (đánh giá 08/12/2026; anh chốt P1, P2, P3, P5, P7, P8; P4 luật chung hai tầng và P6 Orca Bot hai chế độ để sau).
+
+- Nối phiên (P7): khối **Nối phiên** 7 dòng đầu mọi `TRANG-THAI.md` (việc và bước, quyết định trong phiên, đang chờ anh, phiếu đang mở, file đang sửa, đã thử và loại, bước đầu tiên của phiên sau), ghi ở mỗi cổng; `ban-giao-bot` mục 9, `noi-phien.md`, script `kiem_noi_phien.py`. Luật chung 11 đổi thành "ghi trạng thái ở mỗi cổng"; luật 18 thêm ba nhóm phiên (A mỗi PRD hay lô, B mỗi đợt họp, C chạy tiếp) và năm tiêu chí mở phiên mới. Mỗi CLAUDE.md có mục "Phiên của em". Vision ghi bước 1 đến 3 vào `00-kham-pha_NHAP.md` (mẫu `bots/vision/mau-kham-pha.md`). `mo_phien.py` chào kèm bước đầu tiên; hook sau khi nén nhắc đọc Nối phiên và nối phiên trước lần nén thứ hai.
+- Hồ sơ cắt theo bot (P1): lệnh cài sinh `~/.claude/tony-agents/<du_an>/ho-so/<bot>.yaml` chỉ các khối bot dùng; Friday chỉ nhận khối `friday` và thư mục nó cần. CLAUDE.md trỏ `{{HO_SO_BOT}}`; script vẫn nhận hồ sơ gốc. Hook đầu phiên nhắc cài lại khi hồ sơ gốc sửa sau lần cài cuối.
+- Skill theo thư mục bot (P2): skill của mỗi bot chép vào `<thư mục làm việc>/.claude/skills/` (Vision mượn `dume-hop-dong-dung`, Happy Hogan mượn `fm-soat-dor`); chỉ `ban-giao-bot` và skill Bot PRISM ở `~/.claude/skills`. Lệnh cài gỡ skill kit cũ có dấu `.tony-agents` ở `~/.claude/skills`. `orca_bot.py` chép skill vào `<nhà Orca Bot>/.claude/skills/`. Thư mục làm việc là repo git thì thêm `.claude/skills/` vào `.git/info/exclude`.
+- `ban-giao-bot` gọn hơn (P3): phần phiếu theo loại (ngoài vòng PRISM, chấm, đợt 4, soát quyết định) tách sang `loai-phieu.md`, chỉ đọc khi gửi đúng loại; SKILL.md từ 15k xuống khoảng 9,6k ký tự.
+- Trần file tăng dần (P5): `TRANG-THAI.md` chỉ giữ việc đang mở (luật 11); Jarvis chỉ đọc 7 ngày gần nhất của `_viec-truc-tiep.md`; `tony-ra-bai-hoc` giữ `LESSONS.md` tối đa 15 dòng, dòng cũ đã thành luật chuyển `LESSONS-luu.md` (sổ tuần vẫn tra mã). Lệnh mới `kit/do_ngu_canh.py` đo phần nạp đầu phiên từng bot trên máy, cảnh báo khi vượt `ngan_sach_nap` (hồ sơ, mặc định 15000 token).
+- Friday (P8): `GEMINI.md` chỉ một đoạn trỏ về `AGENTS.md`, không nạp đôi vai.
+
+Số đo trên hồ sơ mẫu bật đủ bot (`do_ngu_canh.py`, ước 2,2 ký tự/token): phần kit nạp đầu phiên mỗi bot từ khoảng 14–17 nghìn xuống 9–13 nghìn token; mô tả skill mỗi bot thấy từ 33 skill (khoảng 5 nghìn token) xuống 3–9 skill (dưới 1,5 nghìn).
+
+- **Hồ sơ:** thêm trường `ngan_sach_nap` (mặc định 15000); không migrate.
+- **Mở chat mới:** mọi bot (dùng `kit/mo_phien.py`); Jarvis, Pepper Potts, Friday, Foreign Minister mở chat mới trong mục Bots.
+- **Anh làm tay:** chạy `cap_nhat.py` cho mọi hồ sơ dự án trên máy (skill kit cũ ở `~/.claude/skills` bị gỡ); sau đó chạy `kit/do_ngu_canh.py --ho-so <hồ sơ> --chi-tiet` một lần và gửi kết quả (nhất là Vision ở Lab). Các thay đổi ở `guidelines/` (luật 11, 18) cần anh duyệt khi xem PR.
+
 ## 1.3 — 07/12/2026
 
 Retro lần 1 (07/12/2026): sửa theo các topic anh đã chốt (T1–T18; T19, T20 để lần sau). Mốc thẻ điểm retro: 2026-12-07.

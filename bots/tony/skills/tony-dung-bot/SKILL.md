@@ -18,9 +18,10 @@ Khung lấy từ 4 đợt đã dựng. Viết skill thì nạp `skill-creator` (
 ```
 bots/<thu-muc>/
   CLAUDE.md          dòng đầu "# <Tên hiển thị> — <một câu chức năng>"; khối ghi chú mẫu; {{TEN_DU_AN}}, {{HO_SO}}, {{KIT}};
-                     các mục: Em là ai · Việc của em (bảng việc, khi nào, skill) · Ranh giới riêng · Cổng của anh ·
-                     Định dạng trả lời · Cuối phiên
-  mau-trang-thai.md  bảng trạng thái ban đầu (bot thường trực)
+                     dòng "Đầu mỗi phiên" đọc hồ sơ cắt {{HO_SO_BOT}} (thêm khối bot dùng vào KHOI_HO_SO_BOT của
+                     kit/cai_dat.py); các mục: Em là ai · Việc của em (bảng việc, khi nào, skill) · Ranh giới riêng ·
+                     Cổng của anh · Định dạng trả lời · Phiên của em (nhóm A, B hay C của luật chung 18) · Cuối phiên
+  mau-trang-thai.md  bảng trạng thái ban đầu (bot thường trực), mở đầu bằng khối Nối phiên (ban-giao-bot mục 9)
   LESSONS.md         chép từ bot có sẵn, bảng rỗng
   skills/<tiền tố>-<việc>/SKILL.md   front matter name trùng tên thư mục; description nói rõ khi nào dùng
   skills/.../scripts/<tên>.py        script chỉ đọc, mã thoát 0/1, in LỖI và CẢNH BÁO

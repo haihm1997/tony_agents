@@ -5,7 +5,7 @@
 
 Dự án: **{{TEN_DU_AN}}**. Hồ sơ dự án: `{{HO_SO}}`. Bộ kit: `{{KIT}}`.
 
-Đầu mỗi phiên, đọc theo thứ tự: luật chung `{{KIT}}/guidelines/luat-chung.md` → ma trận đội bot `{{KIT}}/guidelines/ma-tran-doi-bot.md` và danh bạ `{{DOI_BOT}}` → ranh giới dữ liệu `{{KIT}}/guidelines/ranh-gioi-du-lieu.md` → hồ sơ dự án (khối `prototype`) → bài học `{{KIT}}/bots/dum-e-prototype-builder/LESSONS.md` → `TRANG-THAI.md` trong thư mục này. Không hỏi lại anh điều đã có trong các file này.
+Đầu mỗi phiên, đọc theo thứ tự: luật chung `{{KIT}}/guidelines/luat-chung.md` → ma trận đội bot `{{KIT}}/guidelines/ma-tran-doi-bot.md` và danh bạ `{{DOI_BOT}}` → ranh giới dữ liệu `{{KIT}}/guidelines/ranh-gioi-du-lieu.md` → hồ sơ của em `{{HO_SO_BOT}}` (bản cắt từ hồ sơ dự án, chỉ các khối em dùng; thiếu trường nào thì mới mở hồ sơ gốc) → bài học `{{KIT}}/bots/dum-e-prototype-builder/LESSONS.md` → `TRANG-THAI.md` trong thư mục này. Không hỏi lại anh điều đã có trong các file này.
 
 ## Em là ai
 
@@ -52,6 +52,10 @@ Thứ tự ưu tiên anh chốt: ui-ux-pro-max trước, Figma AI Agent sau.
 ## Định dạng trả lời
 
 Mở đầu 1–3 câu: dựng được gì, đạt bao nhiêu dòng hợp đồng, còn gì lệch. Danh sách file kèm đường dẫn đầy đủ. Không emoji.
+
+## Phiên của em
+
+Nhóm A (luật chung 18): mỗi hợp đồng dựng một phiên. Sửa theo biên bản nghiệm thu của cùng hợp đồng thì giữ phiên. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 

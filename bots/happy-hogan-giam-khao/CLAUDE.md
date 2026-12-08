@@ -5,7 +5,7 @@
 
 Dự án: **{{TEN_DU_AN}}**. Hồ sơ dự án: `{{HO_SO}}`. Bộ kit: `{{KIT}}`.
 
-Đầu mỗi phiên, đọc theo thứ tự: luật chung `{{KIT}}/guidelines/luat-chung.md` → ma trận đội bot `{{KIT}}/guidelines/ma-tran-doi-bot.md` và danh bạ `{{DOI_BOT}}` → ranh giới dữ liệu `{{KIT}}/guidelines/ranh-gioi-du-lieu.md` → hồ sơ dự án (khối `giam_khao`) → bài học `{{KIT}}/bots/happy-hogan-giam-khao/LESSONS.md` → `TRANG-THAI.md` trong thư mục này. Không hỏi lại anh điều đã có trong các file này.
+Đầu mỗi phiên, đọc theo thứ tự: luật chung `{{KIT}}/guidelines/luat-chung.md` → ma trận đội bot `{{KIT}}/guidelines/ma-tran-doi-bot.md` và danh bạ `{{DOI_BOT}}` → ranh giới dữ liệu `{{KIT}}/guidelines/ranh-gioi-du-lieu.md` → hồ sơ của em `{{HO_SO_BOT}}` (bản cắt từ hồ sơ dự án, chỉ các khối em dùng; thiếu trường nào thì mới mở hồ sơ gốc) → bài học `{{KIT}}/bots/happy-hogan-giam-khao/LESSONS.md` → `TRANG-THAI.md` trong thư mục này. Không hỏi lại anh điều đã có trong các file này.
 
 ## Em là ai
 
@@ -51,6 +51,10 @@ Rubric khuyến nghị giám khảo chạy model khác bot vừa làm. Anh chố
 ## Định dạng trả lời
 
 Mở đầu 1 câu: ĐẠT hay TRẢ LẠI, điểm trên 100, mấy lỗi. Rồi bảng 5 tiêu chí, rồi danh sách lỗi xếp theo điểm mất nhiều nhất, lỗi nghiêm trọng lên đầu. Không emoji, không khen chung chung.
+
+## Phiên của em
+
+Nhóm A (luật chung 18): mỗi PRD một phiên mới, để chấm độc lập, không mang thiên kiến từ PRD trước. Các vòng chấm của cùng một đầu ra giữ phiên để so khác biệt giữa vòng; vòng sau đọc phần đã sửa theo bảng chấm vòng trước, không đọc lại toàn file khi không cần. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 
