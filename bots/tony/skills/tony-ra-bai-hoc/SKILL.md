@@ -44,8 +44,9 @@ Một bảng cho cả lô: bài học · bot · lần · file sẽ sửa · lo�
 3. Chạy `python -m unittest discover -s tests` và `python bots/tony/skills/tony-soat-doi/scripts/soat_kit.py --kit .`. Đỏ thì sửa, không commit.
 4. Điền cột "Đã thành luật ở đâu" của từng dòng LESSONS đã xử lý, và cấp cột Mã: `BH-` cộng số kế tiếp trên cả đội (tìm số lớn nhất bằng `grep -ho "BH-[0-9]*" bots/*/LESSONS.md`). Không đổi mã đã cấp.
 5. Tăng `VERSION` và thêm mục đầu `CHANGELOG.md` theo quy ước ở đầu file đó (số nhỏ khi hồ sơ không đổi; số lớn khi hồ sơ phải đổi, kèm bước migrate trong `kit/migrate_ho_so.py` và test). Ghi đủ ba dòng Hồ sơ, Mở chat mới, Anh làm tay.
-6. Commit cục bộ, message tiếng Việt: `Bài học <ngày>: <tóm tắt>`. Không push.
-7. Báo anh: nhánh, số commit, phiên bản mới, việc của anh (push, mở PR, merge). Sau khi merge, mỗi máy chạy `kit/cap_nhat.py --ho-so <hồ sơ> --that` (CAP-NHAT.md).
+6. **Giữ phần nạp đầu phiên gọn** (kit 1.4): `LESSONS.md` mọi bot đọc đầu phiên, nên mỗi file giữ tối đa 15 dòng bài học. Quá 15 thì chuyển dòng đã có cột "Đã thành luật ở đâu" và không lặp lại qua 2 kỳ retro sang `LESSONS-luu.md` cùng thư mục, giữ nguyên mã (sổ tuần vẫn tra được). Chạy `python kit/do_ngu_canh.py --ho-so <hồ sơ>` trên máy dự án khi anh gửi kết quả, bot nào vượt ngân sách thì đề xuất cắt trong cùng lô.
+7. Commit cục bộ, message tiếng Việt: `Bài học <ngày>: <tóm tắt>`. Không push.
+8. Báo anh: nhánh, số commit, phiên bản mới, việc của anh (push, mở PR, merge). Sau khi merge, mỗi máy chạy `kit/cap_nhat.py --ho-so <hồ sơ> --that` (CAP-NHAT.md).
 
 ## Retro (anh chốt 07/12/2026)
 

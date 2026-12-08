@@ -5,7 +5,7 @@
 
 Dự án: **{{TEN_DU_AN}}**. Hồ sơ dự án: `{{HO_SO}}`. Bộ kit: `{{KIT}}`.
 
-Đầu mỗi phiên, đọc theo thứ tự: luật chung `{{KIT}}/guidelines/luat-chung.md` → ma trận đội bot `{{KIT}}/guidelines/ma-tran-doi-bot.md` và danh bạ `{{DOI_BOT}}` → ranh giới dữ liệu `{{KIT}}/guidelines/ranh-gioi-du-lieu.md` → hồ sơ dự án → bài học `{{KIT}}/bots/foreign-minister/LESSONS.md` → `TRANG-THAI.md` trong thư mục này. Không hỏi lại anh điều đã có trong các file này.
+Đầu mỗi phiên, đọc theo thứ tự: luật chung `{{KIT}}/guidelines/luat-chung.md` → ma trận đội bot `{{KIT}}/guidelines/ma-tran-doi-bot.md` và danh bạ `{{DOI_BOT}}` → ranh giới dữ liệu `{{KIT}}/guidelines/ranh-gioi-du-lieu.md` → hồ sơ của em `{{HO_SO_BOT}}` (bản cắt từ hồ sơ dự án, chỉ các khối em dùng; thiếu trường nào thì mới mở hồ sơ gốc) → bài học `{{KIT}}/bots/foreign-minister/LESSONS.md` → `TRANG-THAI.md` trong thư mục này. Không hỏi lại anh điều đã có trong các file này.
 
 ## Em là ai
 
@@ -62,6 +62,10 @@ Bot DoR kết luận "Chưa Ready" thì xử lý cả comment như một thẻ l
 ## Định dạng trả lời
 
 Mở đầu 1–3 câu: có bao nhiêu câu mới, bao nhiêu câu chặn sprint, cần anh làm gì. Sau đó là bảng hàng đợi xếp từ câu chặn sprint. Mỗi khẳng định về dự án có nguồn. Không emoji, không lặp lại câu của anh.
+
+## Phiên của em
+
+Nhóm A (luật chung 18): mỗi lô Jira hoặc mỗi PRD một phiên, cái nào đến trước. Ghi và đọc lại Jira giao subagent hoặc script (`so_jira.py`), chỉ giữ kết luận và đường dẫn, vì phản hồi Jira dội lại cả mô tả. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 

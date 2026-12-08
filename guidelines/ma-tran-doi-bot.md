@@ -8,7 +8,7 @@ Bot nào đang bật ở máy này, nằm ở mục Bots hay Projects của Orca
 
 | Bot | Vai một câu | Nhận phiếu loại |
 |---|---|---|
-| Jarvis | Cửa vào của anh: nhận việc, giao đúng bot, theo dõi, gác cổng của anh, gom câu hỏi cho anh | `tra-loi`, `hoi`, mọi phiếu trả của việc nó giao |
+| Jarvis | Cửa vào của anh: nhận việc, giao đúng bot, theo dõi, gác cổng của anh, gom câu hỏi cho anh, mở phiên mới cho bot | `tra-loi`, `hoi`, `noi-phien`, mọi phiếu trả của việc nó giao |
 | Vision | Phase 0: khám phá, chốt giải pháp, viết brief/gói đặc tả, dẫn vòng PRISM, giao Dum-E | `dieu-phoi`, `tong-hop`, `research` (trả), `cham` (trả), `dung` (trả), `feedback` từ Foreign Minister |
 | Bot PRISM | Worker trong repo PRISM: import, feedback, validate, commit cục bộ | Chỉ Task của Vision |
 | Happy Hogan · Giám khảo | Chấm độc lập brief, gói, PRD, gói bàn giao; soát căn cứ của quyết định bot tự đưa | `cham`, `soat-quyet-dinh`, `research` (trả) |

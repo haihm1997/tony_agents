@@ -7,7 +7,7 @@ Khung của một thư mục bot:
 ```
 bots/<ten-bot>/
   CLAUDE.md      mẫu: vai trò, đầu vào, đầu ra, ranh giới riêng; trỏ tới guidelines/luat-chung.md.
-                 Có chỗ {{TEN_DU_AN}}, {{HO_SO}}, {{KIT}}; kit/cai_dat.py điền rồi ghi ra máy dự án.
+                 Có chỗ {{TEN_DU_AN}}, {{HO_SO}}, {{HO_SO_BOT}} (hồ sơ cắt, kit 1.4), {{KIT}}; kit/cai_dat.py điền rồi ghi ra máy dự án.
   skills/        skill riêng của bot, mỗi skill một thư mục có SKILL.md (và scripts/ nếu có)
   LESSONS.md     bài học sau các lần chạy thật
 ```

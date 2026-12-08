@@ -16,11 +16,15 @@ Hai lệnh:
         - Chọn model cho từng bot theo khối `model` của hồ sơ: tạo .claude/settings.json trong thư mục của bot
           (repo PRISM: .claude/settings.local.json, đã exclude). Chỉ tạo khi chưa có; đã có thì báo anh tự thêm.
           Happy Hogan rơi về model dự phòng khi model_co_san.happy_hogan = khong.
-        - Đợt 4: Dum-E, Pepper Potts, Jarvis như bot đợt 2, 3. Friday thêm AGENTS.md và GEMINI.md cùng nội dung
-          (agent Gemini không đọc CLAUDE.md) và chép skill của Friday thêm vào ~/.agents/skills/; chỉ tạo
+        - Đợt 4: Dum-E, Pepper Potts, Jarvis như bot đợt 2, 3. Friday thêm AGENTS.md (cùng nội dung CLAUDE.md, agent
+          Gemini không đọc CLAUDE.md) và GEMINI.md một đoạn trỏ về AGENTS.md (kit 1.4: không nạp đôi), chép skill
+          của Friday thêm vào ~/.agents/skills/; chỉ tạo
           .claude/settings.json khi friday.agent = claude (dự phòng). Tony (bot) nạp qua CLAUDE.local.md ở gốc
           repo lõi (thu_muc.tony), file đã nằm trong .gitignore.
-        - Chép skill của dùng chung và của các bot đang bật vào ~/.claude/skills/.
+        - Kit 1.4: skill của mỗi bot chép vào <thư mục làm việc của bot>/.claude/skills/ (bot chỉ thấy skill của mình);
+          chỉ `ban-giao-bot` và skill của Bot PRISM (worker mở trong worktree repo PRISM) ở ~/.claude/skills/. Skill
+          kit cũ còn ở ~/.claude/skills/ thì gỡ. Bot ở mục Bots của Orca nhận skill qua kit/orca_bot.py.
+        - Kit 1.4: hồ sơ cắt theo bot ở ~/.claude/tony-agents/<du_an>/ho-so/<bot>.yaml, chỉ các khối bot đó dùng.
         - Tạo thư mục bàn giao và thư mục bài học (thu_muc.bai_hoc, ngoài repo lõi).
         - Ghi dấu đã cài ~/.claude/tony-agents/<du_an>/da-cai.json (phiên bản kit, commit, thư mục bot) và thêm
           hook SessionStart "phien_ban.py nhac" vào ~/.claude/settings.json (giữ nguyên mọi thứ khác, sao lưu một lần
@@ -84,6 +88,32 @@ THU_MUC_CON = {
 # Friday chạy agent Gemini (anh chốt 02/12): ghi thêm hai tên file ngữ cảnh mà agent Gemini đọc
 FRIDAY_AGENT_HOP_LE = ("agy", "gemini", "claude")
 FRIDAY_FILE_NGU_CANH = ["AGENTS.md", "GEMINI.md"]
+# kit 1.4: GEMINI.md chỉ trỏ về AGENTS.md, để agent nạp cả hai file không phải nạp đôi vai
+FRIDAY_GEMINI_TRO = ("Vai đầy đủ của em ở `AGENTS.md` cùng thư mục này. Chưa thấy nội dung file đó trong ngữ cảnh "
+                     "thì đọc nó trước khi làm bất cứ việc gì.\n")
+# Skill ở ~/.claude/skills (mọi phiên thấy): giao thức chung, và Bot PRISM vì worker mở trong worktree repo PRISM
+SKILL_CHUNG = ["ban-giao-bot"]
+BOT_SKILL_TOAN_MAY = {"bot_prism"}
+# skill của bot khác mà bot cần đọc khuôn hay checklist (mượn, chép cùng)
+SKILL_MUON = {"vision": ["dume-hop-dong-dung"], "happy_hogan": ["fm-soat-dor"]}
+# Hồ sơ cắt theo bot (kit 1.4): khối luôn có, và khối riêng mỗi bot dùng. Cần khối khác thì bot đọc hồ sơ gốc.
+KHOI_HO_SO_CHUNG = ["du_an", "ten_hien_thi", "co_prism", "kenh_trao_doi", "kenh_ten", "orca_bot", "thu_muc", "bot_bat"]
+KHOI_HO_SO_BOT = {
+    "vision": ["nguon_chan_ly", "lang_kinh_linh_vuc", "may", "prism", "commit", "giam_khao", "story", "prototype",
+               "notion", "friday"],
+    "bot_prism": ["nguon_chan_ly", "may", "prism", "commit", "story"],
+    "foreign_minister": ["nguon_chan_ly", "prism", "commit", "jira", "dor", "giam_khao", "story", "question_pack",
+                         "notion"],
+    "karen": ["nguon_chan_ly", "commit", "notion", "so_sach", "story", "bao_cao_tuan"],
+    "happy_hogan": ["nguon_chan_ly", "lang_kinh_linh_vuc", "prism", "dor", "giam_khao", "story", "model",
+                    "model_co_san"],
+    "dum_e": ["prototype"],
+    "pepper_potts": ["nguon_chan_ly", "so_sach", "pepper", "prototype", "notion"],
+    "jarvis": ["quyen_jarvis", "model", "model_co_san", "notion", "prototype", "friday"],
+}
+# Friday chạy Gemini: không nhận khối dự án nào ngoài khối friday và thư mục nó cần
+KHOI_HO_SO_FRIDAY = ["ten_hien_thi", "kenh_trao_doi", "kenh_ten", "orca_bot", "friday"]
+THU_MUC_FRIDAY = ["ban_giao", "bai_hoc", "friday"]
 TRUONG_BAT_BUOC = ["du_an", "ten_hien_thi", "thu_muc.phase0"]
 # Model mặc định anh chốt 03/12/2026 khi hồ sơ không ghi khối `model`
 MODEL_MAC_DINH = {
@@ -127,13 +157,76 @@ def bot_bat(hs: dict, bot: str) -> bool:
     return bool(gt)
 
 
-def skill_nguon(hs: dict) -> list[Path]:
-    ds = [KIT / "skills" / "ban-giao-bot"]
-    for bot, (thu_muc, _) in BOT.items():
-        goc = KIT / "bots" / thu_muc / "skills"
-        if bot_bat(hs, bot) and goc.is_dir():
-            ds += sorted(x for x in goc.iterdir() if x.is_dir())
+def skill_rieng(bot: str) -> list[Path]:
+    """Skill của chính bot trong kit (thư mục có SKILL.md)."""
+    goc = KIT / "bots" / BOT[bot][0] / "skills"
+    return sorted(x for x in goc.iterdir() if (x / "SKILL.md").is_file()) if goc.is_dir() else []
+
+
+def tat_ca_skill_kit() -> dict[str, Path]:
+    """Tên → thư mục của mọi skill trong kit (dùng chung và của mọi bot)."""
+    ds = {p.name: p for p in (KIT / "skills").iterdir() if (p / "SKILL.md").is_file()}
+    for bot in BOT:
+        ds.update({p.name: p for p in skill_rieng(bot)})
     return ds
+
+
+def skill_cua_bot(bot: str) -> list[Path]:
+    """Skill chép vào thư mục làm việc của bot (kit 1.4): của chính bot và skill mượn."""
+    tat_ca = tat_ca_skill_kit()
+    return skill_rieng(bot) + [tat_ca[t] for t in SKILL_MUON.get(bot, []) if t in tat_ca]
+
+
+def skill_nguon(hs: dict) -> list[Path]:
+    """Skill cài ở ~/.claude/skills (mọi phiên trên máy thấy): dùng chung và của Bot PRISM."""
+    ds = [KIT / "skills" / t for t in SKILL_CHUNG]
+    for bot in BOT_SKILL_TOAN_MAY:
+        if bot_bat(hs, bot):
+            ds += skill_rieng(bot)
+    return ds
+
+
+def skill_toan_may_cu(hs: dict) -> list[str]:
+    """Skill kit bản trước 1.4 chép ở ~/.claude/skills mà nay cài theo thư mục bot: lệnh cài gỡ đi."""
+    giu = {p.name for p in skill_nguon(hs)}
+    return sorted(t for t in tat_ca_skill_kit() if t not in giu)
+
+
+def thu_muc_lam_viec(hs: dict, bot: str) -> Path:
+    """Thư mục phiên của bot mở trong Projects: Vision ở Phase 0, Bot PRISM ở repo PRISM, còn lại thư mục riêng."""
+    if bot == "vision":
+        return Path(str(lay(hs, "thu_muc.phase0")))
+    if bot == "bot_prism":
+        return Path(str(lay(hs, "thu_muc.repo_prism")))
+    return thu_muc_bot(hs, bot)
+
+
+def co_ho_so_bot(bot: str | None) -> bool:
+    return bool(bot) and (bot in KHOI_HO_SO_BOT or bot == "friday")
+
+
+def file_ho_so_bot(home: Path, hs: dict, bot: str) -> Path:
+    return home / ".claude" / "tony-agents" / str(lay(hs, "du_an")) / "ho-so" / f"{BOT[bot][0]}.yaml"
+
+
+def cat_ho_so(hs: dict, bot: str) -> dict:
+    """Phần hồ sơ bot cần nạp đầu phiên (kit 1.4)."""
+    if bot == "friday":
+        ra = {k: hs[k] for k in KHOI_HO_SO_FRIDAY if k in hs}
+        tm = hs.get("thu_muc") if isinstance(hs.get("thu_muc"), dict) else {}
+        ra["thu_muc"] = {k: tm[k] for k in THU_MUC_FRIDAY if k in tm}
+        return ra
+    khoi = KHOI_HO_SO_CHUNG + KHOI_HO_SO_BOT.get(bot, [])
+    return {k: hs[k] for k in hs if k in khoi}
+
+
+def sinh_ho_so_bot(hs: dict, bot: str, ho_so: Path) -> str:
+    import yaml  # type: ignore
+    dau = (f"# sinh bởi tony_agents/kit/cai_dat.py: bản cắt hồ sơ cho {TEN_DAY_DU[bot]}, chỉ các khối bot này dùng.\n"
+           f"# Hồ sơ gốc: {ho_so.resolve().as_posix()}. Đừng sửa file này: sửa hồ sơ gốc rồi chạy lại lệnh cài.\n"
+           + ("# Friday chạy Gemini: không đọc hồ sơ gốc, thiếu gì thì hỏi bot gửi phiếu.\n" if bot == "friday" else
+              "# Cần trường không có ở đây thì đọc hồ sơ gốc.\n"))
+    return dau + yaml.safe_dump(cat_ho_so(hs, bot), allow_unicode=True, sort_keys=False, width=120)
 
 
 def thu_muc_bot(hs: dict, bot: str) -> Path:
@@ -454,11 +547,13 @@ def mo_ta_quyen_jarvis(hs: dict) -> str:
     cau.append("Được duyệt thay anh: " + ("; ".join(duyet) if duyet else "không loại việc nào") + ".")
     cau.append("Tự chọn việc tiếp theo trong kế hoạch anh đã giao: "
                + ("được" if q.get("tu_chon_viec_tiep") else "không, hỏi anh") + ".")
+    cau.append("Tự mở phiên mới cho bot theo luật chung 18 (skill `jarvis-mo-phien`): "
+               + ("không, chỉ nhắc anh lệnh cần chạy" if q.get("mo_phien") is False else "được") + ".")
     cau.append("Luôn là cổng của anh: merge, approve, ghi Jira, Confluence, Notion, Drive, câu hỏi loại D của ma trận đội bot.")
     return " ".join(cau)
 
 
-def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path) -> str:
+def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path, bot: str | None = None, home: Path | None = None) -> str:
     noi_dung = mau.read_text(encoding="utf-8")
     # bỏ khối ghi chú của mẫu
     dau, cuoi = noi_dung.find("<!-- Mẫu trong repo lõi"), -1
@@ -473,6 +568,8 @@ def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path) -> str:
         "{{DOI_BOT}}": file_doi_bot(hs).as_posix(),
         "{{BAN_GIAO}}": thu_muc_ban_giao(hs).as_posix(),
         "{{QUYEN_JARVIS}}": mo_ta_quyen_jarvis(hs),
+        "{{HO_SO_BOT}}": (file_ho_so_bot(home or Path.home(), hs, bot).as_posix() if co_ho_so_bot(bot)
+                          else ho_so.resolve().as_posix()),
     }
     for k, v in thay.items():
         noi_dung = noi_dung.replace(k, v)
@@ -508,6 +605,14 @@ class KeHoach:
                 shutil.rmtree(dich)
             shutil.copytree(nguon, dich, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
             (dich / DAU_SKILL).write_text(f"Cài từ {KIT.as_posix()}\n", encoding="utf-8")
+
+    def go_skill(self, dich: Path) -> None:
+        """Gỡ skill kit cũ ở ~/.claude/skills (chỉ thư mục có dấu kit cài; skill anh tự cài không đụng)."""
+        if not (dich / DAU_SKILL).exists():
+            return
+        self.buoc.append(f"gỡ skill   {dich} (kit 1.4: nay cài theo thư mục bot)")
+        if self.that:
+            shutil.rmtree(dich)
 
     def them_exclude(self, repo: Path, mau: str) -> None:
         exclude = repo / ".git" / "info" / "exclude"
@@ -582,11 +687,11 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
         return 1
     if bot_bat(hs, "vision"):
         kh.ghi_file(Path(str(lay(hs, "thu_muc.phase0"))) / "CLAUDE.md",
-                    sinh_tu_mau(KIT / "bots" / "vision" / "CLAUDE.md", hs, ho_so))
+                    sinh_tu_mau(KIT / "bots" / "vision" / "CLAUDE.md", hs, ho_so, "vision", home))
 
     if bot_bat(hs, "bot_prism"):
         ban_prism = home / ".claude" / "tony-agents" / du_an / "bot-prism.md"
-        kh.ghi_file(ban_prism, sinh_tu_mau(KIT / "bots" / "bot-prism" / "CLAUDE.md", hs, ho_so))
+        kh.ghi_file(ban_prism, sinh_tu_mau(KIT / "bots" / "bot-prism" / "CLAUDE.md", hs, ho_so, "bot_prism", home))
         repo = Path(str(lay(hs, "thu_muc.repo_prism")))
         kh.ghi_file(repo / "CLAUDE.local.md",
                     f"{DAU_SINH}\n# Bot PRISM ({lay(hs, 'ten_hien_thi')})\n\n"
@@ -598,10 +703,11 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
             continue
         tm = thu_muc_bot(hs, bot)
         goc = KIT / "bots" / BOT[bot][0]
-        kh.ghi_file(tm / "CLAUDE.md", sinh_tu_mau(goc / "CLAUDE.md", hs, ho_so))
+        vai = sinh_tu_mau(goc / "CLAUDE.md", hs, ho_so, bot, home)
+        kh.ghi_file(tm / "CLAUDE.md", vai)
         if bot == "friday":
-            for ten in FRIDAY_FILE_NGU_CANH:
-                kh.ghi_file(tm / ten, sinh_tu_mau(goc / "CLAUDE.md", hs, ho_so))
+            kh.ghi_file(tm / "AGENTS.md", vai)
+            kh.ghi_file(tm / "GEMINI.md", DAU_SINH + "\n" + FRIDAY_GEMINI_TRO)
         kh.tao_neu_chua_co(tm / "TRANG-THAI.md", (goc / "mau-trang-thai.md").read_text(encoding="utf-8"))
         con = THU_MUC_CON[bot] + (["so"] if bot == "karen" and not lay(hs, "notion.dung", False) else [])
         for c in con:
@@ -609,7 +715,7 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
 
     if bot_bat(hs, "tony"):
         tm = thu_muc_bot(hs, "tony")
-        kh.ghi_file(tm / "CLAUDE.local.md", sinh_tu_mau(KIT / "bots" / "tony" / "CLAUDE.md", hs, ho_so))
+        kh.ghi_file(tm / "CLAUDE.local.md", sinh_tu_mau(KIT / "bots" / "tony" / "CLAUDE.md", hs, ho_so, "tony", home))
         if (tm / ".git").exists():
             kh.them_exclude(tm, "CLAUDE.local.md")
             kh.them_exclude(tm, ".claude/settings.local.json")
@@ -638,9 +744,25 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
         if bot == "bot_prism":
             kh.them_exclude(Path(str(lay(hs, "thu_muc.repo_prism"))), ".claude/settings.local.json")
 
+    # hồ sơ cắt theo bot (kit 1.4)
+    for bot in BOT:
+        if bot_bat(hs, bot) and co_ho_so_bot(bot):
+            kh.ghi_file(file_ho_so_bot(home, hs, bot), sinh_ho_so_bot(hs, bot, ho_so))
+
+    # skill: dùng chung và Bot PRISM ở ~/.claude/skills; bot khác ở thư mục làm việc của bot (kit 1.4)
     for nguon in skill_nguon(hs):
         if (nguon / "SKILL.md").is_file():
             kh.chep_skill(nguon, home / ".claude" / "skills" / nguon.name)
+    for ten in skill_toan_may_cu(hs):
+        kh.go_skill(home / ".claude" / "skills" / ten)
+    for bot in BOT:
+        if not bot_bat(hs, bot) or bot in BOT_SKILL_TOAN_MAY or (bot == "friday" and friday_agent(hs) != "claude"):
+            continue
+        tm = thu_muc_lam_viec(hs, bot)
+        for nguon in skill_cua_bot(bot):
+            kh.chep_skill(nguon, tm / ".claude" / "skills" / nguon.name)
+        if (tm / ".git").exists():
+            kh.them_exclude(tm, ".claude/skills/")
     if bot_bat(hs, "friday") and friday_agent(hs) != "claude":
         # agent Gemini tìm skill ở ~/.agents/skills (Gemini CLI; Antigravity chưa kiểm)
         for nguon in [KIT / "skills" / "ban-giao-bot"] + sorted((KIT / "bots" / "friday" / "skills").iterdir()):

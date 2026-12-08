@@ -9,6 +9,7 @@
 
 phien_ban_ho_so: 1        # do kit/migrate_ho_so.py ghi; đừng sửa tay
 nhac_ban_moi: true        # false: lệnh cài không thêm hook nhắc bản kit mới vào ~/.claude/settings.json
+ngan_sach_nap: 15000      # token; kit/do_ngu_canh.py cảnh báo bot nào nạp đầu phiên quá mức này (kit 1.4)
 
 du_an: ""                 # mã ngắn, chữ thường không dấu, ví dụ: oneid
 ten_hien_thi: ""          # tên đọc được, ví dụ: OneID
@@ -27,6 +28,7 @@ quyen_jarvis:
   push: []                # kho Jarvis được push, ví dụ: [99_ban-giao]
   duyet_thay: []          # loại việc Jarvis duyệt thay anh, ví dụ: ["lô ghi sổ Karen không có câu loại D"]
   tu_chon_viec_tiep: false  # true: Jarvis tự chọn việc kế tiếp trong kế hoạch anh đã giao
+  mo_phien: true          # kit 1.4: Jarvis tự mở phiên mới cho bot theo luật chung 18 (skill jarvis-mo-phien); false: chỉ nhắc anh
 
 # Đường dẫn tuyệt đối trên máy chạy dự án
 thu_muc:

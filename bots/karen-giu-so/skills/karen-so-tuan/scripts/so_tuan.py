@@ -60,11 +60,12 @@ def doc_so(p: Path) -> tuple[list[dict], list[str]]:
 
 
 def doc_ma_bai_hoc(kit: Path | None) -> dict[str, tuple[str, str, str]]:
-    """Mã BH -> (bot, bài học, đã thành luật ở đâu), đọc cột Mã (cột 5) của mọi bots/*/LESSONS.md."""
+    """Mã BH -> (bot, bài học, đã thành luật ở đâu), đọc cột Mã (cột 5) của mọi bots/*/LESSONS.md
+    và bots/*/LESSONS-luu.md (kit 1.4: dòng đã thành luật lâu không lặp được chuyển sang file lưu, vẫn giữ mã)."""
     ma = {}
     if not kit:
         return ma
-    for p in sorted(kit.glob("bots/*/LESSONS.md")):
+    for p in sorted(kit.glob("bots/*/LESSONS-luu.md")) + sorted(kit.glob("bots/*/LESSONS.md")):
         for d in p.read_text(encoding="utf-8").splitlines():
             o = [x.strip() for x in d.strip().strip("|").split("|")]
             if len(o) >= 5 and re.match(r"^BH-\d{3,}$", o[4]):

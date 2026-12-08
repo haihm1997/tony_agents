@@ -66,7 +66,8 @@ Lệnh cài làm 4 việc:
 | CLAUDE.md của Vision | `<thư mục Phase 0>\CLAUDE.md` |
 | Hướng dẫn Bot PRISM | `~\.claude\tony-agents\<du_an>\bot-prism.md` |
 | Nối Bot PRISM vào repo PRISM | `<repo PRISM>\CLAUDE.local.md` chỉ có một dòng import, đã thêm vào `.git\info\exclude` nên không bao giờ hiện trong `git status` và không bị commit |
-| 7 skill của đợt 1 | `~\.claude\skills\` |
+| Skill | Từ bản 1.4: `ban-giao-bot` và skill Bot PRISM ở `~\.claude\skills\`; skill của Vision ở `<thư mục Phase 0>\.claude\skills\`, của bot khác ở `<thư mục bot>\.claude\skills\` |
+| Hồ sơ cắt theo bot (bản 1.4) | `~\.claude\tony-agents\<du_an>\ho-so\<bot>.yaml` |
 | Thư mục bàn giao | `<thư mục Phase 0>\_ban-giao\` (hoặc `thu_muc.ban_giao`) |
 
 File đã có mà không do kit sinh ra thì lệnh cài không ghi đè, chỉ ghi bản mới cạnh nó (đuôi `.tony-agents-moi`) và báo anh.
@@ -264,7 +265,7 @@ Chạy lại bước 3 và bước 4. Lệnh cài thêm:
 | Việc | Ghi ở đâu |
 |---|---|
 | CLAUDE.md, `TRANG-THAI.md`, `.claude\settings.json` của Dum-E, Pepper Potts, Jarvis; thư mục `prototype\`, `tong-hop\`, `hop\`, `viec\` | `<du_an>-dum-e-prototype-builder`, `<du_an>-pepper-potts`, `<du_an>-jarvis` cạnh thư mục Phase 0 |
-| CLAUDE.md, **AGENTS.md, GEMINI.md** (cùng nội dung, vì agent Gemini không đọc CLAUDE.md), `TRANG-THAI.md`; thư mục `ban-tin\`, `ban-tin-tuan\`, `research\`, `moodboard\`. Không tạo `.claude\settings.json` trừ khi `friday.agent: claude` | `<du_an>-friday` |
+| CLAUDE.md, **AGENTS.md** (cùng nội dung, vì agent Gemini không đọc CLAUDE.md), **GEMINI.md** (từ bản 1.4 chỉ một đoạn trỏ về AGENTS.md, để agent nạp cả hai không bị nạp đôi), `TRANG-THAI.md`; thư mục `ban-tin\`, `ban-tin-tuan\`, `research\`, `moodboard\`. Không tạo `.claude\settings.json` trừ khi `friday.agent: claude` | `<du_an>-friday` |
 | Skill của Friday chép thêm vào `~\.agents\skills\` (nơi agent Gemini tìm skill) | `~\.agents\skills\` |
 | `CLAUDE.local.md` và `.claude\settings.local.json` của Tony, đã thêm vào `.gitignore` và `.git\info\exclude` | Gốc repo lõi (hoặc `thu_muc.tony`) |
 | 13 skill mới và `vision-giao-prototype`; bản mới của `ban-giao-bot` (5 loại phiếu mới) | `~\.claude\skills\` |
@@ -346,6 +347,26 @@ Lần đầu một bot mở trong thư mục mới, Claude Code có thể hỏi 
 
 Nhắn Tony "retro". Tony mở bằng thẻ điểm so với kỳ trước (`bots/tony/skills/tony-ra-bai-hoc/scripts/the_diem.py`, mốc là ngày retro 07/12/2026), rồi danh sách topic để anh chốt một lô.
 
+## Tối ưu ngữ cảnh (bản 1.4)
+
+Anh chốt 08/12/2026 (đánh giá context window, đề xuất P1, P2, P3, P5, P7, P8). Danh sách đủ ở mục 1.4 của `CHANGELOG.md`.
+
+### 25. Cập nhật
+
+1. `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` cho **mọi hồ sơ dự án trên máy** (skill kit ở `~/.claude/skills` bị gỡ, nên dự án nào chưa cài lại sẽ thiếu skill tới khi chạy lệnh này). Có Orca Bot thì lệnh tự chạy `orca_bot.py` để chép skill vào nhà bot.
+2. Mở phiên mới cho cả đội (mục 23) và chat mới cho Orca Bot. Bot chào kèm bước đầu tiên theo khối Nối phiên; `TRANG-THAI.md` cũ chưa có khối này thì bot tự thêm ở cổng đầu tiên.
+3. Sửa hồ sơ dự án xong thì chạy lại lệnh cài: bot đọc bản cắt, không đọc hồ sơ gốc. Quên thì hook đầu phiên nhắc.
+4. Jarvis tự mở phiên mới cho bot (skill `jarvis-mo-phien`): khi đổi PRD, đổi đợt họp, bot xin phiên mới hay kit lên bản. Pane cũ được đổi tên thành `<tên> (cũ)`; anh đóng khi tiện. Không muốn thì ghi `quyen_jarvis.mo_phien: false`. Lần đầu Jarvis chạy `python3` có thể bị hỏi quyền: cho phép lệnh `mo_phien.py`.
+
+### 26. Đo phần nạp đầu phiên
+
+```bash
+python3 kit/do_ngu_canh.py --ho-so <hồ sơ>               # bảng mọi bot
+python3 kit/do_ngu_canh.py --ho-so <hồ sơ> --chi-tiet    # thêm từng file, lớn trước
+```
+
+Lệnh đếm CLAUDE.md Claude Code tự nạp (cả thư mục cha, ví dụ CLAUDE.md của Lab), file bot đọc đầu phiên và mô tả skill bot thấy, đổi ra token ước lượng. Bot vượt `ngan_sach_nap` (mặc định 15000 token) thì gửi kết quả cho Tony (bot) để đề xuất cắt. Số chính xác: gõ `/context` trong phiên của bot.
+
 ## Gỡ cài
 
-Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister, Karen, Happy Hogan, Dum-E, Pepper Potts, Jarvis, Friday (cùng `AGENTS.md`, `GEMINI.md`), `CLAUDE.local.md` và `.claude\settings.local.json` ở gốc repo lõi (Tony), các skill trong `~\.agents\skills\` có file `.tony-agents`, các `.claude\settings.json` lệnh cài tạo để chọn model (thư mục Phase 0 và thư mục từng bot), `<repo PRISM>\CLAUDE.local.md` và `<repo PRISM>\.claude\settings.local.json` (cùng các dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` có file `.tony-agents`.
+Xoá `<thư mục Phase 0>\CLAUDE.md`, `CLAUDE.md` trong thư mục Foreign Minister, Karen, Happy Hogan, Dum-E, Pepper Potts, Jarvis, Friday (cùng `AGENTS.md`, `GEMINI.md`), `CLAUDE.local.md` và `.claude\settings.local.json` ở gốc repo lõi (Tony), các skill trong `~\.agents\skills\` có file `.tony-agents`, các `.claude\settings.json` lệnh cài tạo để chọn model (thư mục Phase 0 và thư mục từng bot), `<repo PRISM>\CLAUDE.local.md` và `<repo PRISM>\.claude\settings.local.json` (cùng các dòng tương ứng trong `.git\info\exclude`), `~\.claude\tony-agents\`, các thư mục skill trong `~\.claude\skills\` và `<thư mục bot>\.claude\skills\` (cả nhà Orca Bot) có file `.tony-agents`.
