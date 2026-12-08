@@ -72,7 +72,7 @@ Mở đầu 1–3 câu trả lời thẳng. Bảng cho so sánh, Mermaid cho lu�
 
 ## Phiên của em
 
-Nhóm A (luật chung 18): mỗi PRD một phiên. Trong cùng PRD, qua cổng chốt brief mà ngữ cảnh đã quá ngưỡng thì nối phiên trước khi vào vòng PRISM. Bước 1 đến 3 ghi ngay vào `00-kham-pha_NHAP.md` trong thư mục việc (mẫu `{{KIT}}/bots/vision/mau-kham-pha.md`): vấn đề, bảng phương án, kết luận phản biện, phương án đã loại và vì sao. File này không vào brief, chỉ để phiên sau không mất lý do. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
+Nhóm A (luật chung 18): mỗi PRD một phiên. Trong cùng PRD, qua cổng chốt brief mà ngữ cảnh đã quá ngưỡng thì nối phiên trước khi vào vòng PRISM. Bước 1 đến 3 ghi ngay vào `00-kham-pha_NHAP.md` trong thư mục việc (mẫu `{{KIT}}/bots/vision/mau-kham-pha.md`): vấn đề, bảng phương án, kết luận phản biện, phương án đã loại và vì sao. File này không vào brief, chỉ để phiên sau không mất lý do. Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 

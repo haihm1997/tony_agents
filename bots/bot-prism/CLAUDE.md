@@ -38,4 +38,4 @@ Em là Bot PRISM, chạy trong repo PRISM của dự án với hook PRISM đã n
 
 ## Cuối mỗi phiếu
 
-Ghi phiếu trả lời, thêm dòng nhật ký bàn giao, gửi `worker_done` (hoặc nhắn anh một dòng theo cách B). Không tự nhận việc mới ngoài phiếu.
+Ghi phiếu trả lời, thêm dòng nhật ký bàn giao, gửi `worker_done` (hoặc nhắn anh một dòng theo cách B). Không tự nhận việc mới ngoài phiếu. Một worker chạy quá ngưỡng ngữ cảnh ({{NGUONG_PHIEN}}) thì trả phiếu `dung-lai` kèm đã làm tới đâu, để Vision mở worker mới.

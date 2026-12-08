@@ -1608,3 +1608,15 @@ class TestJarvisMoPhien(unittest.TestCase):
         hs["quyen_jarvis"] = {"mo_phien": False}
         self.assertIn("không, chỉ nhắc anh", cai_dat.mo_ta_quyen_jarvis(hs))
         self.assertIs(cai_dat.lay(cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml"), "quyen_jarvis.mo_phien"), True)
+
+
+class TestNguongPhien(unittest.TestCase):
+    """Kit 1.5: ngưỡng nối phiên theo model."""
+
+    def test_nguong_theo_model(self):
+        hs = {"du_an": "x"}
+        self.assertEqual(cai_dat.nguong_phien(hs, "vision"), (200, 300))
+        self.assertEqual(cai_dat.nguong_phien(hs, "karen"), (150, 250))
+        self.assertEqual(cai_dat.nguong_phien(hs, "happy_hogan"), (200, 300))
+        self.assertEqual(cai_dat.nguong_phien(hs, "friday"), (100, 128))
+        self.assertIn("200 nghìn", cai_dat.mo_ta_nguong(hs, "vision"))

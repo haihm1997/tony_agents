@@ -263,6 +263,24 @@ def friday_agent(hs: dict) -> str:
     return str(lay(hs, "friday.agent", "agy") or "agy").strip().lower()
 
 
+# Ngưỡng nối phiên theo model, nghìn token (anh chốt 08/12/2026, căn cứ ở danh-gia/2026-12-08_nguong-phien_v0.1.md)
+NGUONG_PHIEN = {"opus": (200, 300), "fable": (200, 300), "sonnet": (150, 250), "haiku": (100, 150),
+                "gemini": (100, 128)}
+
+
+def nguong_phien(hs: dict, bot: str) -> tuple[int, int]:
+    """(nên nối phiên ở, chậm nhất), nghìn token, theo model bot đang chạy. Model lạ thì theo Opus."""
+    if bot == "friday" and friday_agent(hs) != "claude":
+        return NGUONG_PHIEN["gemini"]
+    model = chon_model(hs, bot)[0].lower()
+    return next((v for k, v in NGUONG_PHIEN.items() if k in model), NGUONG_PHIEN["opus"])
+
+
+def mo_ta_nguong(hs: dict, bot: str) -> str:
+    nen, cham = nguong_phien(hs, bot)
+    return f"nối phiên ở khoảng {nen} nghìn token, chậm nhất {cham} nghìn"
+
+
 def chon_model(hs: dict, bot: str) -> tuple[str, str]:
     """(model dùng, ghi chú). Happy Hogan lùi về model dự phòng khi anh ghi model_co_san.happy_hogan: khong.
     Friday: trả tên agent Gemini (agy, gemini); friday.agent = claude thì trả model Claude dự phòng."""
@@ -513,7 +531,8 @@ def sinh_doi_bot(hs: dict) -> str:
     dong = [DAU_SINH, f"# Đội bot của dự án {lay(hs, 'ten_hien_thi')} ở máy này", "",
             "Vai và ai gửi được cho ai: `guidelines/ma-tran-doi-bot.md` của bộ kit. File này do lệnh cài sinh từ hồ sơ; "
             "bật hay tắt bot thì cài lại.", "",
-            "| Bot | Vai | Ở đâu trong Orca | Gửi bằng | Model | Thư mục làm việc |", "|---|---|---|---|---|---|"]
+            "| Bot | Vai | Ở đâu trong Orca | Gửi bằng | Model | Nối phiên ở (nghìn token) | Thư mục làm việc |",
+            "|---|---|---|---|---|---|---|"]
     for bot in BOT:
         if not bot_bat(hs, bot):
             continue
@@ -531,7 +550,8 @@ def sinh_doi_bot(hs: dict) -> str:
         else:
             o, gui = "Projects (pane)", f"tìm pane \"{ten}\" (ban-giao-bot mục Tìm bot nhận)"
         model = "agent " + friday_agent(hs) if bot == "friday" and friday_agent(hs) != "claude" else chon_model(hs, bot)[0]
-        dong.append(f"| {ten} | {VAI_NGAN[bot]} | {o} | {gui} | {model} | `{tm}` |")
+        nen, cham = nguong_phien(hs, bot)
+        dong.append(f"| {ten} | {VAI_NGAN[bot]} | {o} | {gui} | {model} | {nen} (chậm nhất {cham}) | `{tm}` |")
     dong += ["", "Bot không có trong bảng là chưa bật ở máy này: không gửi phiếu cho nó, việc của nó báo Jarvis hoặc anh."]
     return "\n".join(dong) + "\n"
 
@@ -568,6 +588,7 @@ def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path, bot: str | None = None, home: 
         "{{DOI_BOT}}": file_doi_bot(hs).as_posix(),
         "{{BAN_GIAO}}": thu_muc_ban_giao(hs).as_posix(),
         "{{QUYEN_JARVIS}}": mo_ta_quyen_jarvis(hs),
+        "{{NGUONG_PHIEN}}": mo_ta_nguong(hs, bot) if bot in BOT else mo_ta_nguong(hs, "vision"),
         "{{HO_SO_BOT}}": (file_ho_so_bot(home or Path.home(), hs, bot).as_posix() if co_ho_so_bot(bot)
                           else ho_so.resolve().as_posix()),
     }
