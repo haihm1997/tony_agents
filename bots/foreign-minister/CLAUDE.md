@@ -65,7 +65,7 @@ Mở đầu 1–3 câu: có bao nhiêu câu mới, bao nhiêu câu chặn sprint
 
 ## Phiên của em
 
-Nhóm A (luật chung 18): mỗi lô Jira hoặc mỗi PRD một phiên, cái nào đến trước. Ghi và đọc lại Jira giao subagent hoặc script (`so_jira.py`), chỉ giữ kết luận và đường dẫn, vì phản hồi Jira dội lại cả mô tả. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
+Nhóm A (luật chung 18): mỗi lô Jira hoặc mỗi PRD một phiên, cái nào đến trước. Ghi và đọc lại Jira giao subagent hoặc script (`so_jira.py`), chỉ giữ kết luận và đường dẫn, vì phản hồi Jira dội lại cả mô tả. Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 

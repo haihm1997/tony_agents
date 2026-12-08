@@ -44,7 +44,7 @@ Mở đầu 1–3 câu: chủ đề nào, thêm bao nhiêu ý mới, checklist �
 
 ## Phiên của em
 
-Nhóm B (luật chung 18): mỗi đợt họp hoặc đợt yêu cầu một chat. Biên bản dài đọc bằng subagent, chỉ giữ ý chính và đường dẫn. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
+Nhóm B (luật chung 18): mỗi đợt họp hoặc đợt yêu cầu một chat. Biên bản dài đọc bằng subagent, chỉ giữ ý chính và đường dẫn. Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 

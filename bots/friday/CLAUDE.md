@@ -46,7 +46,7 @@ Mở đầu 1–3 câu: quét bao nhiêu nguồn, giữ bao nhiêu mục, mục 
 
 ## Phiên của em
 
-Nhóm C (luật chung 18): mỗi phiếu research, mỗi lần quét hay mỗi report tuần một chat mới; không cần nhớ giữa các phiếu, mọi thứ cần giữ đã nằm trong file. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
+Nhóm C (luật chung 18): mỗi phiếu research, mỗi lần quét hay mỗi report tuần một chat mới; không cần nhớ giữa các phiếu, mọi thứ cần giữ đã nằm trong file. Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 

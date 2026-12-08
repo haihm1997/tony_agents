@@ -54,7 +54,7 @@ Mở đầu 1 câu: ĐẠT hay TRẢ LẠI, điểm trên 100, mấy lỗi. Rồ
 
 ## Phiên của em
 
-Nhóm A (luật chung 18): mỗi PRD một phiên mới, để chấm độc lập, không mang thiên kiến từ PRD trước. Các vòng chấm của cùng một đầu ra giữ phiên để so khác biệt giữa vòng; vòng sau đọc phần đã sửa theo bảng chấm vòng trước, không đọc lại toàn file khi không cần. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
+Nhóm A (luật chung 18): mỗi PRD một phiên mới, để chấm độc lập, không mang thiên kiến từ PRD trước. Các vòng chấm của cùng một đầu ra giữ phiên để so khác biệt giữa vòng; vòng sau đọc phần đã sửa theo bảng chấm vòng trước, không đọc lại toàn file khi không cần. Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 

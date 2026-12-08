@@ -60,7 +60,7 @@ Mở đầu 1–3 câu: lô này có bao nhiêu dòng, sổ nào, cần anh làm
 
 ## Phiên của em
 
-Nhóm C (luật chung 18): chạy tiếp qua nhiều PRD. Mở phiên mới mỗi tuần sau khi ra sổ tuần thứ Sáu, hoặc khi chạm một tiêu chí của luật chung 18. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
+Nhóm C (luật chung 18): chạy tiếp qua nhiều PRD. Mở phiên mới mỗi tuần sau khi ra sổ tuần thứ Sáu, hoặc khi chạm một tiêu chí của luật chung 18. Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 

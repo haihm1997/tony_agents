@@ -13,6 +13,18 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.5 — 08/12/2026
+
+Ngưỡng ngữ cảnh mỗi phiên theo model (anh chốt 08/12/2026, theo bản research `2026-12-08_nguong-phien_v0.1.md`).
+
+- Luật chung 18 điểm 2: nối phiên theo ngưỡng của model, Opus và Fable khoảng 200 nghìn token (chậm nhất 300 nghìn), Sonnet 150 nghìn (chậm nhất 250 nghìn), Friday chạy Gemini 100 nghìn; nối trước khi Claude Code tự nén (khoảng 367 nghìn trên model 1M).
+- Lệnh cài điền ngưỡng đúng model vào mục "Phiên của em" trong CLAUDE.md từng bot (`{{NGUONG_PHIEN}}`); Bot PRISM: worker vượt ngưỡng thì gửi phiếu `dung-lai` để Vision mở worker mới. `DOI-BOT.md` thêm cột "Nối phiên ở".
+- Ngân sách nạp đầu phiên giữ 15000 token.
+
+- **Hồ sơ:** không đổi.
+- **Mở chat mới:** mọi bot (dùng `kit/mo_phien.py`); Jarvis, Pepper Potts, Friday, Foreign Minister mở chat mới trong mục Bots.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` trên mỗi máy.
+
 ## 1.4 — 08/12/2026
 
 Tối ưu context window (đánh giá 08/12/2026; anh chốt P1, P2, P3, P5, P7, P8; P4 luật chung hai tầng và P6 Orca Bot hai chế độ để sau).
