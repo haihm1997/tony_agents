@@ -31,6 +31,12 @@ Phần tra cứu của skill `ban-giao-bot` (tách khỏi SKILL.md ở kit 1.4 �
 - Phiếu `dieu-phoi` có lời duyệt của anh thì dán nguyên văn câu của anh kèm giờ; bot nhận không coi câu tóm tắt của Jarvis là lời duyệt.
 - Jarvis không giao thẳng Bot PRISM hay Dum-E; việc của hai bot này luôn đi qua Vision.
 
+## Xin phiên mới (kit 1.4)
+
+| Loại phiếu | Từ → đến | Thân phiếu | Ghi ở |
+|---|---|---|---|
+| `noi-phien` | Bot bất kỳ → Jarvis (Dum-E qua Vision) | Tiêu chí của luật chung 18 gặp phải, đường dẫn `TRANG-THAI.md` có khối Nối phiên đã kiểm ĐẠT | Thư mục việc đang dùng, hoặc `viec/` của Jarvis |
+
 ## Soát quyết định (Happy Hogan · Giám khảo, retro 07/12/2026)
 
 Câu loại B của ma trận đội bot (suy được, có đề xuất, không chạm dữ liệu cá nhân, consent, quyền, tiền): bot hỏi gửi Happy Hogan phiếu `soat-quyet-dinh` thay vì hỏi anh. Thân phiếu: bảng câu (mô tả 2 dòng, đề xuất, căn cứ kèm đường dẫn và đoạn nguồn). Happy Hogan đối chiếu từng câu với gói đã chốt và nguồn dẫn, trả mỗi câu `dong-y` hoặc `tra-ve` kèm lý do. `dong-y` thì bot hỏi quyết, nhãn "`<bot>` quyết, Happy Hogan soát, `<ngày>`"; `tra-ve` thì câu thành loại D, lên anh. Câu cần thông tin thị trường (loại C): gửi Friday phiếu `research` trước (không dữ liệu dự án), kèm kết quả vào phiếu soát.

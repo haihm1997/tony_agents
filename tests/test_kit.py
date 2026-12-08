@@ -1518,3 +1518,93 @@ class TestKit14NgheCanh(unittest.TestCase):
         for ten in ("jarvis-dieu-phoi", "jarvis-nhan-viec"):
             self.assertTrue((nha / ".claude/skills" / ten / "SKILL.md").is_file(), ten)
         self.assertFalse((nha / ".claude/skills/karen-ghi-so").exists())
+
+
+class TestJarvisMoPhien(unittest.TestCase):
+    """Kit 1.4: Jarvis tự mở phiên (skill jarvis-mo-phien, mo_phien.py có cổng Nối phiên và đổi tên pane cũ)."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+        p0 = self.tam / "phase0"
+        p0.mkdir()
+        self.hs = self.tam / "du-an-gia.yaml"
+        self.hs.write_text(
+            "du_an: du-an-gia\nten_hien_thi: Dự án giả\nco_prism: false\n"
+            f"thu_muc:\n  phase0: '{p0.as_posix()}'\n"
+            "bot_bat:\n  vision: true\n  karen: true\n  jarvis: true\norca_bot: [jarvis]\n", encoding="utf-8")
+        self.karen = self.tam / "du-an-gia-karen-giu-so"
+        self.karen.mkdir()
+        # Orca giả: ghi mọi lệnh vào nhat-ky.txt, trả JSON có pane cũ tên "Karen · Giữ sổ"
+        self.nk = self.tam / "nhat-ky.txt"
+        orca = self.tam / "orca-gia.py"
+        orca.write_text(
+            f"#!{sys.executable}\nimport sys, json\n"
+            f"open({str(self.nk)!r}, 'a', encoding='utf-8').write(' '.join(sys.argv[1:]) + '\\n')\n"
+            "a = sys.argv[1:]\n"
+            "if a[:2] == ['terminal', 'list']:\n"
+            "    print(json.dumps({'result': {'tabs': [{'title': 'Karen · Giữ sổ', 'handle': 'term-cu'}]}}))\n"
+            "elif a[:2] == ['agent', 'list']:\n"
+            "    print(json.dumps({'result': []}))\n"
+            "elif a[:2] == ['agent', 'launch']:\n"
+            "    print(json.dumps({'result': {'outcome': {'kind': 'terminal', 'handle': 'term-moi'}}}))\n"
+            "else:\n"
+            "    print('{}')\n", encoding="utf-8")
+        orca.chmod(0o755)
+        self.env = {"ORCA_CLI_COMMAND": str(orca)}
+
+    def chay(self, *ts):
+        import os
+        cu = {k: os.environ.get(k) for k in self.env}
+        os.environ.update(self.env)
+        cu_which = mo_phien.shutil.which
+        mo_phien.shutil.which = lambda x: x
+        try:
+            return im_lang(mo_phien.main, ["--ho-so", str(self.hs), "--bot", "karen", *ts])
+        finally:
+            mo_phien.shutil.which = cu_which
+            for k, v in cu.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_doi_ten_pane_cu(self):
+        du = {"result": {"tabs": [{"title": "Vision", "handle": "h1"}, {"title": "Vision (cũ)", "handle": "h0"},
+                                  {"title": "Karen · Giữ sổ", "handle": "h2"}]},
+              "agents": [{"title": "Vision", "sessionId": "s1"}]}
+        lenh = mo_phien.lenh_doi_ten_cu("orca", du, "Vision")
+        self.assertEqual(len(lenh), 2)
+        self.assertIn(["orca", "terminal", "rename", "--terminal", "h1", "--title", "Vision (cũ)", "--json"], lenh)
+        self.assertIn("s1", lenh[1])
+
+    def test_khong_mo_khi_noi_phien_chua_dat(self):
+        (self.karen / "TRANG-THAI.md").write_text(
+            (GOC / "bots/karen-giu-so/mau-trang-thai.md").read_text(encoding="utf-8"), encoding="utf-8")
+        rc, ra = self.chay("--chi-khi-noi-phien-dat", "--that")
+        self.assertEqual(rc, 1, ra)
+        self.assertIn("KHÔNG MỞ", ra)
+        self.assertNotIn("agent launch", self.nk.read_text(encoding="utf-8") if self.nk.exists() else "")
+
+    @unittest.skipIf(sys.platform.startswith("win"), "Orca giả dùng shebang, chỉ chạy trên macOS, Linux")
+    def test_mo_khi_dat_va_doi_ten_pane_cu(self):
+        mau = (GOC / "bots/karen-giu-so/mau-trang-thai.md").read_text(encoding="utf-8")
+        for t in kiem_noi_phien.TRUONG:
+            mau = re.sub(rf"(- {re.escape(t)}:).*", r"\1 xong", mau)
+        (self.karen / "TRANG-THAI.md").write_text(mau, encoding="utf-8")
+        rc, ra = self.chay("--chi-khi-noi-phien-dat", "--viec", "PRD-B", "--that")
+        self.assertEqual(rc, 0, ra)
+        nk = self.nk.read_text(encoding="utf-8")
+        self.assertIn("terminal rename --terminal term-cu --title Karen · Giữ sổ (cũ)", nk)
+        self.assertIn("agent launch", nk)
+        self.assertLess(nk.index("term-cu"), nk.index("agent launch"))          # đổi tên cũ trước khi mở mới
+        self.assertIn("gửi phiếu tới: term-moi", ra)
+
+    def test_jarvis_co_skill_va_quyen(self):
+        self.assertTrue((GOC / "bots/jarvis/skills/jarvis-mo-phien/SKILL.md").is_file())
+        self.assertIn("jarvis-mo-phien", (GOC / "bots/jarvis/CLAUDE.md").read_text(encoding="utf-8"))
+        hs = cai_dat.doc_ho_so(self.hs)
+        self.assertIn("Tự mở phiên mới cho bot theo luật chung 18 (skill `jarvis-mo-phien`): được", cai_dat.mo_ta_quyen_jarvis(hs))
+        hs["quyen_jarvis"] = {"mo_phien": False}
+        self.assertIn("không, chỉ nhắc anh", cai_dat.mo_ta_quyen_jarvis(hs))
+        self.assertIs(cai_dat.lay(cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml"), "quyen_jarvis.mo_phien"), True)

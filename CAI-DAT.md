@@ -356,6 +356,7 @@ Anh chốt 08/12/2026 (đánh giá context window, đề xuất P1, P2, P3, P5, 
 1. `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` cho **mọi hồ sơ dự án trên máy** (skill kit ở `~/.claude/skills` bị gỡ, nên dự án nào chưa cài lại sẽ thiếu skill tới khi chạy lệnh này). Có Orca Bot thì lệnh tự chạy `orca_bot.py` để chép skill vào nhà bot.
 2. Mở phiên mới cho cả đội (mục 23) và chat mới cho Orca Bot. Bot chào kèm bước đầu tiên theo khối Nối phiên; `TRANG-THAI.md` cũ chưa có khối này thì bot tự thêm ở cổng đầu tiên.
 3. Sửa hồ sơ dự án xong thì chạy lại lệnh cài: bot đọc bản cắt, không đọc hồ sơ gốc. Quên thì hook đầu phiên nhắc.
+4. Jarvis tự mở phiên mới cho bot (skill `jarvis-mo-phien`): khi đổi PRD, đổi đợt họp, bot xin phiên mới hay kit lên bản. Pane cũ được đổi tên thành `<tên> (cũ)`; anh đóng khi tiện. Không muốn thì ghi `quyen_jarvis.mo_phien: false`. Lần đầu Jarvis chạy `python3` có thể bị hỏi quyền: cho phép lệnh `mo_phien.py`.
 
 ### 26. Đo phần nạp đầu phiên
 

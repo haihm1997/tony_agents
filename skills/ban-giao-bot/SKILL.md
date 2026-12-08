@@ -39,6 +39,7 @@ den: vision
 loai: import | kiem | feedback | validate | chuan-bi | yeu-cau | tra-loi | hoi | hoi-anh | ket-thuc | ghi-so | cham
       | dung | nghiem-thu | research | tong-hop | dieu-phoi     # đợt 4
       | soat-quyet-dinh | tom-tat | retro | diem-danh            # retro 07/12/2026
+      | noi-phien                                                # kit 1.4: bot → Jarvis, xin phiên mới
 vong_validate: 0          # vòng validate hiện tại, 0 khi chưa validate
 tra_loi_phieu: 03         # phiếu này trả lời phiếu nào, bỏ trống nếu là yêu cầu mới
 trang_thai: xong | dung-lai | can-anh

@@ -52,7 +52,7 @@ Mục đích: bot nhận câu trả lời **một lần, đủ**, để không c
 
 ## Đóng việc
 
-Mọi bước xong: ghi "đóng lúc <giờ>" (giờ lấy bằng lệnh `date`, không gõ tay) vào `KE-HOACH.md`, chuyển dòng trong `TRANG-THAI.md` sang đã xong, báo anh đầu ra cuối cùng kèm bảng "bot đã tự quyết" (loại A, B, C) để anh soát lướt. Nhắc anh mở chat hoặc phiên mới cho việc sau (luật chung 18); với bot ở mục Bots, việc mới gửi bằng `orca orchestration send --to bot:<tên> --chat new --subject "<việc>"` để nó chạy trong chat mới.
+Mọi bước xong: ghi "đóng lúc <giờ>" (giờ lấy bằng lệnh `date`, không gõ tay) vào `KE-HOACH.md`, chuyển dòng trong `TRANG-THAI.md` sang đã xong, báo anh đầu ra cuối cùng kèm bảng "bot đã tự quyết" (loại A, B, C) để anh soát lướt. Việc sau cần phiên mới cho bot nào (luật chung 18) thì mở theo skill `jarvis-mo-phien` trước khi giao; với bot ở mục Bots, việc mới gửi bằng `orca orchestration send --to bot:<tên> --chat new --subject "<việc>"` để nó chạy trong chat mới.
 
 ## Không làm
 

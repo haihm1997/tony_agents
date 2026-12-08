@@ -34,6 +34,10 @@ python <thư mục skill ban-giao-bot>/scripts/kiem_noi_phien.py <đường dẫ
 
 ĐẠT khi có đủ 7 dòng và không dòng nào còn chỗ trống `<...>`. Báo anh "mở phiên mới" chỉ khi ĐẠT.
 
+## Xin phiên mới
+
+Hồ sơ bật Jarvis: khi gặp một tiêu chí của luật chung 18 (ngữ cảnh quá ngưỡng, đã bị nén, có dấu hiệu quên), ghi khối Nối phiên, chạy kiểm phải ĐẠT, rồi gửi Jarvis phiếu `noi-phien` (thân phiếu: tiêu chí gặp, đường dẫn `TRANG-THAI.md`); Jarvis mở phiên mới (skill `jarvis-mo-phien`). Dum-E gửi Vision, Vision chuyển Jarvis. Sau khi gửi, không nhận việc mới ở phiên này. Không có Jarvis thì báo anh như luật chung 18.
+
 ## Phiên mới đọc thế nào
 
 1. Đọc khối Nối phiên trước mọi phần khác của `TRANG-THAI.md`.

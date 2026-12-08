@@ -547,6 +547,8 @@ def mo_ta_quyen_jarvis(hs: dict) -> str:
     cau.append("Được duyệt thay anh: " + ("; ".join(duyet) if duyet else "không loại việc nào") + ".")
     cau.append("Tự chọn việc tiếp theo trong kế hoạch anh đã giao: "
                + ("được" if q.get("tu_chon_viec_tiep") else "không, hỏi anh") + ".")
+    cau.append("Tự mở phiên mới cho bot theo luật chung 18 (skill `jarvis-mo-phien`): "
+               + ("không, chỉ nhắc anh lệnh cần chạy" if q.get("mo_phien") is False else "được") + ".")
     cau.append("Luôn là cổng của anh: merge, approve, ghi Jira, Confluence, Notion, Drive, câu hỏi loại D của ma trận đội bot.")
     return " ".join(cau)
 

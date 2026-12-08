@@ -28,6 +28,7 @@ quyen_jarvis:
   push: []                # kho Jarvis được push, ví dụ: [99_ban-giao]
   duyet_thay: []          # loại việc Jarvis duyệt thay anh, ví dụ: ["lô ghi sổ Karen không có câu loại D"]
   tu_chon_viec_tiep: false  # true: Jarvis tự chọn việc kế tiếp trong kế hoạch anh đã giao
+  mo_phien: true          # kit 1.4: Jarvis tự mở phiên mới cho bot theo luật chung 18 (skill jarvis-mo-phien); false: chỉ nhắc anh
 
 # Đường dẫn tuyệt đối trên máy chạy dự án
 thu_muc:

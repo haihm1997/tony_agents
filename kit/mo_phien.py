@@ -11,7 +11,11 @@ theo cài đặt Chat | CLI của anh), rồi đặt tên pane bằng `orca chat
 
 Không mở: Bot PRISM (Vision mở worker cho từng phiếu), bot ở mục Bots của Orca (`orca_bot` của hồ sơ: việc
 mới thì mở chat mới trong bot đó; Jarvis gửi `--chat new`), Friday chạy agent Gemini (mở tay bằng agent đó).
-Phiên cũ không bị đóng: anh đóng tab cũ khi phiên mới đã chào.
+Phiên cũ không bị đóng: lệnh đổi tên pane cũ cùng tên thành "<tên> (cũ)" để phiếu không gửi nhầm vào phiên cũ;
+anh đóng tab cũ khi phiên mới đã chào.
+
+Jarvis mở phiên thay anh (kit 1.4, skill `jarvis-mo-phien`) thì thêm `--chi-khi-noi-phien-dat`: bot nào khối
+Nối phiên trong TRANG-THAI.md (hoặc file ở `--trang-thai`) chưa ĐẠT thì không mở, để không cắt ngang việc dở.
 
 Mã thoát: 0 mọi phiên mở được (hoặc chỉ in kế hoạch), 1 có bot không mở được, 2 hồ sơ hay Orca CLI lỗi.
 """
@@ -36,6 +40,11 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 KHONG_MO = {"bot_prism": "Vision mở worker cho từng phiếu"}
+HAU_TO_CU = " (cũ)"
+_spec_knp = importlib.util.spec_from_file_location(
+    "kiem_noi_phien", Path(__file__).resolve().parent.parent / "skills/ban-giao-bot/scripts/kiem_noi_phien.py")
+kiem_noi_phien = importlib.util.module_from_spec(_spec_knp)
+_spec_knp.loader.exec_module(kiem_noi_phien)
 
 
 def thu_muc(hs: dict, bot: str) -> Path:
@@ -110,6 +119,60 @@ def lenh_doi_ten(orca: str, ket_qua: dict, ten: str) -> list[str] | None:
     return None
 
 
+def lenh_doi_ten_cu(orca: str, du_lieu, ten: str) -> list[list[str]]:
+    """Lệnh đổi tên mọi pane đang mang đúng tên `ten` (từ JSON của `terminal list` hay `agent list`) thành
+    "<ten> (cũ)". Pane terminal có `handle`; pane chat có `sessionId` hoặc `orcaSessionId`."""
+    ra: list[list[str]] = []
+
+    def di(o):
+        if isinstance(o, dict):
+            if str(o.get("title", "")).strip() == ten:
+                if o.get("handle"):
+                    ra.append([orca, "terminal", "rename", "--terminal", str(o["handle"]), "--title", ten + HAU_TO_CU,
+                               "--json"])
+                    return
+                sid = o.get("sessionId") or o.get("orcaSessionId")
+                if sid:
+                    ra.append([orca, "chat", "rename", "--session", str(sid), "--name", ten + HAU_TO_CU, "--json"])
+                    return
+            for v in o.values():
+                di(v)
+        elif isinstance(o, list):
+            for v in o:
+                di(v)
+
+    di(du_lieu)
+    return ra
+
+
+def doi_ten_pane_cu(orca: str, ten: str) -> list[str]:
+    """Đổi tên pane cũ cùng tên; trả câu báo (rỗng khi không có pane cũ). Lỗi thì bỏ qua, không chặn việc mở."""
+    bao = []
+    for lenh in ([orca, "terminal", "list", "--include-visual-layouts", "--json"], [orca, "agent", "list", "--json"]):
+        ma, ra = chay(lenh)
+        if ma != 0 or "{" not in ra and "[" not in ra:
+            continue
+        try:
+            dau = min(i for i in (ra.find("{"), ra.find("[")) if i >= 0)
+            du_lieu = json.loads(ra[dau:])
+        except ValueError:
+            continue
+        for doi in lenh_doi_ten_cu(orca, du_lieu, ten):
+            ma2, ra2 = chay(doi)
+            bao.append(f"đổi tên pane cũ thành \"{ten}{HAU_TO_CU}\"" if ma2 == 0
+                       else f"chưa đổi được tên pane cũ: {ra2.strip()[:160]}")
+    return bao
+
+
+def noi_phien_dat(hs: dict, bot: str, trang_thai: Path | None) -> tuple[bool, str]:
+    f = trang_thai or (thu_muc(hs, bot) / "TRANG-THAI.md")
+    try:
+        loi = kiem_noi_phien.kiem(f.read_text(encoding="utf-8"))
+    except OSError:
+        return False, f"không đọc được {f}"
+    return (not loi), ("; ".join(loi) + f" ({f})" if loi else "")
+
+
 def chay(lenh: list[str]) -> tuple[int, str]:
     try:
         r = subprocess.run(lenh, capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL,
@@ -130,6 +193,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--bot", help="danh sách mã bot cách nhau dấu phẩy, ví dụ vision,happy_hogan; trống = mọi bot đang bật")
     ap.add_argument("--viec", default="", help="tên việc (PRD, topic) để bot biết phiên này cho việc gì")
     ap.add_argument("--that", action="store_true", help="mở thật; thiếu cờ này chỉ in lệnh")
+    ap.add_argument("--chi-khi-noi-phien-dat", action="store_true",
+                    help="chỉ mở cho bot có khối Nối phiên ĐẠT (Jarvis dùng khi mở thay anh)")
+    ap.add_argument("--trang-thai", type=Path, help="TRANG-THAI.md để kiểm Nối phiên (mặc định ở thư mục bot; "
+                    "Vision: TRANG-THAI.md của việc)")
     a = ap.parse_args(argv)
     try:
         hs = cai_dat.doc_ho_so(a.ho_so)
@@ -152,10 +219,17 @@ def main(argv: list[str] | None = None) -> int:
     hong = 0
     for bot in mo:
         ten = cai_dat.TEN_DAY_DU[bot]
+        if a.chi_khi_noi_phien_dat:
+            dat, ly_do = noi_phien_dat(hs, bot, a.trang_thai)
+            if not dat:
+                hong += 1
+                print(f"  {ten}: KHÔNG MỞ, khối Nối phiên chưa ĐẠT: {ly_do}. Nhờ bot ghi Nối phiên trước.")
+                continue
         lenh = lenh_mo(orca, hs, bot, a.viec)
         if not a.that:
             print(f"  {ten}:\n    {in_lenh(lenh)}\n    rồi đổi tên pane thành \"{ten}\" (chat rename hoặc terminal rename)")
             continue
+        cu = doi_ten_pane_cu(orca, ten)
         ma, ra = chay(lenh)
         if ma != 0:
             hong += 1
@@ -173,7 +247,9 @@ def main(argv: list[str] | None = None) -> int:
             continue
         ma2, ra2 = chay(doi)
         print(f"  {ten}: đã mở ({cai_dat.chon_model(hs, bot)[0]})"
-              + ("" if ma2 == 0 else f", chưa đặt được tên pane: {ra2.strip()[:200]}"))
+              + ("" if ma2 == 0 else f", chưa đặt được tên pane: {ra2.strip()[:200]}")
+              + "".join(f"; {x}" for x in cu)
+              + f"; gửi phiếu tới: {doi[4]}")
     if bo:
         print("\nKhông mở bằng lệnh này:")
         for x in bo:

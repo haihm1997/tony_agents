@@ -23,10 +23,11 @@ Tối ưu context window (đánh giá 08/12/2026; anh chốt P1, P2, P3, P5, P7,
 - `ban-giao-bot` gọn hơn (P3): phần phiếu theo loại (ngoài vòng PRISM, chấm, đợt 4, soát quyết định) tách sang `loai-phieu.md`, chỉ đọc khi gửi đúng loại; SKILL.md từ 15k xuống khoảng 9,6k ký tự.
 - Trần file tăng dần (P5): `TRANG-THAI.md` chỉ giữ việc đang mở (luật 11); Jarvis chỉ đọc 7 ngày gần nhất của `_viec-truc-tiep.md`; `tony-ra-bai-hoc` giữ `LESSONS.md` tối đa 15 dòng, dòng cũ đã thành luật chuyển `LESSONS-luu.md` (sổ tuần vẫn tra mã). Lệnh mới `kit/do_ngu_canh.py` đo phần nạp đầu phiên từng bot trên máy, cảnh báo khi vượt `ngan_sach_nap` (hồ sơ, mặc định 15000 token).
 - Friday (P8): `GEMINI.md` chỉ một đoạn trỏ về `AGENTS.md`, không nạp đôi vai.
+- Jarvis tự mở phiên (anh chốt 08/12/2026, Foreign Minister giữ ở mục Bots): skill mới `jarvis-mo-phien` mở phiên mới cho bot khi đổi PRD (nhóm A), đổi đợt họp (Pepper), bot gửi phiếu mới `noi-phien`, hay kit lên bản mới. `mo_phien.py` thêm `--chi-khi-noi-phien-dat` và `--trang-thai` (không mở khi Nối phiên chưa ĐẠT), đổi tên pane cũ cùng tên thành `<tên> (cũ)` để phiếu không gửi nhầm, in handle phiên mới. Hồ sơ thêm `quyen_jarvis.mo_phien` (mặc định có). Luật 18: bot gửi Jarvis phiếu `noi-phien` thay vì báo anh khi hồ sơ bật Jarvis.
 
 Số đo trên hồ sơ mẫu bật đủ bot (`do_ngu_canh.py`, ước 2,2 ký tự/token): phần kit nạp đầu phiên mỗi bot từ khoảng 14–17 nghìn xuống 9–13 nghìn token; mô tả skill mỗi bot thấy từ 33 skill (khoảng 5 nghìn token) xuống 3–9 skill (dưới 1,5 nghìn).
 
-- **Hồ sơ:** thêm trường `ngan_sach_nap` (mặc định 15000); không migrate.
+- **Hồ sơ:** thêm trường `ngan_sach_nap` (mặc định 15000) và `quyen_jarvis.mo_phien` (mặc định có); không migrate.
 - **Mở chat mới:** mọi bot (dùng `kit/mo_phien.py`); Jarvis, Pepper Potts, Friday, Foreign Minister mở chat mới trong mục Bots.
 - **Anh làm tay:** chạy `cap_nhat.py` cho mọi hồ sơ dự án trên máy (skill kit cũ ở `~/.claude/skills` bị gỡ); sau đó chạy `kit/do_ngu_canh.py --ho-so <hồ sơ> --chi-tiet` một lần và gửi kết quả (nhất là Vision ở Lab). Các thay đổi ở `guidelines/` (luật 11, 18) cần anh duyệt khi xem PR.
 
