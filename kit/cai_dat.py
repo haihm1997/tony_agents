@@ -52,6 +52,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import migrate_ho_so  # noqa: E402
 import phien_ban  # noqa: E402
 DAU_SINH = "<!-- sinh bởi tony_agents/kit/cai_dat.py; sửa mẫu trong repo lõi rồi chạy lại lệnh cài -->"
+# dòng đầu bản hồ sơ cắt theo bot (yaml không dùng được ghi chú HTML của DAU_SINH)
+DAU_SINH_HO_SO = "# sinh bởi tony_agents/kit/cai_dat.py"
 DAU_SKILL = ".tony-agents"
 # bot (khoá trong bot_bat) → (thư mục bot trong kit, mặc định bật khi hồ sơ không ghi)
 BOT = {
@@ -222,7 +224,7 @@ def cat_ho_so(hs: dict, bot: str) -> dict:
 
 def sinh_ho_so_bot(hs: dict, bot: str, ho_so: Path) -> str:
     import yaml  # type: ignore
-    dau = (f"# sinh bởi tony_agents/kit/cai_dat.py: bản cắt hồ sơ cho {TEN_DAY_DU[bot]}, chỉ các khối bot này dùng.\n"
+    dau = (f"{DAU_SINH_HO_SO}: bản cắt hồ sơ cho {TEN_DAY_DU[bot]}, chỉ các khối bot này dùng.\n"
            f"# Hồ sơ gốc: {ho_so.resolve().as_posix()}. Đừng sửa file này: sửa hồ sơ gốc rồi chạy lại lệnh cài.\n"
            + ("# Friday chạy Gemini: không đọc hồ sơ gốc, thiếu gì thì hỏi bot gửi phiếu.\n" if bot == "friday" else
               "# Cần trường không có ở đây thì đọc hồ sơ gốc.\n"))
@@ -607,7 +609,7 @@ class KeHoach:
             if cu == noi_dung:
                 self.buoc.append(f"giữ nguyên  {dich} (không đổi)")
                 return
-            if DAU_SINH not in cu:
+            if DAU_SINH not in cu and not cu.startswith(DAU_SINH_HO_SO):
                 moi = dich.with_name(dich.stem + ".tony-agents-moi" + dich.suffix)
                 self.canh_bao.append(f"{dich} đã có và không do kit sinh ra: ghi bản mới ở {moi}, anh tự gộp")
                 dich = moi

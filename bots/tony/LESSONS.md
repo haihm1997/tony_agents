@@ -13,3 +13,4 @@ Không ghi dữ liệu dự án vào đây: thay tên người, mã Jira, tenant
 | 03/12/2026 | Lệnh kiểm báo thiếu ui-ux-pro-max dù đã cài | Skill ngoài có thể cài dạng skill lẻ hoặc plugin; lệnh kiểm phải nhận cả hai | kit/cai_dat.py (PR #7) | BH-003 |
 | 03/12/2026 | Lệnh cài cảnh báo model thừa | Không cảnh báo khi .claude/settings.json đã ghi đúng model | kit/cai_dat.py (bản 1.0, PR #10) | BH-004 |
 | 03/12/2026 | Máy chưa kéo bản mới, chạy theo hướng dẫn cũ | Máy dự án phải tự biết mình lệch bản kit | VERSION, kit/cap_nhat.py, hook nhắc, luật chung 14 (PR #10) | BH-005 |
+| 09/12/2026 | Sửa hồ sơ gốc rồi cài lại, bản hồ sơ cắt của bot không đổi | File kit sinh ra ở định dạng mới (yaml) phải có dấu sinh mà lệnh cài nhận ra; thêm loại file sinh thì thêm test "cài lại sau khi nguồn đổi" | kit/cai_dat.py, tests/test_kit.py (bản 1.6) | BH-011 |

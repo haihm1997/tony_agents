@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -225,6 +226,24 @@ class TestCaiDat(CoRepoGia):
         im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
         self.assertEqual((self.tam / "phase0" / "CLAUDE.md").read_text(encoding="utf-8"), "file anh tự viết")
         self.assertTrue((self.tam / "phase0" / "CLAUDE.tony-agents-moi.md").is_file())
+
+    def test_ho_so_cat_ghi_de_khi_ho_so_goc_doi(self):
+        """BH: hồ sơ gốc đổi thì bản cắt theo bot phải được ghi đè, không ghi sang .tony-agents-moi.yaml."""
+        hs, home = self.ho_so(), self.tam / "home"
+        im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        thu_muc = home / ".claude/tony-agents/du-an-gia/ho-so"
+        ban_cat = thu_muc / "vision.yaml"
+        self.assertTrue(ban_cat.read_text(encoding="utf-8").startswith(cai_dat.DAU_SINH_HO_SO))
+        hs.write_text(hs.read_text(encoding="utf-8").replace("sprint/2", "sprint/12345"), encoding="utf-8")
+        rc, ra = im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertIn("12345", ban_cat.read_text(encoding="utf-8"))
+        self.assertFalse(list(thu_muc.glob("*.tony-agents-moi*")), ra)
+        self.assertNotIn("ho-so/vision.yaml đã có và không do kit sinh ra", ra)
+        # file anh tự viết ở đúng chỗ đó thì vẫn không bị ghi đè
+        ban_cat.write_text("du_an: anh-tu-viet\n", encoding="utf-8")
+        im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home), "--that"])
+        self.assertEqual(ban_cat.read_text(encoding="utf-8"), "du_an: anh-tu-viet\n")
+        self.assertTrue((thu_muc / "vision.tony-agents-moi.yaml").is_file())
 
     def test_kiem_ho_so(self):
         rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(self.ho_so())])
@@ -1164,7 +1183,8 @@ class TestCapNhat(unittest.TestCase):
         nguon = self.tam / "nguon"
         shutil.copytree(GOC, nguon, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc", "CLAUDE.local.md"))
         git(nguon, "init", "-q", "-b", "main")
-        git(nguon, "add", "-A")
+        # bỏ gitignore toàn máy: máy nào ignore CLAUDE.md, AGENTS.md thì repo giả thiếu mẫu bot
+        git(nguon, "-c", f"core.excludesFile={os.devnull}", "add", "-A")
         git(nguon, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "goc")
         self.origin = self.tam / "origin.git"
         subprocess.run(["git", "clone", "-q", "--bare", str(nguon), str(self.origin)], check=True)
