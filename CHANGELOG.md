@@ -13,6 +13,17 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.6 — 09/12/2026
+
+Sửa lỗi lệnh cài không ghi đè bản hồ sơ cắt theo bot (gặp khi cập nhật máy cá nhân lên 1.5, 09/12/2026).
+
+- `kit/cai_dat.py`: bản hồ sơ cắt (`~/.claude/tony-agents/<du_an>/ho-so/<bot>.yaml`, kit 1.4) mang dấu sinh dạng ghi chú yaml, nhưng lệnh cài chỉ nhận dấu dạng ghi chú HTML. Hồ sơ gốc đổi rồi cài lại thì bản mới bị ghi sang `<bot>.tony-agents-moi.yaml` và bot vẫn đọc bản cũ (quyền, model, thư mục cũ). Nay lệnh cài nhận cả dấu yaml (`DAU_SINH_HO_SO`) và ghi đè; file anh tự viết ở đó vẫn được giữ như trước.
+- `tests/test_kit.py`: test của `cap_nhat.py` bỏ qua gitignore toàn máy khi dựng repo giả (máy ignore `CLAUDE.md`, `AGENTS.md` làm hai test đỏ dù kit không lỗi).
+
+- **Hồ sơ:** không đổi.
+- **Mở chat mới:** không bot nào (CLAUDE.md và skill không đổi); bot nào có bản hồ sơ cắt vừa được ghi lại thì mở chat mới.
+- **Anh làm tay:** máy đã sửa hồ sơ gốc từ sau khi lên 1.4: chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that`, rồi xoá các file `*.tony-agents-moi.yaml` còn sót trong `~/.claude/tony-agents/<du_an>/ho-so/`.
+
 ## 1.5 — 08/12/2026
 
 Ngưỡng ngữ cảnh mỗi phiên theo model (anh chốt 08/12/2026, theo bản research `2026-12-08_nguong-phien_v0.1.md`).
