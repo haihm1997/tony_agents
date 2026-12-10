@@ -30,6 +30,15 @@ quyen_jarvis:
   tu_chon_viec_tiep: false  # true: Jarvis tự chọn việc kế tiếp trong kế hoạch anh đã giao
   mo_phien: true          # kit 1.4: Jarvis tự mở phiên mới cho bot theo luật chung 18 (skill jarvis-mo-phien); false: chỉ nhắc anh
 
+# Quyền tự duyệt của bot (kit 1.7, anh chốt 10/12/2026): việc trong folder dự án bot tự làm, không hỏi anh;
+# ra ngoài folder dự án, đọc file bí mật (~/.ssh, ~/.aws, keychain, .env), git push, tên miền lạ thì vẫn hỏi.
+# Folder dự án = thu_muc.phase0, bàn giao, bài học, repo PRISM, thư mục từng bot đang bật, prototype.thu_muc,
+# cộng thu_muc_them. Repo kit và thư mục hồ sơ: bot chỉ đọc.
+quyen:
+  che_do: tu_dong         # tu_dong (macOS/Linux = sandbox, Windows = danh_sach) | sandbox | danh_sach | tat
+  thu_muc_them: []        # folder khác anh muốn tính là folder dự án, đường dẫn tuyệt đối
+  mang_cho_phep: [registry.npmjs.org, cdn.jsdelivr.net, unpkg.com, cdnjs.cloudflare.com, fonts.googleapis.com, fonts.gstatic.com]
+
 # Đường dẫn tuyệt đối trên máy chạy dự án
 thu_muc:
   phase0: ""              # nơi Vision làm việc (không phải repo), ví dụ ...\OneID-phase0

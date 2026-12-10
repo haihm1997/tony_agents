@@ -93,7 +93,7 @@ def tim_nha_bot(thu_muc_bots: Path, ten: str) -> Path | None:
     return None
 
 
-def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None) -> int:
+def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_so: Path | None = None) -> int:
     ds = cai_dat.lay(hs, "orca_bot", []) or []
     if not isinstance(ds, list):
         print("orca_bot trong hồ sơ phải là danh sách, ví dụ: [jarvis, friday]")
@@ -124,6 +124,10 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None) -> 
                            "rồi chạy lại lệnh này.")
             continue
         nha_da_ghi.append(nha.resolve().as_posix())
+        if bot != "friday" and cai_dat.che_do_quyen(hs) != "tat":
+            # kit 1.7: phiên Orca Bot chạy trong nhà bot, ngoài folder dự án: cấp quyền tự duyệt folder dự án
+            buoc.append(cai_dat.ghi_quyen(hs, ho_so, home or Path.home(),
+                                          nha / ".claude" / "settings.local.json", that))
         dich = nha / "SOUL.md"
         cu = dich.read_text(encoding="utf-8") if dich.is_file() else ""
         if cu == soul:
@@ -163,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="thư mục chứa nhà các Orca Bot (mặc định ~/.orca/bots)")
     ap.add_argument("--home", type=Path, default=Path.home(), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
-    return chay(cai_dat.doc_ho_so(a.ho_so), a.thu_muc_bots.expanduser(), a.that, a.home)
+    return chay(cai_dat.doc_ho_so(a.ho_so), a.thu_muc_bots.expanduser(), a.that, a.home, a.ho_so)
 
 
 if __name__ == "__main__":

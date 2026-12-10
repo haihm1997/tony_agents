@@ -1640,3 +1640,114 @@ class TestNguongPhien(unittest.TestCase):
         self.assertEqual(cai_dat.nguong_phien(hs, "happy_hogan"), (200, 300))
         self.assertEqual(cai_dat.nguong_phien(hs, "friday"), (100, 128))
         self.assertIn("200 nghìn", cai_dat.mo_ta_nguong(hs, "vision"))
+
+
+quyen = nap("quyen", GOC / "kit/quyen.py")
+
+
+class TestQuyenTuDuyet(unittest.TestCase):
+    """Kit 1.7 (anh chốt 10/12/2026): trong folder dự án bot tự duyệt, ra ngoài hay đụng bí mật mới hỏi anh."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+        self.p0 = self.tam / "phase0"
+        self.p0.mkdir()
+        self.home = self.tam / "home"
+        self.hs = self.tam / "ho-so" / "du-an-gia.yaml"
+        self.hs.parent.mkdir()
+        self.viet_ho_so("")
+
+    def viet_ho_so(self, them: str):
+        self.hs.write_text(
+            "du_an: du-an-gia\nten_hien_thi: Dự án giả\nco_prism: false\n"
+            f"thu_muc:\n  phase0: '{self.p0.as_posix()}'\n"
+            "bot_bat:\n  jarvis: true\n  dum_e: true\n  karen: true\n  friday: true\n"
+            "orca_bot: [jarvis]\n" + them, encoding="utf-8")
+
+    def cai(self):
+        return im_lang(cai_dat.main, ["cai", "--ho-so", str(self.hs), "--home", str(self.home), "--that"])
+
+    def doc(self, p: Path) -> dict:
+        return json.loads(p.read_text(encoding="utf-8"))
+
+    def test_folder_du_an_khong_co_repo_kit(self):
+        hs = cai_dat.doc_ho_so(self.hs)
+        ds = [p.as_posix() for p in cai_dat.thu_muc_du_an(hs)]
+        for p in (self.p0, self.p0 / "_ban-giao", self.tam / "du-an-gia-bai-hoc", self.tam / "du-an-gia-jarvis",
+                  self.tam / "du-an-gia-dum-e-prototype-builder"):
+            self.assertIn(p.as_posix(), ds)
+        self.assertNotIn(cai_dat.KIT.as_posix(), ds)
+
+    @unittest.skipIf(sys.platform.startswith("win"), "Windows tự lùi về danh_sach")
+    def test_cai_ghi_quyen_sandbox_cho_bot(self):
+        rc, ra = self.cai()
+        self.assertEqual(rc, 0, ra)
+        cfg = self.doc(self.tam / "du-an-gia-dum-e-prototype-builder/.claude/settings.local.json")
+        perm = cfg["permissions"]
+        self.assertEqual(perm["defaultMode"], "acceptEdits")
+        self.assertIn(self.p0.resolve().as_posix(), perm["additionalDirectories"])
+        self.assertIn((self.tam / "du-an-gia-jarvis").resolve().as_posix(), perm["additionalDirectories"])
+        self.assertNotIn(cai_dat.KIT.as_posix(), perm["additionalDirectories"])
+        self.assertIn(f"Read({quyen.tuyet_doi(cai_dat.KIT)}/**)", perm["allow"])      # repo kit: chỉ đọc
+        self.assertIn("Bash(orca *)", perm["allow"])
+        self.assertIn("Bash(git push *)", perm["ask"])
+        self.assertIn("Read(~/.ssh/**)", perm["deny"])
+        self.assertTrue(cfg["sandbox"]["enabled"] and cfg["sandbox"]["autoAllowBashIfSandboxed"])
+        self.assertIn("orca *", cfg["sandbox"]["excludedCommands"])
+        self.assertIn("~/.ssh", cfg["sandbox"]["filesystem"]["denyRead"])
+        self.assertTrue(perm["allow"][0].startswith("Read(//"))
+        # Vision: quyền ở settings.local.json, model vẫn ở settings.json
+        self.assertTrue((self.p0 / ".claude/settings.local.json").is_file())
+        self.assertEqual(self.doc(self.p0 / ".claude/settings.json")["model"], "opus")
+        # Friday chạy Gemini: không ghi
+        self.assertFalse((self.tam / "du-an-gia-friday/.claude/settings.local.json").exists())
+        # chạy lại: không đổi gì
+        _, ra = self.cai()
+        self.assertIn("quyền tự duyệt đã có", ra)
+
+    def test_gop_giu_rule_cua_anh_va_sao_luu(self):
+        f = self.tam / "s.json"
+        f.write_text(json.dumps({"model": "opus", "permissions": {"allow": ["Bash(make *)"], "defaultMode": "auto"},
+                                 "hooks": {"x": 1}}), encoding="utf-8")
+        khoi = quyen.khoi_quyen("sandbox", [self.p0], [cai_dat.KIT], ["orca *"], ["a.com"])
+        bao = quyen.gop(f, khoi, True)
+        self.assertIn("giữ defaultMode 'auto'", bao)
+        cfg = self.doc(f)
+        self.assertEqual(cfg["model"], "opus")
+        self.assertEqual(cfg["hooks"], {"x": 1})
+        self.assertEqual(cfg["permissions"]["allow"][0], "Bash(make *)")
+        self.assertIn("Bash(orca *)", cfg["permissions"]["allow"])
+        self.assertTrue((self.tam / "s.json.truoc-tony-agents").is_file())
+        self.assertIn("giữ nguyên", quyen.gop(f, khoi, True))
+        f.write_text("{hỏng", encoding="utf-8")
+        self.assertTrue(quyen.gop(f, khoi, True).startswith("CẢNH BÁO"))
+
+    def test_che_do_danh_sach_va_tat(self):
+        khoi = quyen.khoi_quyen("danh_sach", [self.p0], [], ["orca *"], [])
+        self.assertNotIn("sandbox", khoi)
+        self.assertIn("Bash(npm *)", khoi["permissions"]["allow"])
+        self.viet_ho_so("quyen:\n  che_do: tat\n")
+        self.cai()
+        self.assertFalse((self.tam / "du-an-gia-jarvis/.claude/settings.local.json").exists())
+        self.viet_ho_so("quyen:\n  che_do: lung_tung\n")
+        rc, ra = im_lang(cai_dat.main, ["kiem", "--ho-so", str(self.hs)])
+        self.assertIn("lung_tung", ra)
+
+    def test_orca_bot_nha_duoc_cap_quyen(self):
+        self.cai()
+        nha = self.tam / "orca-bots" / "jarvis"
+        nha.mkdir(parents=True)
+        (nha / "bot.json").write_text(json.dumps({"id": "jarvis", "name": "Jarvis"}), encoding="utf-8")
+        rc, ra = im_lang(orca_bot.main, ["--ho-so", str(self.hs), "--thu-muc-bots", str(self.tam / "orca-bots"),
+                                         "--home", str(self.home), "--that"])
+        self.assertEqual(rc, 0, ra)
+        cfg = self.doc(nha / ".claude/settings.local.json")
+        self.assertIn((self.tam / "du-an-gia-jarvis").resolve().as_posix(), cfg["permissions"]["additionalDirectories"])
+        self.assertIn(f"Read({quyen.tuyet_doi(self.hs)})", cfg["permissions"]["allow"])
+        self.assertNotIn(f"Read({quyen.tuyet_doi(self.hs.parent)}/**)", cfg["permissions"]["allow"])
+
+    def test_mau_ho_so_co_khoi_quyen(self):
+        hs = cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml")
+        self.assertEqual(cai_dat.lay(hs, "quyen.che_do"), "tu_dong")
+        self.assertIn("registry.npmjs.org", cai_dat.lay(hs, "quyen.mang_cho_phep"))

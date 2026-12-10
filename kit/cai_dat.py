@@ -25,6 +25,8 @@ Hai lệnh:
           chỉ `ban-giao-bot` và skill của Bot PRISM (worker mở trong worktree repo PRISM) ở ~/.claude/skills/. Skill
           kit cũ còn ở ~/.claude/skills/ thì gỡ. Bot ở mục Bots của Orca nhận skill qua kit/orca_bot.py.
         - Kit 1.4: hồ sơ cắt theo bot ở ~/.claude/tony-agents/<du_an>/ho-so/<bot>.yaml, chỉ các khối bot đó dùng.
+        - Kit 1.7: ghi quyền tự duyệt vào .claude/settings.local.json ở thư mục phiên của mỗi bot (kit/quyen.py):
+          trong folder dự án bot tự sửa file và chạy lệnh (sandbox), ra ngoài hay đụng file bí mật thì hỏi anh.
         - Tạo thư mục bàn giao và thư mục bài học (thu_muc.bai_hoc, ngoài repo lõi).
         - Ghi dấu đã cài ~/.claude/tony-agents/<du_an>/da-cai.json (phiên bản kit, commit, thư mục bot) và thêm
           hook SessionStart "phien_ban.py nhac" vào ~/.claude/settings.json (giữ nguyên mọi thứ khác, sao lưu một lần
@@ -51,6 +53,7 @@ KIT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import migrate_ho_so  # noqa: E402
 import phien_ban  # noqa: E402
+import quyen  # noqa: E402
 DAU_SINH = "<!-- sinh bởi tony_agents/kit/cai_dat.py; sửa mẫu trong repo lõi rồi chạy lại lệnh cài -->"
 # dòng đầu bản hồ sơ cắt theo bot (yaml không dùng được ghi chú HTML của DAU_SINH)
 DAU_SINH_HO_SO = "# sinh bởi tony_agents/kit/cai_dat.py"
@@ -334,6 +337,60 @@ def thu_muc_ban_giao(hs: dict) -> Path:
     return Path(bg) if bg else Path(lay(hs, "thu_muc.phase0")) / "_ban-giao"
 
 
+# ---------------------------------------------------------------- quyền tự duyệt (kit 1.7)
+
+def che_do_quyen(hs: dict) -> str:
+    """sandbox | danh_sach | tat (hồ sơ: quyen.che_do, mặc định tu_dong = sandbox, Windows thì danh_sach)."""
+    return quyen.chon_che_do(str(lay(hs, "quyen.che_do", "tu_dong") or "tu_dong"))
+
+
+def thu_muc_du_an(hs: dict) -> list[Path]:
+    """Folder dự án: nơi bot được tự đọc, sửa, chạy lệnh không hỏi anh (anh chốt 10/12/2026).
+    Repo kit không nằm trong đây: bot chỉ đọc (trừ Tony, vốn chạy trong repo kit)."""
+    ds = [Path(str(lay(hs, "thu_muc.phase0"))), thu_muc_ban_giao(hs), thu_muc_bai_hoc(hs)]
+    if lay(hs, "co_prism", False) and str(lay(hs, "thu_muc.repo_prism")).strip():
+        ds.append(Path(str(lay(hs, "thu_muc.repo_prism"))))
+    ds += [thu_muc_bot(hs, b) for b in BOT_RIENG if bot_bat(hs, b)]
+    if str(lay(hs, "prototype.thu_muc")).strip():
+        ds.append(Path(str(lay(hs, "prototype.thu_muc"))))
+    them = lay(hs, "quyen.thu_muc_them", []) or []
+    ds += [Path(str(x)) for x in them] if isinstance(them, list) else []
+    ra, thay = [], set()
+    for p in ds:
+        k = p.expanduser().resolve().as_posix()
+        if k not in thay:
+            thay.add(k)
+            ra.append(p)
+    return ra
+
+
+def thu_muc_chi_doc(hs: dict, ho_so: Path | None, home: Path) -> list[Path]:
+    ds = [KIT, home / ".claude" / "tony-agents" / str(lay(hs, "du_an"))]
+    return ds
+
+
+def lenh_ngoai_sandbox() -> list[str]:
+    """Lệnh nói chuyện với ứng dụng Orca: chạy ngoài sandbox, được cho phép sẵn."""
+    mo = (KIT / "kit" / "mo_phien.py").as_posix()
+    return ["orca *", f"python3 {mo} *", f"python {mo} *"]
+
+
+def ghi_quyen(hs: dict, ho_so: Path | None, home: Path, settings: Path, that: bool) -> str:
+    che_do = che_do_quyen(hs)
+    mang = lay(hs, "quyen.mang_cho_phep", None)
+    mang = [str(x) for x in mang] if isinstance(mang, list) else quyen.MANG_MAC_DINH
+    khoi = quyen.khoi_quyen(che_do, thu_muc_du_an(hs), thu_muc_chi_doc(hs, ho_so, home), lenh_ngoai_sandbox(), mang)
+    if ho_so is not None:     # chỉ file hồ sơ, không cả thư mục chứa nó (có thể là thư mục chung nhiều dự án)
+        khoi["permissions"]["allow"].insert(0, f"Read({quyen.tuyet_doi(ho_so)})")
+    return quyen.gop(settings, khoi, that)
+
+
+def file_quyen(hs: dict, bot: str) -> Path | None:
+    if bot == "friday" and friday_agent(hs) != "claude":
+        return None
+    return thu_muc_lam_viec(hs, bot) / ".claude" / "settings.local.json"
+
+
 # ---------------------------------------------------------------- kiem
 
 def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
@@ -474,6 +531,16 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
     if bot_bat(hs, "tony"):
         tm = thu_muc_bot(hs, "tony")
         ghi("Tony: thư mục là repo lõi (git, có bots/)", ((tm / ".git").exists() and (tm / "bots").is_dir()) or None, str(tm))
+
+    try:
+        cd = che_do_quyen(hs)
+        mo_ta = {"sandbox": "sandbox: lệnh Bash tự chạy, chỉ ghi được trong folder dự án",
+                 "danh_sach": "danh sách lệnh cho phép (không có sandbox, ví dụ Windows)",
+                 "tat": "tắt: kit không ghi quyền, bot hỏi anh như Claude Code mặc định"}[cd]
+        ghi("Quyền tự duyệt (kit 1.7)", None if cd == "tat" else True,
+            f"{mo_ta}; {len(thu_muc_du_an(hs))} folder dự án")
+    except ValueError as e:
+        ghi("Quyền tự duyệt (kit 1.7)", False, str(e))
 
     for bot in BOT:
         if not bot_bat(hs, bot):
@@ -708,6 +775,11 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
     if not du_an or not str(lay(hs, "thu_muc.phase0")).strip():
         print("Hồ sơ thiếu du_an hoặc thu_muc.phase0. Chạy lệnh 'kiem' trước.")
         return 1
+    try:
+        che_do_quyen(hs)
+    except ValueError as e:
+        print(f"Hồ sơ lỗi: {e}")
+        return 1
     if bot_bat(hs, "vision"):
         kh.ghi_file(Path(str(lay(hs, "thu_muc.phase0"))) / "CLAUDE.md",
                     sinh_tu_mau(KIT / "bots" / "vision" / "CLAUDE.md", hs, ho_so, "vision", home))
@@ -766,6 +838,18 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
             kh.canh_bao.append(f"Model {bot}: {ghi_chu}")
         if bot == "bot_prism":
             kh.them_exclude(Path(str(lay(hs, "thu_muc.repo_prism"))), ".claude/settings.local.json")
+
+    # quyền tự duyệt trong folder dự án (kit 1.7, anh chốt 10/12/2026)
+    if che_do_quyen(hs) != "tat":
+        for bot in BOT:
+            f = file_quyen(hs, bot) if bot_bat(hs, bot) else None
+            if f is None:
+                continue
+            bao = ghi_quyen(hs, ho_so, home, f, that)
+            (kh.canh_bao if bao.startswith("CẢNH BÁO") else kh.buoc).append(bao.removeprefix("CẢNH BÁO "))
+            if (f.parent.parent / ".git").exists():
+                kh.them_exclude(f.parent.parent, ".claude/settings.local.json")
+                kh.them_exclude(f.parent.parent, ".claude/*.truoc-tony-agents")
 
     # hồ sơ cắt theo bot (kit 1.4)
     for bot in BOT:
