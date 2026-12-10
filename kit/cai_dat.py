@@ -372,14 +372,23 @@ def thu_muc_chi_doc(hs: dict, ho_so: Path | None, home: Path) -> list[Path]:
 def lenh_ngoai_sandbox() -> list[str]:
     """Lệnh nói chuyện với ứng dụng Orca: chạy ngoài sandbox, được cho phép sẵn."""
     mo = (KIT / "kit" / "mo_phien.py").as_posix()
-    return ["orca *", f"python3 {mo} *", f"python {mo} *"]
+    return ["orca *", "orca-ide *", "orca-dev *", f"python3 {mo} *", f"python {mo} *"]
 
 
-def ghi_quyen(hs: dict, ho_so: Path | None, home: Path, settings: Path, that: bool) -> str:
+def bot_auto_mode(hs: dict) -> list[str]:
+    """Bot chạy auto mode của Claude Code (anh chốt 10/12/2026: chỉ Jarvis)."""
+    ds = lay(hs, "quyen.auto_mode", None)
+    return [str(x) for x in ds] if isinstance(ds, list) else ["jarvis"]
+
+
+def ghi_quyen(hs: dict, ho_so: Path | None, home: Path, settings: Path, that: bool, bot: str = "") -> str:
     che_do = che_do_quyen(hs)
     mang = lay(hs, "quyen.mang_cho_phep", None)
     mang = [str(x) for x in mang] if isinstance(mang, list) else quyen.MANG_MAC_DINH
-    khoi = quyen.khoi_quyen(che_do, thu_muc_du_an(hs), thu_muc_chi_doc(hs, ho_so, home), lenh_ngoai_sandbox(), mang)
+    py = Path(sys.executable).as_posix()
+    hook = f'"{py}" "{(KIT / "kit" / "hook_quyen.py").as_posix()}"'
+    khoi = quyen.khoi_quyen(che_do, thu_muc_du_an(hs), thu_muc_chi_doc(hs, ho_so, home), lenh_ngoai_sandbox(), mang,
+                            hook, auto=bot in bot_auto_mode(hs))
     if ho_so is not None:     # chỉ file hồ sơ, không cả thư mục chứa nó (có thể là thư mục chung nhiều dự án)
         khoi["permissions"]["allow"].insert(0, f"Read({quyen.tuyet_doi(ho_so)})")
     return quyen.gop(settings, khoi, that)
@@ -845,7 +854,7 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
             f = file_quyen(hs, bot) if bot_bat(hs, bot) else None
             if f is None:
                 continue
-            bao = ghi_quyen(hs, ho_so, home, f, that)
+            bao = ghi_quyen(hs, ho_so, home, f, that, bot)
             (kh.canh_bao if bao.startswith("CẢNH BÁO") else kh.buoc).append(bao.removeprefix("CẢNH BÁO "))
             if (f.parent.parent / ".git").exists():
                 kh.them_exclude(f.parent.parent, ".claude/settings.local.json")

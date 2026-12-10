@@ -127,7 +127,7 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
         if bot != "friday" and cai_dat.che_do_quyen(hs) != "tat":
             # kit 1.7: phiên Orca Bot chạy trong nhà bot, ngoài folder dự án: cấp quyền tự duyệt folder dự án
             buoc.append(cai_dat.ghi_quyen(hs, ho_so, home or Path.home(),
-                                          nha / ".claude" / "settings.local.json", that))
+                                          nha / ".claude" / "settings.local.json", that, bot))
         dich = nha / "SOUL.md"
         cu = dich.read_text(encoding="utf-8") if dich.is_file() else ""
         if cu == soul:
