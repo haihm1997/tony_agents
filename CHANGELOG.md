@@ -13,6 +13,21 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.7 — 10/12/2026
+
+Bot tự duyệt việc trong folder dự án, chỉ hỏi anh khi ra ngoài (anh chốt 10/12/2026, phương án A: sandbox). Trước đây Jarvis giao Dum-E sửa prototype phải bấm Allow nhiều lần, vì settings kit sinh chỉ có model, Jarvis chạy trong nhà Orca Bot nên mọi folder việc đều "bên ngoài", và Allow theo phiên mất khi Jarvis mở phiên mới.
+
+- `kit/quyen.py` (mới) và lệnh cài: ghi `.claude/settings.local.json` ở thư mục phiên của mỗi bot Claude (Vision ở Phase 0, bot riêng ở thư mục của bot, Tony ở repo kit; Friday chạy Gemini thì không). Nội dung: `defaultMode: acceptEdits`, `additionalDirectories` = folder dự án (Phase 0, bàn giao, bài học, repo PRISM, thư mục các bot đang bật, `prototype.thu_muc`, `quyen.thu_muc_them`), sandbox bật với `autoAllowBashIfSandboxed` (lệnh Bash chạy không hỏi, chỉ ghi được trong folder dự án), cho phép đọc repo kit, bản hồ sơ cắt và file hồ sơ, `orca` và `kit/mo_phien.py` chạy ngoài sandbox, chặn đọc file bí mật (`~/.ssh`, `~/.aws`, keychain, `.env`...), `git push` luôn hỏi, tên miền ngoài `quyen.mang_cho_phep` thì hỏi.
+- Gộp vào file đang có: giữ model và rule anh tự thêm, giữ `defaultMode` anh đã chọn nếu thoáng hơn (auto, bypass), sao lưu một lần ở `*.truoc-tony-agents`. Repo git thì thêm exclude.
+- `kit/orca_bot.py`: ghi cùng khối quyền vào `<nhà Orca Bot>/.claude/settings.local.json` (Jarvis, Pepper Potts, Foreign Minister).
+- Windows (không có sandbox): `che_do: tu_dong` lùi về danh sách lệnh cho phép (python, node, npm, npx, git add, git commit, mkdir, orca).
+- Luật chung 22: trong folder dự án thì tự làm, không xin phép bằng lời; bị sandbox chặn thì sửa để chạy trong folder trước; ra ngoài thì nói một dòng lệnh làm gì, vì sao.
+- `kiem` báo chế độ quyền và số folder dự án.
+
+- **Hồ sơ:** thêm khối `quyen` (có mặc định, không cần sửa): `che_do` (tu_dong | sandbox | danh_sach | tat), `thu_muc_them`, `mang_cho_phep`.
+- **Mở chat mới:** mọi bot (settings và luật chung đổi); Orca Bot bấm New chat.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that`. Lần đầu mở mỗi bot, Claude Code có thể hỏi tin cậy thư mục (trust): anh đồng ý một lần. Thử một phiếu Dum-E sửa prototype: không còn hỏi Bash trong folder dự án; lệnh nào vẫn hỏi thì gửi em tên lệnh.
+
 ## 1.6 — 09/12/2026
 
 Sửa lỗi lệnh cài không ghi đè bản hồ sơ cắt theo bot (gặp khi cập nhật máy cá nhân lên 1.5, 09/12/2026).
