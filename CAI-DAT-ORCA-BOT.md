@@ -51,6 +51,9 @@ Mục **Bots** ở thanh bên → **New bot**:
 | Identity | Câu lệnh ở bước 1 in ra | như trái | như trái | như trái |
 | Agent | Claude Code | Antigravity | Claude Code | Claude Code |
 | Model | Opus (từ bản 1.3) | mặc định | Sonnet | Opus |
+| Permission (quyền) | **Approve for me** (auto mode, từ bản 1.9) | mặc định | mặc định | mặc định |
+
+Quyền của Jarvis chọn ở Orca, không ở file settings: Claude Code bỏ qua `defaultMode: auto` trong `settings.local.json`, và chat của Orca tự truyền chế độ quyền của chat (kit 1.9). Bot đã có thì mở bot → chỗ chọn quyền → **Approve for me**; chat đang chạy thì đổi ở ô chọn quyền cạnh khung gõ. Lệnh `orca_bot.py` kiểm `bot.json` và nhắc nếu chưa đúng. Hồ sơ `quyen.auto_mode: []` thì giữ mặc định.
 
 Bấm **Create**. Bot chạy lượt đầu và có thể tự viết SOUL.md từ câu Identity; bước 3 thay bằng bản của kit.
 

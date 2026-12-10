@@ -372,11 +372,14 @@ def thu_muc_chi_doc(hs: dict, ho_so: Path | None, home: Path) -> list[Path]:
 def lenh_ngoai_sandbox() -> list[str]:
     """Lệnh nói chuyện với ứng dụng Orca: chạy ngoài sandbox, được cho phép sẵn."""
     mo = (KIT / "kit" / "mo_phien.py").as_posix()
-    return ["orca *", "orca-ide *", "orca-dev *", f"python3 {mo} *", f"python {mo} *"]
+    boc = (KIT / "kit" / "orca_gui.py").as_posix()     # kit 1.9: lệnh bọc mọi lần gọi Orca
+    return ["orca *", "orca-ide *", "orca-dev *", f"python3 {mo} *", f"python {mo} *",
+            f"python3 {boc} *", f"python {boc} *", f"py {boc} *"]
 
 
 def bot_auto_mode(hs: dict) -> list[str]:
-    """Bot chạy auto mode của Claude Code (anh chốt 10/12/2026: chỉ Jarvis)."""
+    """Bot chạy auto mode của Claude Code (anh chốt 10/12/2026: chỉ Jarvis). Kit 1.9: chế độ này chọn trong Orca
+    (Bots → bot → Permission "Approve for me"), lệnh orca_bot.py kiểm và nhắc; kit không ghi defaultMode auto nữa."""
     ds = lay(hs, "quyen.auto_mode", None)
     return [str(x) for x in ds] if isinstance(ds, list) else ["jarvis"]
 
@@ -387,8 +390,9 @@ def ghi_quyen(hs: dict, ho_so: Path | None, home: Path, settings: Path, that: bo
     mang = [str(x) for x in mang] if isinstance(mang, list) else quyen.MANG_MAC_DINH
     py = Path(sys.executable).as_posix()
     hook = f'"{py}" "{(KIT / "kit" / "hook_quyen.py").as_posix()}"'
+    dem = f'{hook} --dem-hoi --bai-hoc "{thu_muc_bai_hoc(hs).as_posix()}" --bot {bot}' if bot else ""
     khoi = quyen.khoi_quyen(che_do, thu_muc_du_an(hs), thu_muc_chi_doc(hs, ho_so, home), lenh_ngoai_sandbox(), mang,
-                            hook, auto=bot in bot_auto_mode(hs))
+                            hook, dem)
     if ho_so is not None:     # chỉ file hồ sơ, không cả thư mục chứa nó (có thể là thư mục chung nhiều dự án)
         khoi["permissions"]["allow"].insert(0, f"Read({quyen.tuyet_doi(ho_so)})")
     return quyen.gop(settings, khoi, that)

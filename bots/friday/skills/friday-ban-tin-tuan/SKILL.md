@@ -59,4 +59,4 @@ Cập nhật `TRANG-THAI.md`: tuần, số mục, đường dẫn, "anh đã đ�
 
 ## Automation thứ Sáu
 
-Tạo trong Orca ở trạng thái tắt, chạy tay ổn 2 tuần rồi mới bật (lệnh mẫu ở CAI-DAT.md mục Đợt 4). Automation chạy bằng agent của Friday (`friday.agent`); cờ chọn agent kiểm bằng `orca skills get orca-cli`.
+Tạo trong Orca ở trạng thái tắt, chạy tay ổn 2 tuần rồi mới bật (lệnh mẫu ở CAI-DAT.md mục Đợt 4). Automation chạy bằng agent của Friday (`friday.agent`); cờ chọn agent kiểm bằng `python3 <kit>/kit/orca_gui.py huong-dan orca-cli`.

@@ -16,7 +16,7 @@ description: Jarvis giao từng bước trong KE-HOACH.md cho bot bằng phiếu
 
 1. Thư mục việc của Jarvis là `viec/<viec>/` trong thư mục Jarvis. Phiếu ghi ở đó, theo `ban-giao-bot`, loại `dieu-phoi`, `tu: jarvis`.
 2. Thân phiếu: yêu cầu của anh nguyên văn, đầu vào (đường dẫn), đầu ra mong đợi, hạn nếu anh nêu, "trả phiếu cho jarvis khi xong hoặc khi dừng ở cổng của anh".
-3. Gửi bằng `orca orchestration send --type handoff --to <handle của pane bot nhận>` (`--type handoff` để phiếu trả đánh thức em, nhất là khi em là Orca Bot; tên pane trong `ten_pane` của bảng định tuyến; tìm bot nhận theo mục **Tìm bot nhận** của `ban-giao-bot`, không đoán). `orca bot list` chỉ thấy bot ở mục Bots; Vision, Karen, Happy Hogan, Dum-E nằm trong Projects, tìm bằng `terminal list` hoặc `agent list`. Không tìm thấy pane thì báo anh mở pane, không đề xuất tạo bot mới hay chuyển việc sang thread claude.ai. Trước lệnh đầu của phiên chạy `orca skills get orchestration`.
+3. Gửi bằng `orca orchestration send --type handoff --to <handle của pane bot nhận>` (`--type handoff` để phiếu trả đánh thức em, nhất là khi em là Orca Bot; tên pane trong `ten_pane` của bảng định tuyến; tìm bot nhận theo mục **Tìm bot nhận** của `ban-giao-bot`, không đoán). `orca bot list` chỉ thấy bot ở mục Bots; Vision, Karen, Happy Hogan, Dum-E nằm trong Projects, tìm bằng `terminal list` hoặc `agent list`. Không tìm thấy pane thì báo anh mở pane, không đề xuất tạo bot mới hay chuyển việc sang thread claude.ai. Lệnh `orca X` trong skill này chạy qua lệnh bọc `python3 <kit>/kit/orca_gui.py X` (luật chung 22); trước lệnh đầu của phiên chạy `python3 <kit>/kit/orca_gui.py huong-dan orchestration`. Mỗi lần gọi Bash một việc: đọc lô hay phiếu của bot khác bằng Read, gửi bằng một lệnh bọc, ghi sổ bằng một lệnh `ghi_su_kien.py`.
 4. Cách B khi orchestration lỗi: đưa anh một dòng `<Tên pane>: làm phiếu <đường dẫn>` để dán.
 5. Ghi nhật ký bàn giao, cập nhật cột Trạng thái và Phiếu trong `KE-HOACH.md`.
 
@@ -52,7 +52,7 @@ Mục đích: bot nhận câu trả lời **một lần, đủ**, để không c
 
 ## Đóng việc
 
-Mọi bước xong: ghi "đóng lúc <giờ>" (giờ lấy bằng lệnh `date`, không gõ tay) vào `KE-HOACH.md`, chuyển dòng trong `TRANG-THAI.md` sang đã xong, báo anh đầu ra cuối cùng kèm bảng "bot đã tự quyết" (loại A, B, C) để anh soát lướt. Việc sau cần phiên mới cho bot nào (luật chung 18) thì mở theo skill `jarvis-mo-phien` trước khi giao; với bot ở mục Bots, việc mới gửi bằng `orca orchestration send --to bot:<tên> --chat new --subject "<việc>"` để nó chạy trong chat mới.
+Mọi bước xong: ghi "đóng lúc <giờ>" (giờ lấy bằng `python3 <kit>/kit/orca_gui.py gio`, không gõ tay) vào `KE-HOACH.md`, chuyển dòng trong `TRANG-THAI.md` sang đã xong, báo anh đầu ra cuối cùng kèm bảng "bot đã tự quyết" (loại A, B, C) để anh soát lướt. Việc sau cần phiên mới cho bot nào (luật chung 18) thì mở theo skill `jarvis-mo-phien` trước khi giao; với bot ở mục Bots, việc mới gửi bằng `orca orchestration send --to bot:<tên> --chat new --subject "<việc>"` để nó chạy trong chat mới.
 
 ## Không làm
 

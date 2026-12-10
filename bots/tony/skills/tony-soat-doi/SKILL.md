@@ -19,7 +19,7 @@ Script kiểm: mỗi `bots/<x>/` có CLAUDE.md (dòng đầu đúng dạng, có 
 |---|---|---|
 | Bot ôm quá nhiều việc? | Bảng "Việc của em" trên 6 dòng; bot đổi vai trong một phiên; anh hay nói "không phải việc của em" | Tách skill sang bot khác, hoặc tách bot (như Vision tách A3, A5 khi ngữ cảnh loãng) |
 | Luật xung đột? | Hai CLAUDE.md quy định khác nhau cho cùng một file, cùng một hệ thống ngoài; hai bot cùng ghi một chỗ | Một chủ duy nhất cho mỗi chỗ ghi (Karen ghi Notion, Foreign Minister đăng Jira, Bot PRISM chạy git) |
-| Automation quá dày? | Hai automation trùng giờ trên cùng bot; quét nhiều hơn số lần anh đọc kết quả | Giãn nhịp, gộp job (đọc danh sách bằng lệnh trong `orca skills get orca-cli`, chỉ đọc) |
+| Automation quá dày? | Hai automation trùng giờ trên cùng bot; quét nhiều hơn số lần anh đọc kết quả | Giãn nhịp, gộp job (đọc danh sách bằng lệnh trong `python3 <kit>/kit/orca_gui.py huong-dan orca-cli`, chỉ đọc) |
 | Cổng bị lách? | Phiếu có "anh đã duyệt" nhưng không dẫn câu của anh | Thêm bước kiểm vào `ban-giao-bot` |
 | Bài học treo? | `gom_bai_hoc.py` báo nhiều dòng chưa thành luật | Chạy `tony-ra-bai-hoc` |
 

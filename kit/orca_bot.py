@@ -93,6 +93,26 @@ def tim_nha_bot(thu_muc_bots: Path, ten: str) -> Path | None:
     return None
 
 
+TEN_CHE_DO_ORCA = {"ask": "Ask for approval", "accept-edits": "Accept edits", "auto": "Approve for me",
+                   "full-access": "Full access"}
+
+
+def kiem_che_do_quyen(hs: dict, bot: str, nha: Path) -> str | None:
+    """Kit 1.9: auto mode của Orca Bot chọn trong Orca (bot.json → permissionMode), không phải settings.local.json.
+    Trả câu nhắc anh khi bot nằm trong quyen.auto_mode mà Orca chưa đặt "Approve for me"; None khi đã đúng."""
+    if bot not in cai_dat.bot_auto_mode(hs) or bot == "friday":
+        return None
+    try:
+        che_do = json.loads((nha / "bot.json").read_text(encoding="utf-8")).get("permissionMode")
+    except (OSError, ValueError, AttributeError):
+        che_do = None
+    if che_do == "auto":
+        return None
+    dang = TEN_CHE_DO_ORCA.get(str(che_do), "mặc định của chat (thường là Ask for approval)")
+    return (f"{ten_hien_thi(bot)}: Orca đang để quyền '{dang}'. Mở Bots → {ten_hien_thi(bot)} → chỗ chọn quyền "
+            "(Permission) → chọn 'Approve for me' (auto mode). Chat đang chạy thì đổi ở ô chọn quyền cạnh khung gõ.")
+
+
 def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_so: Path | None = None) -> int:
     ds = cai_dat.lay(hs, "orca_bot", []) or []
     if not isinstance(ds, list):
@@ -124,6 +144,9 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
                            "rồi chạy lại lệnh này.")
             continue
         nha_da_ghi.append(nha.resolve().as_posix())
+        nhac = kiem_che_do_quyen(hs, bot, nha)
+        if nhac:
+            can_anh.append(nhac)
         if bot != "friday" and cai_dat.che_do_quyen(hs) != "tat":
             # kit 1.7: phiên Orca Bot chạy trong nhà bot, ngoài folder dự án: cấp quyền tự duyệt folder dự án
             buoc.append(cai_dat.ghi_quyen(hs, ho_so, home or Path.home(),

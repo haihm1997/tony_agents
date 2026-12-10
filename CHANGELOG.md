@@ -13,6 +13,20 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.9 — 10/12/2026
+
+Jarvis vẫn hỏi quyền liên tục, đứt automation (anh gửi ảnh 10/12/2026 22:25, máy đang ở 1.6). Gốc rễ (thread "Tìm gốc rễ Jarvis hỏi quyền liên tục"): kit 1.0–1.6 không cấp quyền nào; kit 1.3 cho Jarvis duyệt thay, tự quyết, lấy giờ bằng `date`, kit 1.4 cho Jarvis tự mở phiên, nên Jarvis tự chạy nhiều lệnh hơn hẳn. Lệnh đó viết theo skill của Orca (`O="${ORCA_CLI_COMMAND:-orca}"; T=$(date ...); $O orchestration send ...`), `cd` sang thư mục bot khác rồi ghép lệnh: không rule nào khớp, bấm Allow không nhớ được. Kiểm thêm: hook 1.8 bỏ qua lệnh có `$(...)` (đúng lệnh trong ảnh), và `defaultMode: auto` 1.8 ghi ở `settings.local.json` không có tác dụng (Claude Code chỉ nhận auto từ settings người dùng hay cờ khởi chạy; chat Orca tự truyền chế độ quyền).
+
+- `kit/orca_gui.py` (mới): lệnh bọc một dòng cho mọi lần gọi Orca, `python3 <kit>/kit/orca_gui.py <tham số như orca>`. Tự chọn file chạy Orca theo thứ tự của Orca, thay `{GIO}`/`{NGAY}`, đọc `--body-file` thành `--body` (chặn file bí mật), `huong-dan <skill>` chạy `skills get` rồi viết lại `$O`/`ORCA` thành lệnh bọc, `gio` in giờ. Lệnh cài thêm `Bash(python3|python|py <kit>/kit/orca_gui.py *)` vào allow và lệnh chạy ngoài sandbox: một rule khớp mọi lần, cả máy công ty Windows.
+- Skill và luật: luật chung 22, `ban-giao-bot`, `so-su-kien`, `jarvis-dieu-phoi`, `jarvis-mo-phien`, CLAUDE.md và SOUL.md của Jarvis, skill Foreign Minister, Vision, Tony, Friday đổi sang lệnh bọc; không chạy `orca skills get` trực tiếp nữa; một lệnh Bash một việc, không gán biến, không `$(...)`, đọc file bot khác bằng Read, không `cd` rồi ghép. Sổ sự kiện bỏ `--luc` (script tự lấy giờ).
+- `kit/hook_quyen.py`: tự duyệt thêm lệnh bọc của chính kit, `$(date ...)`, gán biến bằng chữ thường, `cd` vào thư mục đang làm việc hay `additionalDirectories`. Test hồi quy bằng đúng lệnh trong ảnh anh gửi.
+- Auto mode của Jarvis: kit không ghi `defaultMode: auto` nữa (bản 1.8 ghi rồi thì lệnh cài trả về `acceptEdits`). Anh chọn **Approve for me** cho Jarvis trong Orca; `orca_bot.py` đọc `bot.json` và nhắc nếu chưa đúng. CAI-DAT-ORCA-BOT.md thêm dòng Permission.
+- Đo: hook PermissionRequest của kit ghi `do hoi-quyen` vào sổ sự kiện mỗi lần Claude Code hỏi anh (không quyết thay anh). Sổ tuần của Karen thêm mục 6 "Hỏi quyền anh" theo bot, so tuần trước, kèm lệnh hay bị hỏi.
+
+- **Hồ sơ:** không đổi.
+- **Mở chat mới:** mọi bot (luật chung, skill đổi); Orca Bot bấm New chat.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` (máy đang 1.6 lên thẳng 1.9), rồi `python3 kit/orca_bot.py --ho-so <hồ sơ> --that`. Trong Orca chọn quyền **Approve for me** cho Jarvis (mục Bots), chat đang chạy thì đổi ở ô chọn quyền cạnh khung gõ.
+
 ## 1.8 — 10/12/2026
 
 Sau 1.7 Jarvis vẫn hỏi quyền khi gọi Orca (ảnh anh gửi 10/12/2026). Nguyên nhân: skill orchestration của Orca dạy bot gọi CLI qua biến, `O="${ORCA_CLI_COMMAND:-orca}"; $O orchestration --help 2>&1 | head -40`. Lệnh bắt đầu bằng biến nên rule `Bash(orca *)` và `sandbox.excludedCommands` không khớp: lệnh chạy trong sandbox, không gọi được ứng dụng Orca, bot chạy lại ngoài sandbox và Claude Code hỏi anh.
