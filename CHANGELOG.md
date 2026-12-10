@@ -13,6 +13,19 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.8 — 10/12/2026
+
+Sau 1.7 Jarvis vẫn hỏi quyền khi gọi Orca (ảnh anh gửi 10/12/2026). Nguyên nhân: skill orchestration của Orca dạy bot gọi CLI qua biến, `O="${ORCA_CLI_COMMAND:-orca}"; $O orchestration --help 2>&1 | head -40`. Lệnh bắt đầu bằng biến nên rule `Bash(orca *)` và `sandbox.excludedCommands` không khớp: lệnh chạy trong sandbox, không gọi được ứng dụng Orca, bot chạy lại ngoài sandbox và Claude Code hỏi anh.
+
+- `kit/hook_quyen.py` (mới): hook PreToolUse cho Bash. Lệnh chỉ gồm gọi Orca (`orca`, `orca-ide`, `orca-dev`, đường dẫn tới chúng, `$ORCA_CLI_COMMAND`, hoặc biến gán bằng các giá trị đó) cộng lệnh xem chữ không đọc file (`head`, `grep`, `jq`, `echo`...) thì tự duyệt và chạy ngoài sandbox ngay. Có `$(...)`, dấu `` ` ``, ghi ra file, hay lệnh khác thì hook im lặng, Claude Code xử lý như thường. Rule chặn file bí mật và `git push` vẫn thắng hook.
+- Lệnh cài và `orca_bot.py` thêm hook này vào `.claude/settings.local.json` của mỗi bot và nhà Orca Bot (thay bản cũ, giữ hook anh tự thêm). Thêm `orca-ide *`, `orca-dev *` vào lệnh chạy ngoài sandbox.
+- Jarvis chạy auto mode (anh chốt 10/12/2026): `defaultMode: auto` trong settings của Jarvis (thư mục bot và nhà Orca Bot). Bộ phân loại của Claude Code tự duyệt việc thường, kể cả lệnh ngoài sandbox, chỉ hỏi việc rủi ro; rule chặn file bí mật và `git push` vẫn giữ. Hồ sơ: `quyen.auto_mode` (mặc định `[jarvis]`, `[]` để tắt). Bot khác giữ `acceptEdits` + sandbox như 1.7. Máy hay tài khoản không có auto mode thì Claude Code mở phiên ở chế độ hỏi thường: khi đó ghi `auto_mode: []`.
+- Luật chung 22: gọi Orca bằng tên lệnh viết thẳng, không gán biến shell, chỉ nối `| head`, `| grep`, `| jq`.
+
+- **Hồ sơ:** thêm `quyen.auto_mode` (có mặc định `[jarvis]`).
+- **Mở chat mới:** mọi bot (luật chung đổi); Orca Bot bấm New chat.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that`. Mở chat mới cho Jarvis, kiểm thanh trạng thái hiện "auto mode on".
+
 ## 1.7 — 10/12/2026
 
 Bot tự duyệt việc trong folder dự án, chỉ hỏi anh khi ra ngoài (anh chốt 10/12/2026, phương án A: sandbox). Trước đây Jarvis giao Dum-E sửa prototype phải bấm Allow nhiều lần, vì settings kit sinh chỉ có model, Jarvis chạy trong nhà Orca Bot nên mọi folder việc đều "bên ngoài", và Allow theo phiên mất khi Jarvis mở phiên mới.

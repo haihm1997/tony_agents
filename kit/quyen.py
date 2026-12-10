@@ -58,18 +58,24 @@ def tuyet_doi(p: str | Path) -> str:
     return "/" + s
 
 
+DAU_HOOK = "hook_quyen.py"      # dấu nhận ra hook của kit trong settings, để thay chứ không nhân đôi
+
+
 def khoi_quyen(che_do: str, thu_muc_ghi: list[Path], thu_muc_doc: list[Path], lenh_ngoai: list[str],
-               mang: list[str]) -> dict:
+               mang: list[str], lenh_hook: str = "", auto: bool = False) -> dict:
     """Phần settings kit quản lý. che_do đã qua chon_che_do (sandbox | danh_sach)."""
     ghi = sorted({Path(p).expanduser().resolve().as_posix() for p in thu_muc_ghi})
     perm = {
-        "defaultMode": "acceptEdits",
+        "defaultMode": "auto" if auto else "acceptEdits",
         "additionalDirectories": ghi,
         "allow": [f"Read({tuyet_doi(p)}/**)" for p in thu_muc_doc] + [f"Bash({l})" for l in lenh_ngoai],
         "ask": list(LUON_HOI),
         "deny": [f"Read({d})" for d in DUONG_BI_MAT] + ["Edit(**/.env)", "Edit(**/.env.*)"],
     }
     khoi: dict = {"permissions": perm}
+    if lenh_hook:   # kit 1.8: tự duyệt lệnh gọi Orca ở mọi dạng viết (O="${ORCA_CLI_COMMAND:-orca}"; $O ...)
+        khoi["hooks"] = {"PreToolUse": [{"matcher": "Bash",
+                                          "hooks": [{"type": "command", "command": lenh_hook, "timeout": 10}]}]}
     if che_do == "danh_sach":
         perm["allow"] += LENH_DANH_SACH
         return khoi
@@ -104,12 +110,20 @@ def gop(settings: Path, khoi: dict, that: bool) -> str:
     if not isinstance(perm, dict):
         return f"CẢNH BÁO {settings}: khối permissions có dạng lạ, không ghi quyền tự duyệt"
     ghi_chu = ""
-    if perm.get("defaultMode") in (None, "", "default", "manual", "acceptEdits"):
+    muon = khoi["permissions"]["defaultMode"]
+    thu_tu = {None: 0, "": 0, "default": 0, "manual": 0, "acceptEdits": 1, "auto": 2}
+    if perm.get("defaultMode") in thu_tu and thu_tu[perm.get("defaultMode")] <= thu_tu[muon]:
         perm["defaultMode"] = khoi["permissions"]["defaultMode"]
     else:
         ghi_chu = f" (giữ defaultMode '{perm['defaultMode']}' anh đã chọn)"
     for k in ("additionalDirectories", "allow", "ask", "deny"):
         perm[k] = _hop(perm.get(k) or [], khoi["permissions"][k])
+    if "hooks" in khoi:
+        hooks = moi.get("hooks") if isinstance(moi.get("hooks"), dict) else {}
+        nhom = [n for n in (hooks.get("PreToolUse") or []) if not (isinstance(n, dict) and any(
+            DAU_HOOK in str(h.get("command", "")) for h in n.get("hooks", []) if isinstance(h, dict)))]
+        hooks["PreToolUse"] = nhom + khoi["hooks"]["PreToolUse"]
+        moi["hooks"] = hooks
     if "sandbox" in khoi:
         sb = moi.get("sandbox") if isinstance(moi.get("sandbox"), dict) else {}
         for k, v in khoi["sandbox"].items():

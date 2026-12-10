@@ -37,6 +37,7 @@ quyen_jarvis:
 quyen:
   che_do: tu_dong         # tu_dong (macOS/Linux = sandbox, Windows = danh_sach) | sandbox | danh_sach | tat
   thu_muc_them: []        # folder khác anh muốn tính là folder dự án, đường dẫn tuyệt đối
+  auto_mode: [jarvis]     # kit 1.8: bot chạy auto mode (Claude Code tự duyệt việc thường, chỉ hỏi việc rủi ro); [] = không bot nào
   mang_cho_phep: [registry.npmjs.org, cdn.jsdelivr.net, unpkg.com, cdnjs.cloudflare.com, fonts.googleapis.com, fonts.gstatic.com]
 
 # Đường dẫn tuyệt đối trên máy chạy dự án
