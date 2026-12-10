@@ -23,9 +23,17 @@ Jarvis vẫn hỏi quyền liên tục, đứt automation (anh gửi ảnh 10/12
 - Auto mode của Jarvis: kit không ghi `defaultMode: auto` nữa (bản 1.8 ghi rồi thì lệnh cài trả về `acceptEdits`). Anh chọn **Approve for me** cho Jarvis trong Orca; `orca_bot.py` đọc `bot.json` và nhắc nếu chưa đúng. CAI-DAT-ORCA-BOT.md thêm dòng Permission.
 - Đo: hook PermissionRequest của kit ghi `do hoi-quyen` vào sổ sự kiện mỗi lần Claude Code hỏi anh (không quyết thay anh). Sổ tuần của Karen thêm mục 6 "Hỏi quyền anh" theo bot, so tuần trước, kèm lệnh hay bị hỏi.
 
+Gộp retro 08–10/12/2026 (báo cáo Jarvis, anh chọn gộp hết vào bản này):
+
+- Còn sót ba chỗ hỏi quyền: hook nhận `cd <repo kit> && python3 kit/mo_phien.py` (đường dẫn tương đối) và mọi script kit cần chạy ngoài sandbox; Jarvis push kho trong `quyen_jarvis.push` (dạng `git -C <kho> push`) ngoài sandbox vì sandbox chặn `~/.ssh`, `git push` dạng khác vẫn hỏi; `kit/chup_man.py` (mới) chụp màn PNG nhiều cỡ, bấm, in PDF, chỉ mở trang trong máy, chạy ngoài sandbox bằng một rule (Chromium lỗi Mach port trong sandbox macOS). Dum-E, Jarvis (báo cáo QC) dùng lệnh này thay script Playwright tự viết.
+- Chẩn đoán lại: Orca không sinh cấu hình sandbox riêng cho chat; chính hệ thống prompt của Orca dạy bot viết `"${ORCA_CLI_COMMAND:-orca}"`, nên luật theo chữ `orca *` không khớp. Không mở socket Orca trong sandbox (`allowUnixSockets` cần đường dẫn có số tiến trình, đổi mỗi lần mở Orca).
+- Ngưỡng nối phiên (anh chốt): Opus, Fable 400k, chậm nhất 600k; Sonnet 250k, chậm nhất 400k; Gemini giữ 100k/128k. Claude Code trên máy anh tự nén ở khoảng 967k.
+- B1 Karen gửi phiếu `duyet-lo` đánh thức Jarvis thay vì đứng chờ; Jarvis duyệt thay lô không có câu D theo `quyen_jarvis.duyet_thay`. B2 Dum-E gửi `noi-phien` thẳng Vision, Vision tự mở phiên Dum-E. B3 Dum-E một phiên cho cả chuỗi bản của cùng việc. B4 phiếu có `tra_cho`, trả bằng `send --type handoff` về người giao việc gốc, `reply` chỉ khi người gửi chính là `tra_cho`. B5 mỗi việc đúng một chat Jarvis điều phối, ghi id trong `TRANG-THAI.md`. B6 POC: câu dữ liệu giả, câu chữ nháp, nối dữ liệu mẫu Jarvis hay Vision tự quyết. B7 câu D không chặn bước thì gom về final check.
+- L1 Jarvis có lệnh "chạy tiếp" sau khi máy ngủ. L3 mẫu báo cáo QC (đã sửa / không sửa theo luồng, đủ mọi dòng feedback). L5 Dum-E luôn chạy ca hồi quy giữ người đăng nhập, vai, tenant khi đổi màn; luật nhiều đường vào kiểm mọi đường.
+
 - **Hồ sơ:** không đổi.
 - **Mở chat mới:** mọi bot (luật chung, skill đổi); Orca Bot bấm New chat.
-- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` (máy đang 1.6 lên thẳng 1.9), rồi `python3 kit/orca_bot.py --ho-so <hồ sơ> --that`. Trong Orca chọn quyền **Approve for me** cho Jarvis (mục Bots), chat đang chạy thì đổi ở ô chọn quyền cạnh khung gõ.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` (máy đang 1.6 lên thẳng 1.9), rồi `python3 kit/orca_bot.py --ho-so <hồ sơ> --that`. Trong Orca chọn quyền **Approve for me** cho Jarvis (mục Bots), chat đang chạy thì đổi ở ô chọn quyền cạnh khung gõ. Máy chưa có Playwright cho Python thì `pip install playwright && playwright install chromium` (hoặc truyền `--trinh-duyet <Chrome>`). `quyen_jarvis.push` ghi tên kho nằm trong hoặc cạnh thư mục Phase 0, hay đường dẫn tuyệt đối.
 
 ## 1.8 — 10/12/2026
 

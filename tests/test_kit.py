@@ -1635,11 +1635,11 @@ class TestNguongPhien(unittest.TestCase):
 
     def test_nguong_theo_model(self):
         hs = {"du_an": "x"}
-        self.assertEqual(cai_dat.nguong_phien(hs, "vision"), (200, 300))
-        self.assertEqual(cai_dat.nguong_phien(hs, "karen"), (150, 250))
-        self.assertEqual(cai_dat.nguong_phien(hs, "happy_hogan"), (200, 300))
+        self.assertEqual(cai_dat.nguong_phien(hs, "vision"), (400, 600))      # kit 1.9
+        self.assertEqual(cai_dat.nguong_phien(hs, "karen"), (250, 400))
+        self.assertEqual(cai_dat.nguong_phien(hs, "happy_hogan"), (400, 600))
         self.assertEqual(cai_dat.nguong_phien(hs, "friday"), (100, 128))
-        self.assertIn("200 nghìn", cai_dat.mo_ta_nguong(hs, "vision"))
+        self.assertIn("400 nghìn", cai_dat.mo_ta_nguong(hs, "vision"))
 
 
 quyen = nap("quyen", GOC / "kit/quyen.py")
@@ -1925,3 +1925,58 @@ class TestKit19HetHoiQuyen(unittest.TestCase):
         khong = subprocess.run(boc + ["x"], env=dict(os.environ, ORCA_CLI_COMMAND="/khong/co/orca"),
                                capture_output=True, text=True)
         self.assertEqual(khong.returncode, 127)
+
+
+chup_man = nap("chup_man", GOC / "kit/chup_man.py")
+
+
+class TestKit19Retro0810(unittest.TestCase):
+    """Kit 1.9 gộp retro 08–10/12/2026: mở phiên bằng đường dẫn tương đối, Jarvis push kho bàn giao, chụp màn chung."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+
+    def test_hook_mo_phien_sau_cd_repo_kit(self):
+        kit = hook_quyen.KIT_GOC
+        self.assertTrue(hook_quyen.danh_gia(f"cd {kit} && python3 kit/mo_phien.py --ho-so x --bot dum_e --that"))
+        self.assertTrue(hook_quyen.danh_gia(f"python3 {kit}/kit/chup_man.py a.html --ra a.png"))
+        self.assertFalse(hook_quyen.danh_gia(f"cd {kit} && python3 kit/cai_dat.py cai"))      # script khác: để Claude Code
+        self.assertFalse(hook_quyen.danh_gia("python3 kit/mo_phien.py x", str(self.tam)))   # tương đối mà không ở repo kit
+        self.assertFalse(hook_quyen.danh_gia(f"cd {kit} && rm -rf kit"))
+
+    def test_jarvis_push_kho_ban_giao_ngoai_sandbox(self):
+        p0 = self.tam / "OneID"
+        kho = p0 / "99_ban-giao"
+        kho.mkdir(parents=True)
+        hs = {"du_an": "x", "thu_muc": {"phase0": p0.as_posix()}, "quyen_jarvis": {"push": ["99_ban-giao", "khong-co"]},
+              "bot_bat": {"jarvis": True}}
+        self.assertEqual(cai_dat.kho_jarvis_push(hs), [kho.resolve()])
+        if cai_dat.che_do_quyen(hs) != "sandbox":
+            self.skipTest("chỉ máy có sandbox")
+        f = self.tam / "settings.local.json"
+        cai_dat.ghi_quyen(hs, None, self.tam / "home", f, True, "jarvis")
+        cfg = json.loads(f.read_text(encoding="utf-8"))
+        lenh = f"git -C {kho.resolve().as_posix()} push *"
+        self.assertIn(f"Bash({lenh})", cfg["permissions"]["allow"])
+        self.assertIn(lenh, cfg["sandbox"]["excludedCommands"])
+        self.assertIn("Bash(git push *)", cfg["permissions"]["ask"])                     # dạng khác vẫn hỏi
+        f2 = self.tam / "khac.json"
+        cai_dat.ghi_quyen(hs, None, self.tam / "home", f2, True, "vision")             # bot khác không được push
+        self.assertNotIn(f"Bash({lenh})", json.loads(f2.read_text(encoding="utf-8"))["permissions"]["allow"])
+        self.assertIn("ngoài sandbox", cai_dat.mo_ta_quyen_jarvis(hs))
+
+    def test_chup_man_chi_mo_trang_trong_may(self):
+        f = self.tam / "a.html"
+        f.write_text("<h1>x</h1>", encoding="utf-8")
+        self.assertTrue(chup_man.chuan_url(str(f)).startswith("file://"))
+        self.assertEqual(chup_man.chuan_url("http://localhost:5173/a"), "http://localhost:5173/a")
+        self.assertIsNone(chup_man.chuan_url("https://example.com"))
+        self.assertIsNone(chup_man.chuan_url(str(self.tam / "khong-co.html")))
+        self.assertEqual(chup_man.ten_ra(Path("anh/a.png"), 375, True), Path("anh/a-375.png"))
+        rc, ra = im_lang(chup_man.main, ["https://example.com", "--ra", str(self.tam / "z.png")])
+        self.assertEqual(rc, 2)
+
+    def test_lenh_ngoai_sandbox_co_chup_man(self):
+        p = (cai_dat.KIT / "kit" / "chup_man.py").as_posix()
+        self.assertIn(f"python3 {p} *", cai_dat.lenh_ngoai_sandbox())

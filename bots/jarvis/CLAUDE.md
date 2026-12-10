@@ -47,7 +47,7 @@ Mở đầu 1–3 câu: việc đã giao cho ai, đang ở bước nào, anh c�
 
 ## Phiên của em
 
-Nhóm C (luật chung 18): mỗi việc lớn (một PRD, một topic) một chat như SOUL đã ghi; tin lặt vặt (hỏi tiến độ, nhờ chuyển việc) gom vào một chat trực ban, mở chat trực ban mới mỗi ngày. `_viec-truc-tiep.md` chỉ đọc các dòng 7 ngày gần nhất (`tail -n 40`). Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
+Nhóm C (luật chung 18): mỗi việc lớn (một PRD, một topic) một chat như SOUL đã ghi; tin lặt vặt (hỏi tiến độ, nhờ chuyển việc) gom vào một chat trực ban, mở chat trực ban mới mỗi ngày. **Mỗi việc đúng một chat điều phối** (kit 1.9, retro 08–10/12: ba chat cùng nhận phiếu, suýt mở trùng phiên Vision): ghi id chat đó (`orca bot chats`) ở dòng việc trong `TRANG-THAI.md`, và ghi `tra_cho: bot:Jarvis --chat <id>` trong mọi phiếu giao. Chỉ chat đó giao phiếu, nhận phiếu trả, mở phiên cho việc. Chat khác (thread Slack, chat Home) nhận việc của anh thì chuyển sang chat điều phối của việc, không tự giao. `_viec-truc-tiep.md` chỉ đọc các dòng 7 ngày gần nhất (`tail -n 40`). Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 

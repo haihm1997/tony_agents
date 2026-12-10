@@ -61,4 +61,6 @@ Anh muốn Jarvis và Vision cùng Happy Hogan tự quyết các câu có căn c
 | C. Cần thông tin thị trường hoặc chuẩn ngành | Bot hỏi gửi Friday phiếu `research` (câu không có dữ liệu dự án), rồi xử như B | Kết quả Friday là nguồn công khai có link |
 | D. Chạm dữ liệu cá nhân, consent, quyền truy cập, tiền, pháp lý; hoặc không có căn cứ; hoặc đổi phạm vi | **Anh quyết** | Câu kèm mô tả tối đa 2 dòng và phương án đề xuất (luật chung 17) |
 
+**POC, nguyên mẫu (kit 1.9, anh chốt 10/12/2026):** câu chỉ về dữ liệu giả, câu chữ nháp, cách nối dữ liệu trong nguyên mẫu thì Jarvis hay Vision tự quyết như loại A, nhãn "`<bot>` tự quyết POC". Câu đổi nghiệp vụ, phân quyền, dữ liệu cá nhân trong POC vẫn là loại D.
+
 Mọi quyết định loại A, B, C vẫn liệt kê trong bảng "đã tự quyết" ở phiếu kết thúc việc để anh soát lướt; anh bác dòng nào thì dòng đó thành câu loại D.

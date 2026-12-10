@@ -27,6 +27,8 @@ Bot nhóm C (Karen, Friday, chính em) không mở theo PRD: chỉ theo phiếu 
 
 ## 3. Lệnh
 
+Dum-E do Vision tự mở (skill `vision-giao-prototype`, kit 1.9); em chỉ mở Dum-E khi việc không qua Vision. Chạy lệnh bằng đường dẫn tuyệt đối, không `cd` trước.
+
 Bot ở Projects (Vision, Happy Hogan, Dum-E, Karen, và Foreign Minister, Pepper Potts khi không ở mục Bots):
 
 ```

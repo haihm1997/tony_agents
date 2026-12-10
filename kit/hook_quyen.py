@@ -41,7 +41,10 @@ GAN = re.compile(r"^([A-Za-z_]\w*)=(.*)$", re.S)
 TACH = {";", "&&", "||", "|", "&", "\n", "|&"}
 # 1.9: $(date ...) chỉ in giờ, vô hại; thay bằng chữ trước khi xét
 RE_DATE = re.compile(r"\$\(\s*date(?:\s+[^()`$;|&<>\\]*)?\)")
-LENH_BOC = (Path(__file__).resolve().parent / "orca_gui.py").as_posix()
+KIT_GOC = Path(__file__).resolve().parent.parent
+# script của kit cần chạy ngoài sandbox: lệnh bọc Orca, mở phiên (gọi Orca bên trong), chụp màn (Chromium lỗi Mach port)
+SCRIPT_KIT = {(KIT_GOC / "kit" / t).as_posix() for t in ("orca_gui.py", "mo_phien.py", "chup_man.py")}
+LENH_BOC = (KIT_GOC / "kit" / "orca_gui.py").as_posix()
 PYTHON = {"python3", "python", "py"}
 
 
@@ -52,12 +55,13 @@ def la_orca(tu: str, bien: set[str]) -> bool:
     return bool(m and m.group(1) in bien)
 
 
-def la_lenh_boc(n: list[str], j: int) -> bool:
-    """`python3 <kit>/kit/orca_gui.py ...` của chính bộ kit này (1.9)."""
+def la_lenh_boc(n: list[str], j: int, cwd: str = "") -> bool:
+    """`python3 <kit>/kit/orca_gui.py|mo_phien.py|chup_man.py ...` của chính bộ kit này (1.9), kể cả đường dẫn
+    tương đối sau `cd <repo kit>` (Jarvis hay chạy `cd <kit> && python3 kit/mo_phien.py ...`)."""
     if j + 1 >= len(n) or n[j].rsplit("/", 1)[-1] not in PYTHON:
         return False
     try:
-        return Path(os.path.expanduser(n[j + 1])).resolve().as_posix() == LENH_BOC
+        return (Path(cwd or ".") / Path(os.path.expanduser(n[j + 1]))).resolve().as_posix() in SCRIPT_KIT
     except (OSError, ValueError):
         return False
 
@@ -76,14 +80,17 @@ def thu_muc_cho_phep(cwd: str) -> list[Path]:
     return [p.expanduser().resolve() for p in ds]
 
 
-def cd_hop_le(ts: list[str], cwd: str, cho_phep: list[Path]) -> bool:
-    if len(ts) != 1 or not cho_phep or "$" in ts[0]:
-        return False
+def cd_toi(ts: list[str], cwd: str, cho_phep: list[Path]) -> str | None:
+    """Thư mục `cd` tới khi nằm trong folder dự án hay là repo kit (chỉ đọc); None khi không hợp lệ."""
+    if len(ts) != 1 or "$" in ts[0]:
+        return None
     try:
-        dich = (Path(cwd) / Path(ts[0]).expanduser()).resolve()
+        dich = (Path(cwd or ".") / Path(ts[0]).expanduser()).resolve()
     except (OSError, ValueError):
-        return False
-    return any(dich == p or p in dich.parents for p in cho_phep)
+        return None
+    if dich == KIT_GOC or any(dich == p or p in dich.parents for p in cho_phep):
+        return dich.as_posix()
+    return None
 
 
 def xem_vo_hai(ct: str, ts: list[str]) -> bool:
@@ -142,6 +149,7 @@ def danh_gia(lenh: str, cwd: str = "") -> bool:
         return False
     bien: set[str] = set()
     co_orca = False
+    noi = cwd
     for n in nhom:
         j = 0
         while j < len(n) and GAN.match(n[j]):            # X=... đứng đầu
@@ -154,10 +162,11 @@ def danh_gia(lenh: str, cwd: str = "") -> bool:
         if j == len(n):
             continue                                         # chỉ là phép gán
         ct = n[j]
-        if la_orca(ct, bien) or la_lenh_boc(n, j):
+        if la_orca(ct, bien) or la_lenh_boc(n, j, noi):
             co_orca = True
         elif ct == "cd":
-            if not cd_hop_le(n[j + 1:], cwd, cho_phep):
+            noi = cd_toi(n[j + 1:], noi, cho_phep)
+            if noi is None:
                 return False
         elif ct in LENH_XEM:
             if not xem_vo_hai(ct, n[j + 1:]):

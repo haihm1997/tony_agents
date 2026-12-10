@@ -61,7 +61,7 @@ Ghi phiếu xong mới gửi. Ai được gửi thẳng cho ai: `guidelines/ma-t
 1. Gọi Orca qua lệnh bọc của kit (luật chung 22, kit 1.9): mọi chỗ `orca X` trong skill này chạy là `python3 <kit>/kit/orca_gui.py X`; lệnh bọc tự chọn file chạy Orca (`ORCA_CLI_COMMAND`...), nên không gán biến `O=…; $O`. Trước lệnh đầu tiên của phiên, chạy `python3 <kit>/kit/orca_gui.py huong-dan orchestration` để lấy hướng dẫn đúng phiên bản (đã viết lại theo lệnh bọc); không đoán cờ lệnh từ trí nhớ. Giờ ghi `{GIO}` trong tham số, tóm tắt dài thì `--body-file <phiếu>`; không `$(date)`.
 2. Vision là **coordinator**, Bot PRISM là **worker**: mỗi yêu cầu Vision gửi Bot PRISM là một Task, chi tiết ở skill `vision-chay-vong`.
    Giữa các bot chạy thường trực (Vision, Foreign Minister, Karen) không cần Run: bot gửi dùng `orca orchestration send --to <terminal handle của bot nhận> --subject "<loại phiếu>: <việc>" --body "<tóm tắt 3 dòng + đường dẫn phiếu>"`. Tìm handle theo tên pane (`Vision`, `Foreign Minister`, `Karen · Giữ sổ`, `Happy Hogan · Giám khảo`, `Dum-E · Prototype builder`, `Friday`, `Pepper Potts`, `Jarvis`) theo mục **Tìm bot nhận** dưới đây; không đoán.
-   **Bot ở mục Bots của Orca** (hồ sơ ghi trong `orca_bot`, ví dụ Jarvis) không có pane. Gửi tới nó bằng `orca orchestration send --to bot:<tên> --type handoff|question`. Nhận phiếu từ nó thì trả bằng `orca orchestration reply --id <message_id của tin nó gửi> --body "<tóm tắt 3 dòng + đường dẫn phiếu trả>"`; không gửi `--type status` cho nó (status không đánh thức bot).
+   **Bot ở mục Bots của Orca** (hồ sơ ghi trong `orca_bot`, ví dụ Jarvis) không có pane. Gửi tới nó bằng `orca orchestration send --to bot:<tên> --type handoff|question`. Nhận phiếu từ nó thì trả về `tra_cho` của phiếu (mục 7); `tra_cho` là chính nó thì trả bằng `orca orchestration reply --id <message_id của tin nó gửi> --body "<tóm tắt 3 dòng + đường dẫn phiếu trả>"`; không gửi `--type status` cho nó (status không đánh thức bot).
 3. Bot PRISM trả kết quả bằng `worker_done`, `--body` chỉ gồm tóm tắt 3 dòng và đường dẫn phiếu.
 4. Bot PRISM cần hỏi giữa chừng (ví dụ file lạ bị đụng) thì dùng `orca orchestration ask`, câu hỏi kèm đường dẫn phiếu, rồi kết thúc lượt chờ trả lời.
 
@@ -108,6 +108,7 @@ Chưa nối kênh thì chỉ báo trong phiên Orca; Orca tự báo lên máy v�
 ## 7. Luật
 
 - Phiếu là nguồn chính thức của lượt bàn giao; tin nhắn chỉ là chuông báo.
+- **Phiếu trả về người giao việc gốc** (kit 1.9, retro 08–10/12: MVP đứng 20 phút ba lần vì Dum-E `reply` về Jarvis, Vision không được đánh thức). Phiếu giao ghi `tra_cho: <tên pane hay bot:<tên> --chat <id>>` của người giao việc gốc. Bot nhận trả bằng `orca orchestration send --type handoff --to <tra_cho>`; chỉ dùng `reply` khi người gửi tin chính là `tra_cho`. Jarvis mở phiên hay chuyển phiếu thay Vision thì ghi `tra_cho: Vision`.
 - Không xoá phiếu, không sửa phiếu đã gửi. Sai thì gửi phiếu mới, front matter `thay_cho: NN`.
 - **Nhận phiếu `bo_sung_cho`** (câu trả lời hay yêu cầu tới sau khi đã làm theo phiếu trước): trước khi sửa, chạy bước kiểm ảnh hưởng: liệt kê mọi chỗ đã làm chạm điểm mới (tìm chuỗi mọi chỗ nhắc cùng nội dung, không chỉ chỗ đã nêu), ghi danh sách vào phiếu trả, sửa đúng các chỗ đó. Không làm lại từ đầu; không bỏ qua chỗ ngoài danh sách đã nêu.
 - Nhận lô câu trả lời chưa đủ nhóm (`nhom_da_tra` < N): chỉ làm phần không bị nhóm còn thiếu chặn.

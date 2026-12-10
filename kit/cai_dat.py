@@ -268,8 +268,10 @@ def friday_agent(hs: dict) -> str:
     return str(lay(hs, "friday.agent", "agy") or "agy").strip().lower()
 
 
-# Ngưỡng nối phiên theo model, nghìn token (anh chốt 08/12/2026, căn cứ ở danh-gia/2026-12-08_nguong-phien_v0.1.md)
-NGUONG_PHIEN = {"opus": (200, 300), "fable": (200, 300), "sonnet": (150, 250), "haiku": (100, 150),
+# Ngưỡng nối phiên theo model, nghìn token. 08/12/2026: căn cứ ở danh-gia/2026-12-08_nguong-phien_v0.1.md.
+# 10/12/2026 (kit 1.9, anh chốt): nâng vì 300k làm mở phiên quá dày; Claude Code trên máy anh tự nén ở ~967k,
+# căn cứ ở retro/2026-12-10_retro-08-10-12_phan-tich_v0.1.md
+NGUONG_PHIEN = {"opus": (400, 600), "fable": (400, 600), "sonnet": (250, 400), "haiku": (100, 150),
                 "gemini": (100, 128)}
 
 
@@ -372,9 +374,30 @@ def thu_muc_chi_doc(hs: dict, ho_so: Path | None, home: Path) -> list[Path]:
 def lenh_ngoai_sandbox() -> list[str]:
     """Lệnh nói chuyện với ứng dụng Orca: chạy ngoài sandbox, được cho phép sẵn."""
     mo = (KIT / "kit" / "mo_phien.py").as_posix()
-    boc = (KIT / "kit" / "orca_gui.py").as_posix()     # kit 1.9: lệnh bọc mọi lần gọi Orca
-    return ["orca *", "orca-ide *", "orca-dev *", f"python3 {mo} *", f"python {mo} *",
-            f"python3 {boc} *", f"python {boc} *", f"py {boc} *"]
+    ds = ["orca *", "orca-ide *", "orca-dev *", f"python3 {mo} *", f"python {mo} *"]
+    # kit 1.9: lệnh bọc mọi lần gọi Orca; lệnh chụp màn chung (Chromium lỗi Mach port trong sandbox macOS)
+    for ten in ("orca_gui.py", "chup_man.py"):
+        p = (KIT / "kit" / ten).as_posix()
+        ds += [f"python3 {p} *", f"python {p} *", f"py {p} *"]
+    return ds
+
+
+def kho_jarvis_push(hs: dict) -> list[Path]:
+    """Kho trong quyen_jarvis.push thành đường dẫn: tuyệt đối thì giữ, tên thì tìm trong Phase 0, cạnh Phase 0, thư mục
+    bàn giao. Không thấy thì bỏ qua (lệnh cài báo)."""
+    q = lay(hs, "quyen_jarvis", {}) or {}
+    ra = []
+    for x in (q.get("push") or []) if isinstance(q, dict) else []:
+        x = str(x).strip()
+        if not x:
+            continue
+        p0 = Path(str(lay(hs, "thu_muc.phase0")))
+        ung = [Path(x).expanduser()] if Path(x).expanduser().is_absolute() else \
+            [p0 / x, p0.parent / x, thu_muc_ban_giao(hs) / x]
+        thay = next((c for c in ung if c.is_dir()), None)
+        if thay:
+            ra.append(thay.resolve())
+    return ra
 
 
 def bot_auto_mode(hs: dict) -> list[str]:
@@ -395,6 +418,13 @@ def ghi_quyen(hs: dict, ho_so: Path | None, home: Path, settings: Path, that: bo
                             hook, dem)
     if ho_so is not None:     # chỉ file hồ sơ, không cả thư mục chứa nó (có thể là thư mục chung nhiều dự án)
         khoi["permissions"]["allow"].insert(0, f"Read({quyen.tuyet_doi(ho_so)})")
+    if bot == "jarvis":
+        # kit 1.9 (retro 08–10/12): kho anh cho Jarvis push (quyen_jarvis.push) push ngoài sandbox, vì sandbox chặn
+        # đọc ~/.ssh. Chỉ dạng `git -C <kho> push ...`; git push dạng khác vẫn hỏi anh.
+        lenh = [f"git -C {k.as_posix()} push *" for k in kho_jarvis_push(hs)]
+        khoi["permissions"]["allow"] += [f"Bash({l})" for l in lenh]
+        if "sandbox" in khoi and lenh:
+            khoi["sandbox"]["excludedCommands"] += lenh
     return quyen.gop(settings, khoi, that)
 
 
@@ -645,7 +675,9 @@ def mo_ta_quyen_jarvis(hs: dict) -> str:
     push = [str(x) for x in (q.get("push") or [])]
     duyet = [str(x) for x in (q.get("duyet_thay") or [])]
     cau = []
-    cau.append("Được push: " + (", ".join(f"`{x}`" for x in push) if push else "không kho nào") + ".")
+    cau.append("Được push: " + (", ".join(f"`{x}`" for x in push) if push else "không kho nào")
+               + (" (luôn viết `git -C <đường dẫn tuyệt đối của kho> push ...`, một lệnh riêng; dạng này lệnh cài "
+                  "đã cho chạy ngoài sandbox nên không hỏi anh)" if push else "") + ".")
     cau.append("Được duyệt thay anh: " + ("; ".join(duyet) if duyet else "không loại việc nào") + ".")
     cau.append("Tự chọn việc tiếp theo trong kế hoạch anh đã giao: "
                + ("được" if q.get("tu_chon_viec_tiep") else "không, hỏi anh") + ".")
