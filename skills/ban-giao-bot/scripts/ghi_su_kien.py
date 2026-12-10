@@ -31,7 +31,8 @@ KET_QUA = ("duyet-ngay", "sua-roi-duyet", "bac", "chen-vao", "chap-nhan-duoi-ngu
 NHAN = ("sai-nguon", "thieu-buoc", "sai-pham-vi", "sai-giong", "giao-nham", "loi-cong-cu", "khac")
 # retro 07/12/2026: thêm số câu hỏi lên anh (loại D) và số câu bot tự quyết (loại A, B, C) mỗi việc,
 # số vòng chấm tới ĐẠT, để thẻ điểm retro đo đội có khá lên không
-CHI_SO = ("vong-validate", "diem-vong-1", "hoi-lai", "cau-hoi-anh", "tu-quyet", "vong-cham")
+CHI_SO = ("vong-validate", "diem-vong-1", "hoi-lai", "cau-hoi-anh", "tu-quyet", "vong-cham",
+          "hoi-quyen")   # kit 1.9: hook của kit ghi mỗi lần Claude Code hỏi quyền anh; bot không tự ghi
 RE_LUC = re.compile(r"^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$")
 TEN_SO = "su-kien.jsonl"
 DAI_CAU = 200

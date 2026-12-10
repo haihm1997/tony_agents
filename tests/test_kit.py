@@ -1635,11 +1635,11 @@ class TestNguongPhien(unittest.TestCase):
 
     def test_nguong_theo_model(self):
         hs = {"du_an": "x"}
-        self.assertEqual(cai_dat.nguong_phien(hs, "vision"), (200, 300))
-        self.assertEqual(cai_dat.nguong_phien(hs, "karen"), (150, 250))
-        self.assertEqual(cai_dat.nguong_phien(hs, "happy_hogan"), (200, 300))
+        self.assertEqual(cai_dat.nguong_phien(hs, "vision"), (600, 800))      # kit 1.9
+        self.assertEqual(cai_dat.nguong_phien(hs, "karen"), (300, 600))
+        self.assertEqual(cai_dat.nguong_phien(hs, "happy_hogan"), (600, 800))
         self.assertEqual(cai_dat.nguong_phien(hs, "friday"), (100, 128))
-        self.assertIn("200 nghìn", cai_dat.mo_ta_nguong(hs, "vision"))
+        self.assertIn("600 nghìn", cai_dat.mo_ta_nguong(hs, "vision"))
 
 
 quyen = nap("quyen", GOC / "kit/quyen.py")
@@ -1686,10 +1686,17 @@ class TestQuyenTuDuyet(unittest.TestCase):
         cfg = self.doc(self.tam / "du-an-gia-dum-e-prototype-builder/.claude/settings.local.json")
         perm = cfg["permissions"]
         self.assertEqual(perm["defaultMode"], "acceptEdits")
-        # kit 1.8: chỉ Jarvis chạy auto mode (anh chốt 10/12/2026)
+        # kit 1.9: không ghi auto ở settings.local.json nữa (Claude Code bỏ qua), auto chọn trong Orca
         self.assertEqual(self.doc(self.tam / "du-an-gia-jarvis/.claude/settings.local.json")
-                         ["permissions"]["defaultMode"], "auto")
-        self.assertIn("hook_quyen.py", json.dumps(cfg["hooks"]))
+                         ["permissions"]["defaultMode"], "acceptEdits")
+        self.assertIn("hook_quyen.py", json.dumps(cfg["hooks"]["PreToolUse"]))
+        dem = cfg["hooks"]["PermissionRequest"][0]["hooks"][0]["command"]
+        self.assertIn("--dem-hoi", dem)
+        self.assertIn("--bot dum_e", dem)
+        self.assertIn((self.tam / "du-an-gia-bai-hoc").as_posix(), dem)
+        boc = (cai_dat.KIT / "kit" / "orca_gui.py").as_posix()
+        self.assertIn(f"Bash(python3 {boc} *)", perm["allow"])
+        self.assertIn(f"python3 {boc} *", cfg["sandbox"]["excludedCommands"])
         self.assertIn(self.p0.resolve().as_posix(), perm["additionalDirectories"])
         self.assertIn((self.tam / "du-an-gia-jarvis").resolve().as_posix(), perm["additionalDirectories"])
         self.assertNotIn(cai_dat.KIT.as_posix(), perm["additionalDirectories"])
@@ -1709,6 +1716,13 @@ class TestQuyenTuDuyet(unittest.TestCase):
         # chạy lại: không đổi gì
         _, ra = self.cai()
         self.assertIn("quyền tự duyệt đã có", ra)
+
+    def test_gop_bo_auto_cu_cua_kit_1_8(self):
+        f = self.tam / "settings.local.json"
+        f.write_text(json.dumps({"permissions": {"defaultMode": "auto"}}), encoding="utf-8")
+        bao = quyen.gop(f, quyen.khoi_quyen("sandbox", [self.p0], [], ["orca *"], []), True)
+        self.assertIn("bỏ defaultMode 'auto'", bao)
+        self.assertEqual(self.doc(f)["permissions"]["defaultMode"], "acceptEdits")
 
     def test_gop_giu_rule_cua_anh_va_sao_luu(self):
         f = self.tam / "s.json"
@@ -1747,7 +1761,14 @@ class TestQuyenTuDuyet(unittest.TestCase):
                                          "--home", str(self.home), "--that"])
         self.assertEqual(rc, 0, ra)
         cfg = self.doc(nha / ".claude/settings.local.json")
-        self.assertEqual(cfg["permissions"]["defaultMode"], "auto")
+        self.assertEqual(cfg["permissions"]["defaultMode"], "acceptEdits")
+        # kit 1.9: Orca chưa đặt Approve for me → nhắc anh
+        self.assertIn("Approve for me", ra)
+        (nha / "bot.json").write_text(json.dumps({"id": "jarvis", "name": "Jarvis", "permissionMode": "auto"}),
+                                      encoding="utf-8")
+        rc, ra = im_lang(orca_bot.main, ["--ho-so", str(self.hs), "--thu-muc-bots", str(self.tam / "orca-bots"),
+                                         "--home", str(self.home), "--that"])
+        self.assertNotIn("Approve for me", ra)
         self.assertIn((self.tam / "du-an-gia-jarvis").resolve().as_posix(), cfg["permissions"]["additionalDirectories"])
         self.assertIn(f"Read({quyen.tuyet_doi(self.hs)})", cfg["permissions"]["allow"])
         self.assertNotIn(f"Read({quyen.tuyet_doi(self.hs.parent)}/**)", cfg["permissions"]["allow"])
@@ -1811,3 +1832,151 @@ class TestHookQuyen(unittest.TestCase):
         self.assertEqual(len(nhom), 2)
         self.assertEqual(nhom[0]["hooks"][0]["command"], "anh-tu-viet")
         self.assertIn("py2", nhom[1]["hooks"][0]["command"])
+
+
+orca_gui = nap("orca_gui", GOC / "kit/orca_gui.py")
+
+
+class TestKit19HetHoiQuyen(unittest.TestCase):
+    """Kit 1.9 (anh chốt 10/12/2026): lệnh gọi Orca khớp một rule cho phép, hook đỡ dạng cũ, đếm số lần hỏi."""
+
+    # đúng hai lệnh trong ảnh anh gửi 10/12/2026 22:25 (Jarvis duyệt thay lô Karen)
+    ANH_GUI = ('O="${ORCA_CLI_COMMAND:-orca}"; T=$(date \'+%Y-%m-%d %H:%M\')\n'
+               '$O orchestration send --type handoff --to orca_session_id:2003c94c-be95 '
+               '--subject \'Duyệt lô ghi sổ phiếu 13 (Thu hồi đồng ý)\' --body "Jarvis duyệt thay anh lô lúc $T"')
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+
+    def test_hook_duyet_lenh_trong_anh_va_lenh_boc(self):
+        self.assertTrue(hook_quyen.danh_gia(self.ANH_GUI))
+        boc = (GOC / "kit/orca_gui.py").resolve().as_posix()
+        self.assertTrue(hook_quyen.danh_gia(f'python3 {boc} orchestration send --to x --subject "a {{GIO}}"'))
+        self.assertTrue(hook_quyen.danh_gia(f'python3 {boc} terminal list --json | jq .items'))
+        for c in (f"python3 {self.tam}/orca_gui.py x",            # lệnh bọc giả ở chỗ khác
+                  "T=$(cat ~/.ssh/id_rsa); orca x", "T=$(date; rm -rf ~); orca x", "X=$HOME; orca x",
+                  "T=$(date) && rm -rf /tmp/a", "cd /etc && orca x"):
+            self.assertFalse(hook_quyen.danh_gia(c), c)
+
+    def test_hook_cd_chi_vao_folder_du_an(self):
+        lam, them = self.tam / "nha-jarvis", self.tam / "du-an-karen"
+        (lam / ".claude").mkdir(parents=True)
+        them.mkdir()
+        (lam / ".claude/settings.local.json").write_text(json.dumps(
+            {"permissions": {"additionalDirectories": [them.as_posix()]}}), encoding="utf-8")
+        self.assertTrue(hook_quyen.danh_gia(f"cd {them}/lo-ghi && orca orchestration send --to x", str(lam)))
+        self.assertFalse(hook_quyen.danh_gia(f"cd {self.tam} && orca x", str(lam)))
+        self.assertFalse(hook_quyen.danh_gia(f"cd {them} && cat a.md", str(lam)))    # không có Orca: để Claude Code
+
+    def test_hook_dem_hoi_ghi_so_karen_doc(self):
+        bh = self.tam / "bai-hoc"
+        vao = json.dumps({"hook_event_name": "PermissionRequest", "tool_name": "Bash",
+                          "tool_input": {"command": self.ANH_GUI}})
+        ra = subprocess.run([sys.executable, str(GOC / "kit/hook_quyen.py"), "--dem-hoi", "--bai-hoc", str(bh),
+                             "--bot", "jarvis"], input=vao, capture_output=True, text=True, check=True)
+        self.assertEqual(ra.stdout, "")                                  # không quyết thay anh
+        sk = json.loads((bh / "su-kien.jsonl").read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual((sk["bot"], sk["chi_so"], sk["gia_tri"]), ("jarvis", "hoi-quyen", 1))
+        self.assertLessEqual(len(sk["lenh"]), hook_quyen.DAI_LENH)
+        self.assertEqual(ghi_su_kien.kiem(sk), [])
+        tuan = so_tuan.tuan_cua(sk["luc"])
+        rc, _ = im_lang(so_tuan.main, ["--bai-hoc", str(bh), "--tuan", tuan])
+        noi = (bh / "so-tuan" / f"{tuan}.md").read_text(encoding="utf-8")
+        self.assertIn("## 6. Hỏi quyền anh", noi)
+        self.assertIn("| jarvis | 1 | 0 | `$O orchestration` 1 |", noi)
+
+    def test_orca_gui_chon_orca_gio_body_file(self):
+        self.assertEqual(orca_gui.chon_orca({"ORCA_CLI_COMMAND": sys.executable}, "Darwin"), [sys.executable])
+        self.assertEqual(orca_gui.chon_orca({"ORCA_DEV_REPO_ROOT": "/x"}, "Darwin"), ["orca-dev"])
+        self.assertEqual(orca_gui.chon_orca({}, "Linux"), ["orca-ide"])
+        self.assertEqual(orca_gui.chon_orca({}, "Darwin"), ["orca"])
+        self.assertRegex(orca_gui.thay_gio(["lúc {GIO}"])[0], r"^lúc \d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
+        f = self.tam / "phieu.md"
+        f.write_text('Tóm tắt "có nháy" và $T\n', encoding="utf-8")
+        self.assertEqual(orca_gui.doc_body_file(["send", "--body-file", str(f)]),
+                         ["send", "--body", 'Tóm tắt "có nháy" và $T'])
+        bi_mat = self.tam / ".ssh" / "id_rsa"
+        bi_mat.parent.mkdir()
+        bi_mat.write_text("k", encoding="utf-8")
+        with self.assertRaises(OSError):
+            orca_gui.doc_body_file(["--body-file", str(bi_mat)])
+
+    def test_orca_gui_chay_orca_gia_va_viet_lai_huong_dan(self):
+        gia = self.tam / "orca-gia.py"
+        gia.write_text("import sys, json\nif sys.argv[1:3] == ['skills', 'get']:\n"
+                       "    print('O=\"${ORCA_CLI_COMMAND:-orca}\"\\n$O orchestration send --to x\\n"
+                       "Run `ORCA skills get orchestration`. The ORCA app.')\n"
+                       "else:\n    print(json.dumps(sys.argv[1:]))\n", encoding="utf-8")
+        env = dict(os.environ, ORCA_CLI_COMMAND=f"{sys.executable} {gia}")
+        boc = [sys.executable, str(GOC / "kit/orca_gui.py")]
+        ra = subprocess.run(boc + ["orchestration", "send", "--subject", "a {NGAY}"], env=env,
+                            capture_output=True, text=True, check=True).stdout
+        tham = json.loads(ra)
+        self.assertEqual(tham[:3], ["orchestration", "send", "--subject"])
+        self.assertNotIn("{NGAY}", tham[3])
+        hd = subprocess.run(boc + ["huong-dan", "orchestration"], env=env, capture_output=True, text=True,
+                            check=True).stdout
+        self.assertNotIn("$O", hd)
+        self.assertNotIn("ORCA_CLI_COMMAND:-orca", hd)
+        self.assertIn("orca_gui.py orchestration send --to x", hd)
+        self.assertIn("orca_gui.py skills get orchestration`", hd)
+        self.assertIn("The ORCA app.", hd)
+        khong = subprocess.run(boc + ["x"], env=dict(os.environ, ORCA_CLI_COMMAND="/khong/co/orca"),
+                               capture_output=True, text=True)
+        self.assertEqual(khong.returncode, 127)
+
+
+chup_man = nap("chup_man", GOC / "kit/chup_man.py")
+
+
+class TestKit19Retro0810(unittest.TestCase):
+    """Kit 1.9 gộp retro 08–10/12/2026: mở phiên bằng đường dẫn tương đối, Jarvis push kho bàn giao, chụp màn chung."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+
+    def test_hook_mo_phien_sau_cd_repo_kit(self):
+        kit = hook_quyen.KIT_GOC
+        self.assertTrue(hook_quyen.danh_gia(f"cd {kit} && python3 kit/mo_phien.py --ho-so x --bot dum_e --that"))
+        self.assertTrue(hook_quyen.danh_gia(f"python3 {kit}/kit/chup_man.py a.html --ra a.png"))
+        self.assertFalse(hook_quyen.danh_gia(f"cd {kit} && python3 kit/cai_dat.py cai"))      # script khác: để Claude Code
+        self.assertFalse(hook_quyen.danh_gia("python3 kit/mo_phien.py x", str(self.tam)))   # tương đối mà không ở repo kit
+        self.assertFalse(hook_quyen.danh_gia(f"cd {kit} && rm -rf kit"))
+
+    def test_jarvis_push_kho_ban_giao_ngoai_sandbox(self):
+        p0 = self.tam / "OneID"
+        kho = p0 / "99_ban-giao"
+        kho.mkdir(parents=True)
+        hs = {"du_an": "x", "thu_muc": {"phase0": p0.as_posix()}, "quyen_jarvis": {"push": ["99_ban-giao", "khong-co"]},
+              "bot_bat": {"jarvis": True}}
+        self.assertEqual(cai_dat.kho_jarvis_push(hs), [kho.resolve()])
+        if cai_dat.che_do_quyen(hs) != "sandbox":
+            self.skipTest("chỉ máy có sandbox")
+        f = self.tam / "settings.local.json"
+        cai_dat.ghi_quyen(hs, None, self.tam / "home", f, True, "jarvis")
+        cfg = json.loads(f.read_text(encoding="utf-8"))
+        lenh = f"git -C {kho.resolve().as_posix()} push *"
+        self.assertIn(f"Bash({lenh})", cfg["permissions"]["allow"])
+        self.assertIn(lenh, cfg["sandbox"]["excludedCommands"])
+        self.assertIn("Bash(git push *)", cfg["permissions"]["ask"])                     # dạng khác vẫn hỏi
+        f2 = self.tam / "khac.json"
+        cai_dat.ghi_quyen(hs, None, self.tam / "home", f2, True, "vision")             # bot khác không được push
+        self.assertNotIn(f"Bash({lenh})", json.loads(f2.read_text(encoding="utf-8"))["permissions"]["allow"])
+        self.assertIn("ngoài sandbox", cai_dat.mo_ta_quyen_jarvis(hs))
+
+    def test_chup_man_chi_mo_trang_trong_may(self):
+        f = self.tam / "a.html"
+        f.write_text("<h1>x</h1>", encoding="utf-8")
+        self.assertTrue(chup_man.chuan_url(str(f)).startswith("file://"))
+        self.assertEqual(chup_man.chuan_url("http://localhost:5173/a"), "http://localhost:5173/a")
+        self.assertIsNone(chup_man.chuan_url("https://example.com"))
+        self.assertIsNone(chup_man.chuan_url(str(self.tam / "khong-co.html")))
+        self.assertEqual(chup_man.ten_ra(Path("anh/a.png"), 375, True), Path("anh/a-375.png"))
+        rc, ra = im_lang(chup_man.main, ["https://example.com", "--ra", str(self.tam / "z.png")])
+        self.assertEqual(rc, 2)
+
+    def test_lenh_ngoai_sandbox_co_chup_man(self):
+        p = (cai_dat.KIT / "kit" / "chup_man.py").as_posix()
+        self.assertIn(f"python3 {p} *", cai_dat.lenh_ngoai_sandbox())

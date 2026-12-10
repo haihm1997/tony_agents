@@ -2,6 +2,7 @@
 phieu: NN
 tu: vision
 den: bot-prism
+tra_cho:             # người giao việc gốc nhận phiếu trả (tên pane, hay bot:<tên> --chat <id>); trả bằng send --type handoff tới đây
 loai: yeu-cau
 vong_validate: 0
 tra_loi_phieu:
@@ -11,7 +12,7 @@ lo:                  # mã lô hỏi khi phiếu là hoi, can-anh hay tra-loi, v
 nhom:                # "k/N" khi lô chia nhóm
 chan:                # bước mà nhóm câu này chặn, ví dụ "bước 3: viết gói"
 trang_thai: xong
-tao_luc: YYYY-MM-DD HH:MM   # lấy bằng lệnh date, không gõ tay
+tao_luc: YYYY-MM-DD HH:MM   # lấy bằng `python3 <kit>/kit/orca_gui.py gio`, không gõ tay
 ---
 
 # Phiếu NN: <việc gì, một dòng>

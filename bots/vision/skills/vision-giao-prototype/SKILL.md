@@ -22,6 +22,8 @@ Sau khi anh chốt giải pháp (cổng 1). Mở thư mục việc trong thư m�
 - Dữ liệu mẫu dùng chung: dùng đúng persona và ví dụ sẽ dùng ở mục 10–11 của brief, để brief và prototype khớp nhau.
 - Chạy `kiem_hop_dong.py` của skill đó. Hết LỖI mới gửi.
 
+**Phiên Dum-E** (kit 1.9): bản kế tiếp của cùng việc gửi vào phiên Dum-E đang mở. Đổi việc, hay Dum-E gửi phiếu `noi-phien`, thì Vision tự mở phiên mới, không qua Jarvis: `python3 <kit>/kit/mo_phien.py --ho-so <hồ sơ> --bot dum_e --viec "<việc>" --chi-khi-noi-phien-dat --that` (đường dẫn tuyệt đối, một lệnh riêng), rồi gửi phiếu tới handle mới lệnh in ra.
+
 Gửi Dum-E phiếu loại `dung` theo `ban-giao-bot`. Nhánh `figma` cần anh duyệt đúng lần này; ghi "anh duyệt lúc <giờ>" trong phiếu.
 
 ## Bước 2: nghiệm thu

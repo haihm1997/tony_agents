@@ -65,7 +65,9 @@ Còn LỖI thì sửa lô rồi chạy lại. CẢNH BÁO thì sửa, hoặc gi�
 
 ## Bước 4: trình anh một lần
 
-Gửi anh: 1–3 câu tóm tắt (bao nhiêu dòng, sổ nào), bản xem trước, đường dẫn file lô. Anh trả "ghi", gạch dòng, hoặc sửa. Anh gạch dòng nào thì xoá dòng đó khỏi lô, chạy lại bước 3. Ghi `anh_duyet_luc` vào đầu file lô.
+**Hồ sơ cho Jarvis duyệt thay lô ghi sổ** (`quyen_jarvis.duyet_thay` có lô ghi sổ Karen) và lô không có câu loại D, không có dòng "Tạm thời": không đứng chờ ở pane. Gửi Jarvis phiếu `duyet-lo` bằng `orca orchestration send --type handoff --to bot:Jarvis` (đánh thức Jarvis), kèm đường dẫn lô và bản xem trước; Jarvis duyệt thay thì ghi `jarvis_duyet_luc` rồi làm bước 5, Jarvis chuyển anh thì chờ anh như dưới (kit 1.9, retro 08–10/12: lô đứng chờ 3 lần, tới gần 4 giờ). Lô có câu D hay dòng Tạm thời: vẫn gửi Jarvis để Jarvis đưa vào lô hỏi anh, không tự ghi.
+
+Còn lại, gửi anh: 1–3 câu tóm tắt (bao nhiêu dòng, sổ nào), bản xem trước, đường dẫn file lô. Anh trả "ghi", gạch dòng, hoặc sửa. Anh gạch dòng nào thì xoá dòng đó khỏi lô, chạy lại bước 3. Ghi `anh_duyet_luc` vào đầu file lô.
 
 ## Bước 5: ghi
 

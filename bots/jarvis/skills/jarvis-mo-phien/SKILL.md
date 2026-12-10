@@ -27,6 +27,8 @@ Bot nhóm C (Karen, Friday, chính em) không mở theo PRD: chỉ theo phiếu 
 
 ## 3. Lệnh
 
+Dum-E do Vision tự mở (skill `vision-giao-prototype`, kit 1.9); em chỉ mở Dum-E khi việc không qua Vision. Chạy lệnh bằng đường dẫn tuyệt đối, không `cd` trước.
+
 Bot ở Projects (Vision, Happy Hogan, Dum-E, Karen, và Foreign Minister, Pepper Potts khi không ở mục Bots):
 
 ```
@@ -41,6 +43,6 @@ Bot ở mục Bots (Foreign Minister, Pepper Potts, Friday): không chạy lện
 
 1. Chờ lời chào một dòng của phiên mới (model, kit bản, bước đầu tiên theo Nối phiên). Model sai, hay bot nói "chưa có Nối phiên" khi đang dở việc: báo anh, không giao việc.
 2. Gửi phiếu tới handle mới in ở bước 3; không gửi vào pane `(cũ)`.
-3. Ghi một dòng vào `KE-HOACH.md` của việc: giờ (lệnh `date`), bot, lý do mở (tín hiệu ở mục 1).
+3. Ghi một dòng vào `KE-HOACH.md` của việc: giờ (`python3 <kit>/kit/orca_gui.py gio`), bot, lý do mở (tín hiệu ở mục 1).
 4. Báo anh một dòng gộp cho cả lượt: "Đã mở phiên mới cho <bot> (<lý do>). Anh đóng tab <tên> (cũ) khi tiện." Em không đóng phiên cũ.
 5. Lệnh báo KHÔNG MỞ hay lỗi Orca: báo anh nguyên dòng lỗi và lệnh để anh chạy tay; không thử lại quá một lần.

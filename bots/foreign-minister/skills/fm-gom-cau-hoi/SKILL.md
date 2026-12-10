@@ -15,7 +15,7 @@ Thứ tự cách lấy, theo `jira.cach_noi` của hồ sơ:
 
 | Cách | Làm thế nào |
 |---|---|
-| `orca` | Xác định lệnh Orca (biến `ORCA_CLI_COMMAND`, không có thì `orca`). Trước lệnh đầu tiên của phiên chạy `orca skills get orca-jira` và `orca skills get jira-tickets`, theo đúng lệnh trong đó; không đoán cờ lệnh. Tìm issue bằng JQL `jira.jql_quet`, đọc comment của từng issue. Nhiều site thì dùng đúng `jira.site`. |
+| `orca` | Gọi Orca qua lệnh bọc `python3 <kit>/kit/orca_gui.py <tham số>` (luật chung 22; lệnh bọc tự chọn `ORCA_CLI_COMMAND`, không gán biến). Trước lệnh đầu tiên của phiên chạy `python3 <kit>/kit/orca_gui.py huong-dan orca-jira` và `python3 <kit>/kit/orca_gui.py huong-dan jira-tickets`, theo đúng lệnh trong đó; không đoán cờ lệnh. Tìm issue bằng JQL `jira.jql_quet`, đọc comment của từng issue. Nhiều site thì dùng đúng `jira.site`. |
 | `mcp` | Dùng MCP Jira đã cấu hình trên máy (chỉ công cụ đọc ở bước này). |
 | `""` (chưa nối) | Nói anh: chưa đọc được Jira, anh dán comment vào phiên này. |
 

@@ -22,7 +22,7 @@ python <thư mục skill ban-giao-bot>/scripts/ghi_su_kien.py --bai-hoc <thư m�
 
 Chỉ số đo ghi bằng `... do --chi-so <chỉ số> --gia-tri <số>`: Vision ghi `vong-validate` ở phiếu kết thúc mỗi PRD; Happy Hogan ghi `diem-vong-1` (`tinh_diem.py --ghi-so` tự ghi) và `vong-cham` (số vòng tới ĐẠT); Foreign Minister ghi `hoi-lai` cho mỗi story; Jarvis (hoặc bot nhận việc trực tiếp) ghi ở phiếu kết thúc mỗi việc `cau-hoi-anh` (số câu loại D đã hỏi anh) và `tu-quyet` (số câu bot tự quyết loại A, B, C). Các chỉ số này vào thẻ điểm retro của Tony.
 
-Giờ: lấy bằng lệnh `date`, không gõ tay. Chỉ biết ngày thì ghi `--luc YYYY-MM-DD`, không ước lượng giờ.
+Giờ: bỏ `--luc`, script tự ghi giờ hiện tại (kit 1.9: không chạy `date` riêng, không `$(date)` trong lệnh). Ghi bù sự kiện cũ mà chỉ biết ngày thì `--luc YYYY-MM-DD`, không ước lượng giờ. Chỉ số `hoi-quyen` do hook của kit tự ghi mỗi lần Claude Code hỏi quyền anh; bot không tự ghi.
 
 Luật:
 

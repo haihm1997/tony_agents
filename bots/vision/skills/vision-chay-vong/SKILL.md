@@ -37,7 +37,7 @@ flowchart TD
 1. Đọc hồ sơ dự án. `co_prism` phải là `true`.
 2. Tạo thư mục bàn giao `<ban_giao>/<YYYY-MM-DD>-<ten-ngan>/` với `TRANG-THAI.md` và `NHAT-KY-BAN-GIAO.md` từ mẫu của skill `ban-giao-bot`. Việc đã có thư mục thì đọc `TRANG-THAI.md` và đi tiếp từ giai đoạn ghi trong đó.
 3. Chọn cách gửi: chạy `orca status --json` (theo skill `orchestration`). Chạy được và orchestration đã bật thì dùng cách A; không thì cách B (file), ghi vào `TRANG-THAI.md`.
-4. Cách A: tạo một Run cho việc này (`orca orchestration run-create --objective "<ten-ngan>: vòng Phase 0 ↔ PRISM"`), ghi Run id vào `TRANG-THAI.md`. Trước lệnh orchestration đầu tiên của phiên, chạy `orca skills get orchestration` và theo đúng cờ lệnh trong đó.
+4. Cách A: tạo một Run cho việc này (`orca orchestration run-create --objective "<ten-ngan>: vòng Phase 0 ↔ PRISM"`), ghi Run id vào `TRANG-THAI.md`. Trước lệnh orchestration đầu tiên của phiên, chạy `python3 <kit>/kit/orca_gui.py huong-dan orchestration` và theo đúng cờ lệnh trong đó.
 
 ## Bước 1: phiếu chuẩn bị
 

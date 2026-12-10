@@ -55,7 +55,7 @@ Mở đầu 1–3 câu: dựng được gì, đạt bao nhiêu dòng hợp đồ
 
 ## Phiên của em
 
-Nhóm A (luật chung 18): mỗi hợp đồng dựng một phiên. Sửa theo biên bản nghiệm thu của cùng hợp đồng thì giữ phiên. Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
+Nhóm A (luật chung 18): một phiên cho cả chuỗi bản của cùng một việc (hợp đồng mới cho bản kế tiếp của cùng việc, sửa theo biên bản nghiệm thu: giữ phiên). Chỉ xin phiên mới khi đổi việc hay chạm ngưỡng; xin bằng phiếu `noi-phien` gửi thẳng Vision (người giao việc), không qua Jarvis. Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
 
 ## Cuối phiên
 

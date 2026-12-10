@@ -62,20 +62,29 @@ DAU_HOOK = "hook_quyen.py"      # dấu nhận ra hook của kit trong settings,
 
 
 def khoi_quyen(che_do: str, thu_muc_ghi: list[Path], thu_muc_doc: list[Path], lenh_ngoai: list[str],
-               mang: list[str], lenh_hook: str = "", auto: bool = False) -> dict:
-    """Phần settings kit quản lý. che_do đã qua chon_che_do (sandbox | danh_sach)."""
+               mang: list[str], lenh_hook: str = "", lenh_dem_hoi: str = "") -> dict:
+    """Phần settings kit quản lý. che_do đã qua chon_che_do (sandbox | danh_sach).
+
+    Kit 1.9 bỏ `defaultMode: auto` (1.8): Claude Code không nhận auto từ settings của dự án hay settings.local.json,
+    và chat của Orca tự truyền chế độ quyền của chat. Auto mode của Jarvis chọn trong Orca (xem orca_bot.py)."""
     ghi = sorted({Path(p).expanduser().resolve().as_posix() for p in thu_muc_ghi})
     perm = {
-        "defaultMode": "auto" if auto else "acceptEdits",
+        "defaultMode": "acceptEdits",
         "additionalDirectories": ghi,
         "allow": [f"Read({tuyet_doi(p)}/**)" for p in thu_muc_doc] + [f"Bash({l})" for l in lenh_ngoai],
         "ask": list(LUON_HOI),
         "deny": [f"Read({d})" for d in DUONG_BI_MAT] + ["Edit(**/.env)", "Edit(**/.env.*)"],
     }
     khoi: dict = {"permissions": perm}
+    hooks: dict = {}
     if lenh_hook:   # kit 1.8: tự duyệt lệnh gọi Orca ở mọi dạng viết (O="${ORCA_CLI_COMMAND:-orca}"; $O ...)
-        khoi["hooks"] = {"PreToolUse": [{"matcher": "Bash",
-                                          "hooks": [{"type": "command", "command": lenh_hook, "timeout": 10}]}]}
+        hooks["PreToolUse"] = [{"matcher": "Bash",
+                                "hooks": [{"type": "command", "command": lenh_hook, "timeout": 10}]}]
+    if lenh_dem_hoi:   # kit 1.9: đếm số lần Claude Code hỏi anh, cho sổ tuần của Karen
+        hooks["PermissionRequest"] = [{"matcher": "*",
+                                       "hooks": [{"type": "command", "command": lenh_dem_hoi, "timeout": 10}]}]
+    if hooks:
+        khoi["hooks"] = hooks
     if che_do == "danh_sach":
         perm["allow"] += LENH_DANH_SACH
         return khoi
@@ -112,7 +121,11 @@ def gop(settings: Path, khoi: dict, that: bool) -> str:
     ghi_chu = ""
     muon = khoi["permissions"]["defaultMode"]
     thu_tu = {None: 0, "": 0, "default": 0, "manual": 0, "acceptEdits": 1, "auto": 2}
-    if perm.get("defaultMode") in thu_tu and thu_tu[perm.get("defaultMode")] <= thu_tu[muon]:
+    if perm.get("defaultMode") == "auto" and settings.name == "settings.local.json":
+        # kit 1.8 ghi auto ở đây; Claude Code bỏ qua auto ở settings.local.json nên trả về chế độ kit dùng
+        perm["defaultMode"] = muon
+        ghi_chu = " (bỏ defaultMode 'auto': không có tác dụng ở settings.local.json, chọn auto trong Orca)"
+    elif perm.get("defaultMode") in thu_tu and thu_tu[perm.get("defaultMode")] <= thu_tu[muon]:
         perm["defaultMode"] = khoi["permissions"]["defaultMode"]
     else:
         ghi_chu = f" (giữ defaultMode '{perm['defaultMode']}' anh đã chọn)"
@@ -120,9 +133,10 @@ def gop(settings: Path, khoi: dict, that: bool) -> str:
         perm[k] = _hop(perm.get(k) or [], khoi["permissions"][k])
     if "hooks" in khoi:
         hooks = moi.get("hooks") if isinstance(moi.get("hooks"), dict) else {}
-        nhom = [n for n in (hooks.get("PreToolUse") or []) if not (isinstance(n, dict) and any(
-            DAU_HOOK in str(h.get("command", "")) for h in n.get("hooks", []) if isinstance(h, dict)))]
-        hooks["PreToolUse"] = nhom + khoi["hooks"]["PreToolUse"]
+        for su_kien, nhom_moi in khoi["hooks"].items():
+            nhom = [n for n in (hooks.get(su_kien) or []) if not (isinstance(n, dict) and any(
+                DAU_HOOK in str(h.get("command", "")) for h in n.get("hooks", []) if isinstance(h, dict)))]
+            hooks[su_kien] = nhom + nhom_moi
         moi["hooks"] = hooks
     if "sandbox" in khoi:
         sb = moi.get("sandbox") if isinstance(moi.get("sandbox"), dict) else {}

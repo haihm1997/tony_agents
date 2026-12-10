@@ -9,6 +9,7 @@
   3. Chỉ số đo: vòng validate, điểm Giám khảo vòng 1, câu hỏi lại mỗi story
   4. Bài học đã thành luật mà còn lặp (cần --kit để đọc LESSONS.md)
   5. Can thiệp chưa quy về bài học nào: ứng viên bài học mới cho Tony
+  6. Số lần Claude Code hỏi quyền anh, theo bot (kit 1.9: hook của kit tự ghi `do hoi-quyen`)
 Mã thoát: 0 đã ghi; 1 sổ có dòng hỏng (vẫn ghi file, dòng hỏng liệt kê ở cuối).
 """
 
@@ -96,6 +97,30 @@ def bang_bot(ds: list[dict], truoc: list[dict]) -> list[str]:
     return dong
 
 
+def dau_lenh(lenh: str) -> str:
+    """Hai từ đầu của lệnh con đầu tiên không phải phép gán biến, để gom lệnh hay bị hỏi."""
+    lenh = re.sub(r"\$\([^()]*\)", "X", str(lenh))
+    for doan in re.split(r";|&&|\|\||\|", lenh):
+        tu = [t for t in doan.split() if not re.match(r"^[A-Za-z_]\w*=", t)]
+        if tu:
+            return " ".join(tu[:2])
+    return "(trống)"
+
+
+def bang_hoi_quyen(ds: list[dict], truoc: list[dict]) -> list[str]:
+    hoi = [sk for sk in ds if sk.get("loai") == "do" and sk.get("chi_so") == "hoi-quyen"]
+    hoi_cu = [sk for sk in truoc if sk.get("loai") == "do" and sk.get("chi_so") == "hoi-quyen"]
+    if not hoi and not hoi_cu:
+        return ["Không có lần nào (hoặc máy chưa lên kit 1.9)."]
+    nay, cu = Counter(sk["bot"] for sk in hoi), Counter(sk["bot"] for sk in hoi_cu)
+    dong = ["| Bot | Số lần hỏi | Tuần trước | Lệnh hay bị hỏi |", "|---|---|---|---|"]
+    for bot in sorted(set(nay) | set(cu), key=lambda b: -nay[b]):
+        hay = Counter(dau_lenh(sk.get("lenh", "")) for sk in hoi if sk["bot"] == bot).most_common(3)
+        dong.append(f"| {bot} | {nay[bot]} | {cu[bot]} | "
+                    + ", ".join(f"`{l.replace('|', '/')}` {n}" for l, n in hay) + " |")
+    return dong
+
+
 def tao(bai_hoc: Path, tuan: str | None = None, kit: Path | None = None) -> tuple[str, list[str], str]:
     tat_ca, hong = doc_so(bai_hoc / "su-kien.jsonl")
     tuan = tuan or (max(sk["_tuan"] for sk in tat_ca) if tat_ca else tuan_cua(date.today().isoformat()))
@@ -161,6 +186,9 @@ def tao(bai_hoc: Path, tuan: str | None = None, kit: Path | None = None) -> tupl
                      f"| {sk.get('nhan', '')} | {cau} |")
     else:
         r.append("Không có.")
+    r += ["", "## 6. Hỏi quyền anh", "",
+          "Mỗi lần Claude Code hỏi \"Allow?\" là một lần automation dừng chờ anh. Tăng thì Tony xem lệnh hay bị hỏi.", ""]
+    r += bang_hoi_quyen(ds, truoc)
     r += ["", "## Ghi chú của anh", "", "(anh ghi nhận xét trước khi gửi rà)", ""]
     if hong:
         r += ["## Dòng sổ hỏng", ""] + [f"- {h}" for h in hong] + [""]

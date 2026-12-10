@@ -11,7 +11,7 @@ Checklist dùng: file ở `dor.checklist` của hồ sơ; trống thì [checklis
 
 ## Bước 1: lấy story
 
-Đọc issue bằng Orca (`orca skills get orca-jira`) hoặc MCP Jira, chỉ đọc. Chép về file `soat-dor/<issue>.story.md` theo khung dưới đây, giữ nguyên văn Description và trường AC:
+Đọc issue bằng Orca (`python3 <kit>/kit/orca_gui.py huong-dan orca-jira`) hoặc MCP Jira, chỉ đọc. Chép về file `soat-dor/<issue>.story.md` theo khung dưới đây, giữ nguyên văn Description và trường AC:
 
 ```markdown
 ---

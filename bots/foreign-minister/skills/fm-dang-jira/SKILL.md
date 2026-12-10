@@ -34,7 +34,7 @@ Khi ghi một lô (Description của nhiều story sau gói bàn giao, hay nhi�
 
 | Việc | Cách | Không được |
 |---|---|---|
-| Comment trả lời | Lệnh comment của Orca (`orca skills get orca-jira` cho đúng cờ) hoặc công cụ ghi comment của MCP Jira | Không @mention ai ngoài người hỏi; không đính kèm file máy |
+| Comment trả lời | Lệnh comment của Orca (`python3 <kit>/kit/orca_gui.py huong-dan orca-jira` cho đúng cờ) hoặc công cụ ghi comment của MCP Jira | Không @mention ai ngoài người hỏi; không đính kèm file máy |
 | Sửa Description | Chỉ khi anh duyệt đề xuất sửa Description của thẻ. Đọc Description hiện tại, chèn đúng đoạn đã duyệt vào đúng mục, giữ nguyên phần còn lại | Không sửa trường AC, title, priority, sprint, người được giao, trạng thái |
 
 Lỗi khi ghi (quyền, mạng, site) thì báo anh nguyên văn lỗi, không thử cách ghi khác. Không chắc đã ghi chưa thì đọc lại trước khi thử lại.
