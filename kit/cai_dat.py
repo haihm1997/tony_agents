@@ -269,9 +269,9 @@ def friday_agent(hs: dict) -> str:
 
 
 # Ngưỡng nối phiên theo model, nghìn token. 08/12/2026: căn cứ ở danh-gia/2026-12-08_nguong-phien_v0.1.md.
-# 10/12/2026 (kit 1.9, anh chốt): nâng vì 300k làm mở phiên quá dày; Claude Code trên máy anh tự nén ở ~967k,
+# 10/12/2026 (kit 1.9, anh chốt Opus/Fable 600k/800k, Sonnet 300k/600k): nâng vì 300k làm mở phiên quá dày; Claude Code trên máy anh tự nén ở ~967k,
 # căn cứ ở retro/2026-12-10_retro-08-10-12_phan-tich_v0.1.md
-NGUONG_PHIEN = {"opus": (400, 600), "fable": (400, 600), "sonnet": (250, 400), "haiku": (100, 150),
+NGUONG_PHIEN = {"opus": (600, 800), "fable": (600, 800), "sonnet": (300, 600), "haiku": (100, 150),
                 "gemini": (100, 128)}
 
 

@@ -1635,11 +1635,11 @@ class TestNguongPhien(unittest.TestCase):
 
     def test_nguong_theo_model(self):
         hs = {"du_an": "x"}
-        self.assertEqual(cai_dat.nguong_phien(hs, "vision"), (400, 600))      # kit 1.9
-        self.assertEqual(cai_dat.nguong_phien(hs, "karen"), (250, 400))
-        self.assertEqual(cai_dat.nguong_phien(hs, "happy_hogan"), (400, 600))
+        self.assertEqual(cai_dat.nguong_phien(hs, "vision"), (600, 800))      # kit 1.9
+        self.assertEqual(cai_dat.nguong_phien(hs, "karen"), (300, 600))
+        self.assertEqual(cai_dat.nguong_phien(hs, "happy_hogan"), (600, 800))
         self.assertEqual(cai_dat.nguong_phien(hs, "friday"), (100, 128))
-        self.assertIn("400 nghìn", cai_dat.mo_ta_nguong(hs, "vision"))
+        self.assertIn("600 nghìn", cai_dat.mo_ta_nguong(hs, "vision"))
 
 
 quyen = nap("quyen", GOC / "kit/quyen.py")
