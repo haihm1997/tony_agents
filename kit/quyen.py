@@ -33,6 +33,11 @@ DUONG_BI_MAT = ["~/.ssh/**", "~/.aws/**", "~/.config/gcloud/**", "~/.azure/**", 
 SANDBOX_CHAN_DOC = ["~/.ssh", "~/.aws", "~/.config/gcloud", "~/.azure", "~/.kube", "~/.docker", "~/.gnupg",
                     "~/.netrc", "~/.npmrc", "~/.git-credentials", "~/Library/Keychains"]
 LUON_HOI = ["Bash(git push *)"]
+# bot chạy auto mode (kit 1.8): mọi công cụ MCP có động từ ghi đều hỏi anh (luật chung 8: Jira, Confluence, Notion,
+# Drive, Slack... anh duyệt từng lệnh), để bộ phân loại của auto mode không tự duyệt thay. Công cụ đọc không bị hỏi.
+DONG_TU_GHI = ["create", "update", "edit", "add", "delete", "remove", "post", "send", "reply", "move", "share",
+               "upload", "write", "save", "transition", "publish", "trash", "duplicate", "comment", "assign"]
+HOI_MCP_GHI = [f"mcp__*__*{d}*" for d in DONG_TU_GHI] + [f"mcp__*__*{d.capitalize()}*" for d in DONG_TU_GHI]
 # tên miền dựng prototype hay cần (npm, CDN, font); tên miền khác sandbox sẽ hỏi anh
 MANG_MAC_DINH = ["registry.npmjs.org", "cdn.jsdelivr.net", "unpkg.com", "cdnjs.cloudflare.com",
                  "fonts.googleapis.com", "fonts.gstatic.com"]
@@ -69,7 +74,7 @@ def khoi_quyen(che_do: str, thu_muc_ghi: list[Path], thu_muc_doc: list[Path], le
         "defaultMode": "auto" if auto else "acceptEdits",
         "additionalDirectories": ghi,
         "allow": [f"Read({tuyet_doi(p)}/**)" for p in thu_muc_doc] + [f"Bash({l})" for l in lenh_ngoai],
-        "ask": list(LUON_HOI),
+        "ask": list(LUON_HOI) + (list(HOI_MCP_GHI) if auto else []),
         "deny": [f"Read({d})" for d in DUONG_BI_MAT] + ["Edit(**/.env)", "Edit(**/.env.*)"],
     }
     khoi: dict = {"permissions": perm}

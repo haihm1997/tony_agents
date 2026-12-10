@@ -1690,6 +1690,9 @@ class TestQuyenTuDuyet(unittest.TestCase):
         self.assertEqual(self.doc(self.tam / "du-an-gia-jarvis/.claude/settings.local.json")
                          ["permissions"]["defaultMode"], "auto")
         self.assertIn("hook_quyen.py", json.dumps(cfg["hooks"]))
+        jarvis_ask = self.doc(self.tam / "du-an-gia-jarvis/.claude/settings.local.json")["permissions"]["ask"]
+        self.assertIn("mcp__*__*create*", jarvis_ask)           # ghi ra hệ thống ngoài: hỏi anh
+        self.assertNotIn("mcp__*__*create*", perm["ask"])       # bot không chạy auto mode vốn đã bị hỏi
         self.assertIn(self.p0.resolve().as_posix(), perm["additionalDirectories"])
         self.assertIn((self.tam / "du-an-gia-jarvis").resolve().as_posix(), perm["additionalDirectories"])
         self.assertNotIn(cai_dat.KIT.as_posix(), perm["additionalDirectories"])
