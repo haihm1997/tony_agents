@@ -22,6 +22,10 @@ Hợp đồng của dự án có design system hay token (`prototype.design_syst
 - **Dữ liệu giả:** chỉ từ mục Dữ liệu mẫu dùng chung. Email dạng `@example.com`, số điện thoại dạng `0900 000 0xx`, mã định danh có tiền tố `GIA-`.
 - **Đánh số chú thích:** mỗi thành phần ứng với một dòng NT-n có nhãn số nhỏ bật tắt được, để Vision đối chiếu.
 - Responsive theo `nen_tang` của hợp đồng (web 1440, mobile 375).
+- **Script dựng không ghi đè** (kit 1.10, retro 16/12: chạy lại script dựng từ nền cũ đè mất bản đang dở): script vá hay dựng lại ghi ra tên tạm, so khác biệt rồi mới đổi tên; hoặc tự chép bản hiện tại thành `_truoc_<giờ>` trước khi ghi.
+- Script Python của việc chạy bằng `python3 <script>` (không thêm `-I`: mất PyYAML của máy).
+- Đổi hướng bỏ một kịch bản kiểm thì gỡ nó khỏi lệnh chạy trọn bộ (`final.sh` hay tương đương) ngay lúc đổi.
+- Phần lặp giữa các bản (điểm trắng, cuộn tới phần tử, bật trạng thái) gom vào một file trợ giúp dùng chung của việc, không chép vào từng script.
 
 ## Bước 3: kiểm tĩnh
 

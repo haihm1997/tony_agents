@@ -113,6 +113,34 @@ def kiem_che_do_quyen(hs: dict, bot: str, nha: Path) -> str | None:
             "(Permission) → chọn 'Approve for me' (auto mode). Chat đang chạy thì đổi ở ô chọn quyền cạnh khung gõ.")
 
 
+def kiem_look_around(hs: dict, bot: str, nha: Path) -> str | None:
+    """Kit 1.10 (V6): bot trong `quyen.tat_look_around` mà Orca vẫn bật Look around thì nhắc anh tắt. Lượt look-around
+    gọi Orca theo cách của Orca, không theo kit; với Pepper Potts không có đợt họp nào thì 20 lần hỏi quyền chỉ là tiếng ồn."""
+    tat = cai_dat.lay(hs, "quyen.tat_look_around", None)
+    tat = [str(x) for x in tat] if isinstance(tat, list) else []
+    if bot not in tat:
+        return None
+    try:
+        la = (json.loads((nha / "bot.json").read_text(encoding="utf-8")).get("lookAround") or {})
+    except (OSError, ValueError, AttributeError):
+        la = {}
+    if isinstance(la, dict) and la.get("on") is False:
+        return None
+    return (f"{ten_hien_thi(bot)}: Look around đang bật. Mở Settings → Bots → {ten_hien_thi(bot)} → Look around → tắt "
+            "(bật lại khi có đợt họp cần Pepper Potts tự rà).")
+
+
+def lenh_nhip_kiem(hs: dict, ho_so: Path | None) -> str:
+    """Lệnh tạo automation 15 phút cho Jarvis (kit 1.10, V2): precheck kiem_treo.py chỉ đánh thức Jarvis khi có chỗ treo."""
+    py = "py" if sys.platform.startswith("win") else "python3"
+    hs_p = (ho_so.resolve().as_posix() if ho_so else "<hồ sơ>")
+    kt = (KIT / "kit" / "kiem_treo.py").as_posix()
+    return (f'orca automations create --bot Jarvis --name "Kiểm treo 15 phút" --trigger "*/15 8-22 * * *" '
+            f'--precheck "{py} {kt} --ho-so {hs_p}" --prompt "Nhịp kiểm treo (kit 1.10): chạy {py} {kt} --ho-so '
+            f'{hs_p}, rồi gỡ theo skill jarvis-dieu-phoi mục Nhịp kiểm treo. Cần anh thì báo một dòng; không còn gì thì im." '
+            "--json")
+
+
 def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_so: Path | None = None) -> int:
     ds = cai_dat.lay(hs, "orca_bot", []) or []
     if not isinstance(ds, list):
@@ -144,9 +172,9 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
                            "rồi chạy lại lệnh này.")
             continue
         nha_da_ghi.append(nha.resolve().as_posix())
-        nhac = kiem_che_do_quyen(hs, bot, nha)
-        if nhac:
-            can_anh.append(nhac)
+        for nhac in (kiem_che_do_quyen(hs, bot, nha), kiem_look_around(hs, bot, nha)):
+            if nhac:
+                can_anh.append(nhac)
         if bot != "friday" and cai_dat.che_do_quyen(hs) != "tat":
             # kit 1.7: phiên Orca Bot chạy trong nhà bot, ngoài folder dự án: cấp quyền tự duyệt folder dự án
             buoc.append(cai_dat.ghi_quyen(hs, ho_so, home or Path.home(),
@@ -178,6 +206,9 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
         print("\nCần anh làm:")
         for c in can_anh:
             print("  - " + c)
+    if "jarvis" in ds and cai_dat.bot_bat(hs, "jarvis"):
+        print("\nNhịp kiểm treo của Jarvis (kit 1.10, chạy một lần; đã có thì bỏ qua, xem bằng `orca automations list`):\n  "
+              + lenh_nhip_kiem(hs, ho_so))
     print("\nTiếp theo: nối Slack và đặt Who can ask theo CAI-DAT-ORCA-BOT.md.")
     return 0
 

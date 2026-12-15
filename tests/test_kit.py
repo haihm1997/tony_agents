@@ -1871,7 +1871,9 @@ class TestKit19HetHoiQuyen(unittest.TestCase):
 
     def test_hook_dem_hoi_ghi_so_karen_doc(self):
         bh = self.tam / "bai-hoc"
-        vao = json.dumps({"hook_event_name": "PermissionRequest", "tool_name": "Bash",
+        tr = self.tam / "phien.jsonl"
+        tr.write_text("{}\n", encoding="utf-8")                          # lượt thường có transcript (kit 1.10)
+        vao = json.dumps({"hook_event_name": "PermissionRequest", "tool_name": "Bash", "transcript_path": str(tr),
                           "tool_input": {"command": self.ANH_GUI}})
         ra = subprocess.run([sys.executable, str(GOC / "kit/hook_quyen.py"), "--dem-hoi", "--bai-hoc", str(bh),
                              "--bot", "jarvis"], input=vao, capture_output=True, text=True, check=True)
@@ -1895,7 +1897,7 @@ class TestKit19HetHoiQuyen(unittest.TestCase):
         f = self.tam / "phieu.md"
         f.write_text('Tóm tắt "có nháy" và $T\n', encoding="utf-8")
         self.assertEqual(orca_gui.doc_body_file(["send", "--body-file", str(f)]),
-                         ["send", "--body", 'Tóm tắt "có nháy" và $T'])
+                         ["send", '--body=Tóm tắt "có nháy" và $T'])
         bi_mat = self.tam / ".ssh" / "id_rsa"
         bi_mat.parent.mkdir()
         bi_mat.write_text("k", encoding="utf-8")
@@ -1980,3 +1982,219 @@ class TestKit19Retro0810(unittest.TestCase):
     def test_lenh_ngoai_sandbox_co_chup_man(self):
         p = (cai_dat.KIT / "kit" / "chup_man.py").as_posix()
         self.assertIn(f"python3 {p} *", cai_dat.lenh_ngoai_sandbox())
+
+
+luu_y = nap("luu_y", GOC / "kit/luu_y.py")
+so_cau_hoi = nap("so_cau_hoi", GOC / "kit/so_cau_hoi.py")
+kiem_treo = nap("kiem_treo", GOC / "kit/kiem_treo.py")
+orca_bot = sys.modules.get("orca_bot") or nap("orca_bot", GOC / "kit/orca_bot.py")
+
+
+class TestKit110Retro19(unittest.TestCase):
+    """Kit 1.10: retro kit 1.9 (V1–V14, anh chốt 16/12/2026)."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+
+    # ---- V1, V4: mở phiên làm ngay, danh bạ, orca_gui
+    def test_loi_chao_lam_ngay_khong_cho(self):
+        chao = mo_phien.loi_chao("PRD-E3", "/bg/PRD-E3/05-vision-den-dum-e.md")
+        self.assertNotIn("Chưa làm việc gì khác", chao)
+        self.assertIn("làm phiếu /bg/PRD-E3/05-vision-den-dum-e.md", chao)
+        self.assertIn("không chờ thêm lệnh", mo_phien.loi_chao("PRD-E3"))
+
+    def test_danh_ba_pane_ghi_dia_chi_gui(self):
+        hs = {"du_an": "x", "thu_muc": {"phase0": self.tam.as_posix(), "ban_giao": (self.tam / "bg").as_posix()}}
+        gui = mo_phien.ghi_danh_ba(hs, "dum_e", {"result": {"outcome": {"handle": "term_9", "sessionId": "s1"}}}, "V31")
+        self.assertEqual(gui, "term_9")
+        d = json.loads((self.tam / "bg" / "DANH-BA-PANE.json").read_text(encoding="utf-8"))
+        self.assertEqual(d["dum_e"]["session_id"], "s1")
+        self.assertEqual(d["dum_e"]["viec"], "V31")
+
+    def test_orca_gui_chu_bat_dau_bang_gach(self):
+        f = self.tam / "tin.md"
+        f.write_text("---\nloai: hoi\n---\nNội dung", encoding="utf-8")
+        ra = orca_gui.doc_body_file(["send", "--body-file", str(f), "--subject", "--x"])
+        self.assertEqual(ra[1], "--body=---\nloai: hoi\n---\nNội dung")
+        self.assertEqual(ra[2], "--subject=--x")
+        self.assertEqual(orca_gui.doc_body_file(["--to", "term_1"]), ["--to", "term_1"])
+
+    def test_orca_gui_iso_cong_phut(self):
+        from datetime import datetime
+        luc = datetime(2026, 12, 16, 9, 0).astimezone()
+        ra = orca_gui.thay_gio(["--by", "{ISO+15}"], luc)[1]
+        self.assertTrue(ra.startswith("2026-12-16T09:15:00"))
+        self.assertRegex(ra, r"[+-]\d{2}:\d{2}$|Z$")
+
+    # ---- V2, V3: sổ câu hỏi, hook Stop, kiểm treo
+    def test_so_cau_hoi_va_hook_stop(self):
+        so = self.tam / "CAU-HOI-MO.json"
+        rc, _ = im_lang(so_cau_hoi.main, ["--so", str(so), "mo", "--bot", "vision", "--cau", "OTP sai 5 lần thì khoá?"])
+        self.assertEqual(rc, 0)
+        d = so_cau_hoi.doc(so)
+        self.assertEqual(d["cau"][0]["ma"], "C1")
+        self.assertEqual(so_cau_hoi.ly_do_chan(d, ""), "")                     # không biết lời mới: không chặn
+        self.assertIn("C1", so_cau_hoi.ly_do_chan(d, "2999-01-01T00:00:00+00:00"))  # anh vừa nhắn, chưa đối chiếu
+        im_lang(so_cau_hoi.main, ["--so", str(so), "tra", "--ma", "C1", "--cau-anh", "khoá 15 phút"])
+        self.assertIn("chưa chuyển", so_cau_hoi.ly_do_chan(so_cau_hoi.doc(so)))
+        self.assertTrue(kiem_treo.cau_chua_chuyen(so))
+        im_lang(so_cau_hoi.main, ["--so", str(so), "chuyen", "--ma", "C1"])
+        self.assertEqual(so_cau_hoi.ly_do_chan(so_cau_hoi.doc(so), "2999-01-01T00:00:00+00:00"), "")
+        # hook Stop: in block khi còn câu đã trả mà chưa chuyển; không chặn lần hai trong cùng lượt
+        im_lang(so_cau_hoi.main, ["--so", str(so), "mo", "--bot", "karen", "--cau", "Ghi lô 3?"])
+        im_lang(so_cau_hoi.main, ["--so", str(so), "tra", "--ma", "C2", "--cau-anh", "ok"])
+        _, ra = im_lang(hook_quyen.dung_jarvis, {}, ["--so", str(so)])
+        self.assertEqual(json.loads(ra)["decision"], "block")
+        _, ra = im_lang(hook_quyen.dung_jarvis, {"stop_hook_active": True}, ["--so", str(so)])
+        self.assertEqual(ra, "")
+
+    def test_luc_loi_moi_bo_qua_ket_qua_cong_cu(self):
+        t = self.tam / "phien.jsonl"
+        t.write_text("\n".join(json.dumps(x) for x in [
+            {"type": "user", "timestamp": "2026-12-16T02:00:00Z", "message": {"content": "anh trả lời: khoá 15 phút"}},
+            {"type": "user", "timestamp": "2026-12-16T02:05:00Z",
+             "message": {"content": [{"type": "tool_result", "content": "ok"}]}},
+        ]), encoding="utf-8")
+        self.assertEqual(hook_quyen.luc_loi_moi(str(t)), "2026-12-16T02:00:00+00:00")
+
+    def test_kiem_treo_phieu_jarvis_chua_tra(self):
+        viec = self.tam / "viec" / "2026-12-16-push"
+        viec.mkdir(parents=True)
+        (viec / "KE-HOACH.md").write_text("# Kế hoạch\n", encoding="utf-8")
+        p = viec / "01-jarvis-den-vision.md"
+        p.write_text("---\nphieu: 01\ntu: jarvis\nden: vision\nloai: dieu-phoi\n---\nPush", encoding="utf-8")
+        cu = time_now() - 30 * 60
+        os.utime(p, (cu, cu))
+        self.assertEqual(kiem_treo.viec_dang_mo(self.tam), [viec])
+        self.assertEqual(len(kiem_treo.phieu_treo([viec], 20)), 1)
+        (viec / "02-vision-den-jarvis.md").write_text("---\nphieu: 02\ntu: vision\nden: jarvis\ntra_loi_phieu: 01\n"
+                                                      "trang_thai: xong\n---\n", encoding="utf-8")
+        self.assertEqual(kiem_treo.phieu_treo([viec], 20), [])
+        (viec / "KE-HOACH.md").write_text("# Kế hoạch\nđóng lúc 2026-12-16 10:00\n", encoding="utf-8")
+        self.assertEqual(kiem_treo.viec_dang_mo(self.tam), [])
+
+    def test_kiem_xong_can_bang_chung(self):
+        kh = self.tam / "KE-HOACH.md"
+        kh.write_text("# x\n## Xong khi\n- [x] PRD ĐẠT · bằng chứng: cham/v3.yaml\n- [ ] Karen ghi sổ · bằng chứng:\n",
+                      encoding="utf-8")
+        self.assertEqual(len(kiem_treo.kiem_xong(kh)), 1)
+        kh.write_text("# x\n## Xong khi\n- [x] PRD ĐẠT · bằng chứng: cham/v3.yaml\n- [x] Karen ghi sổ · bằng chứng:\n",
+                      encoding="utf-8")
+        self.assertIn("chưa có bằng chứng", kiem_treo.kiem_xong(kh)[0])
+        kh.write_text("# x\n", encoding="utf-8")
+        self.assertTrue(kiem_treo.kiem_xong(kh))
+        mau = (GOC / "bots/jarvis/skills/jarvis-nhan-viec/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("## Xong khi", mau)
+
+    # ---- V5–V7: hỏi quyền nền, pane chờ anh
+    def test_dem_hoi_nen_va_cho_anh_vao_pane(self):
+        bh = self.tam / "bh"
+        im_lang(hook_quyen.dem_hoi, {"tool_name": "Bash", "tool_input": {"command": "orca bot item list"}},
+                ["--bai-hoc", str(bh), "--bot", "pepper_potts"])
+        t = self.tam / "t.jsonl"
+        t.write_text("{}", encoding="utf-8")
+        im_lang(hook_quyen.dem_hoi, {"tool_name": "Bash", "tool_input": {"command": "npm i"}, "transcript_path": str(t)},
+                ["--bai-hoc", str(bh), "--bot", "vision", "--pane"])
+        cs = [json.loads(x)["chi_so"] for x in (bh / "su-kien.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(cs, ["hoi-quyen-nen", "hoi-quyen", "cho-anh-vao-pane"])
+        for c in ("hoi-quyen-nen", "cho-anh-vao-pane", "treo-phut", "so-tang"):
+            self.assertIn(c, ghi_su_kien.CHI_SO)
+
+    def test_lenh_orca_kieu_look_around_chay_ngoai_sandbox(self):
+        self.assertIn('"${ORCA_CLI_COMMAND:-orca}" *', cai_dat.lenh_ngoai_sandbox())
+
+    def test_nhac_tat_look_around(self):
+        nha = self.tam / "pp"
+        nha.mkdir()
+        (nha / "bot.json").write_text(json.dumps({"lookAround": {"on": True}}), encoding="utf-8")
+        hs = {"quyen": {"tat_look_around": ["pepper_potts"]}}
+        self.assertTrue(orca_bot.kiem_look_around(hs, "pepper_potts", nha))
+        self.assertIsNone(orca_bot.kiem_look_around(hs, "jarvis", nha))
+        (nha / "bot.json").write_text(json.dumps({"lookAround": {"on": False}}), encoding="utf-8")
+        self.assertIsNone(orca_bot.kiem_look_around(hs, "pepper_potts", nha))
+
+    def test_danh_sach_co_lenh_doc_va_cam_push_force(self):
+        khoi = quyen.khoi_quyen("danh_sach", [self.tam], [], [], [], vai="bot_prism")
+        allow, deny = khoi["permissions"]["allow"], khoi["permissions"]["deny"]
+        self.assertTrue(any("git status" in x for x in allow))
+        self.assertTrue(any("git switch" in x for x in allow))
+        self.assertTrue(any("--force" in x for x in deny))
+        khoi2 = quyen.khoi_quyen("danh_sach", [self.tam], [], [], [], vai="vision")
+        self.assertFalse(any("git switch" in x for x in khoi2["permissions"]["allow"]))
+
+    # ---- V8, V9: Vision push có phạm vi
+    def test_vision_push_dung_kho_dung_nhanh(self):
+        repo = self.tam / "prism"
+        repo.mkdir()
+        hs = {"du_an": "x", "thu_muc": {"phase0": self.tam.as_posix(), "repo_prism": repo.as_posix()},
+              "quyen_vision": {"push": ["repo_prism"]}}
+        lenh = cai_dat.lenh_push_vision(hs)
+        self.assertIn(f"git -C {repo.resolve().as_posix()} push origin docs/*", lenh)
+        self.assertFalse(any("--force" in x for x in lenh))
+        self.assertIn("Được push", cai_dat.mo_ta_quyen_vision(hs))
+        self.assertIn("Không được push", cai_dat.mo_ta_quyen_vision({"du_an": "x"}))
+        self.assertEqual(cai_dat.lenh_push_vision({"du_an": "x"}), [])
+
+    def test_url_https(self):
+        self.assertEqual(cai_dat.url_https("git" + "@github.com:a/b.git"), "https://github.com/a/b.git")
+        self.assertEqual(cai_dat.url_https("ssh://git" + "@host.vn:2222/a/b.git"), "https://host.vn/a/b.git")
+        self.assertEqual(cai_dat.url_https("https://github.com/a/b.git"), "")
+
+    # ---- V10–V13: luật, ngưỡng phiên
+    def test_luat_chung_110(self):
+        luat = (GOC / "guidelines/luat-chung.md").read_text(encoding="utf-8")
+        for chu in ("Tiền đề", "23.", "24."):
+            self.assertIn(chu, luat)
+        nguong = cai_dat.mo_ta_nguong({"du_an": "x"}, "vision")
+        self.assertIn("chỉ kiểm lúc nhận phiếu mới", nguong)
+        self.assertIn("không xin phiên giữa chừng", nguong)
+
+    def test_dinh_tuyen_de_xuat_ux(self):
+        bang = (GOC / "bots/jarvis/skills/jarvis-nhan-viec/bang-dinh-tuyen.yaml").read_text(encoding="utf-8")
+        self.assertIn("de-xuat-ux", bang)
+
+    # ---- V14: lưu ý gọn đầu phiên
+    def test_luu_y_gon_va_bo_dong_da_thanh_luat(self):
+        bh = self.tam / "bh"
+        bh.mkdir()
+        dong = ["| Ngày | Tình huống | Bài học | Đã thành luật ở đâu |", "|---|---|---|---|",
+                "| 10/12/2026 | x | Đã thành luật rồi. | luật chung 21 |"]
+        dong += [f"| {d:02d}/12/2026 | t | Bài học số {d} rất dài " + "chữ " * 60 + ". Câu hai. | Chưa |"
+                 for d in range(1, 10)]
+        (bh / "vision.md").write_text("\n".join(dong), encoding="utf-8")
+        ra = luu_y.in_luu_y(bh, "vision")
+        dong_ra = [x for x in ra.splitlines() if x.startswith("- ")]
+        self.assertLessEqual(len(dong_ra), luu_y.SO_DONG)
+        self.assertLessEqual(sum(len(x) for x in dong_ra), luu_y.TRAN_KY_TU)
+        self.assertTrue(dong_ra[0].startswith("- 09/12"))                 # mới nhất trước
+        self.assertNotIn("Đã thành luật rồi", ra)
+        self.assertTrue(all(len(x) <= luu_y.KY_TU_DONG + 12 for x in dong_ra))
+        self.assertEqual(luu_y.in_luu_y(bh, "karen"), "")                 # không có file: không in gì
+        (bh / "dum-e-prototype-builder.md").write_text(
+            "- [đề xuất 15/12/2026] Tình huống: ghi đè v30. Đề xuất: Script dựng ghi ra tên tạm rồi mới đổi tên.\n",
+            encoding="utf-8")
+        self.assertIn("Script dựng ghi ra tên tạm", luu_y.in_luu_y(bh, "dum_e"))
+
+    def test_hook_luu_y_va_stop_trong_settings(self):
+        khoi = quyen.khoi_quyen("sandbox", [self.tam], [], [], [], lenh_luu_y="x --luu-y", lenh_dung="x --dung-jarvis")
+        self.assertIn("SessionStart", khoi["hooks"])
+        self.assertIn("Stop", khoi["hooks"])
+
+    # ---- nhóm 7, 8
+    def test_kiem_noi_phien_gio_lech(self):
+        f = self.tam / "phieu.md"
+        f.write_text("---\ntao_luc: 2026-12-16 09:00\n---\n", encoding="utf-8")
+        from datetime import datetime
+        dung = datetime(2026, 12, 16, 9, 2).timestamp()
+        self.assertEqual(kiem_noi_phien.kiem_gio(f.read_text(encoding="utf-8"), dung), "")
+        self.assertIn("lệch", kiem_noi_phien.kiem_gio(f.read_text(encoding="utf-8"), dung + 3600))
+
+    def test_phien_ban_110(self):
+        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.10")
+        self.assertIn("## 1.10", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
+
+
+def time_now() -> float:
+    import time
+    return time.time()

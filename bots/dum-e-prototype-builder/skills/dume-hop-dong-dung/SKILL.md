@@ -27,6 +27,10 @@ Vision viết hợp đồng theo [mau-hop-dong-dung.md](mau-hop-dong-dung.md), l
 
 Chạy [`scripts/kiem_hop_dong.py`](scripts/kiem_hop_dong.py) trên file hợp đồng; LỖI thì không dựng.
 
+**Hai kiểm thêm trước khi dựng** (kit 1.10, mỗi cái đã lặp 2 lần):
+- **Persona probe**: mỗi dòng NT có tên persona; đối chiếu với dữ liệu nền xem persona đó có thấy nút, có quyền thao tác đó không. Lệch thì đưa vào lô hỏi Vision, không vá logic cho khớp hợp đồng.
+- **Quét thuật ngữ**: chạy script quét thuật ngữ của việc (ví dụ `thong_nhat_thuat_ngu.py --dem`) trên bảng nội dung và câu chữ của PRD; chữ trong danh sách cấm còn sót thì gộp vào lô hỏi đầu vòng, không đợi cuối vòng mới phát hiện.
+
 ## Bước 2: hỏi một lô
 
 Thiếu từ 1 mục bắt buộc trở lên: gửi Vision phiếu `hoi` gồm mọi câu, mỗi câu có 2–3 phương án và phương án em đề xuất. Không dựng dở rồi hỏi từng câu.

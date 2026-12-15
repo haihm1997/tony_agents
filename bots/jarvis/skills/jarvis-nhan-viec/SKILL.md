@@ -9,6 +9,12 @@ description: Jarvis nhận một yêu cầu của anh Tony, chọn bot nhận th
 
 Mỗi yêu cầu trả lời được 3 câu trước khi giao: **đầu ra là gì**, **cho ai dùng**, **xong khi nào**. Thiếu câu nào mà suy được thì đề xuất ("em hiểu là ..., đúng không"), không hỏi trống.
 
+### 1b. Góp ý UX của anh (kit 1.10, retro 16/12)
+
+- Góp ý mà tương tác chưa rõ (ví dụ "thêm tooltip", "thêm hướng dẫn" nhưng không nói hiện lúc nào, ở đâu, đóng ra sao): hỏi anh **một câu** có 2–3 phương án trước khi giao, không để Dum-E đoán rồi làm lại.
+- Góp ý tới sau khi việc đã qua final check: không mở lại bản cũ; ghi là bản MVP mới (`MVP<n+1>`) với danh sách góp ý làm đầu vào.
+- Câu "đề xuất UX", "tooltip", "onboarding", "tài liệu hướng dẫn" đi loại `de-xuat-ux` (Vision, Friday tra mẫu trước).
+
 ## Bước 2: chọn bot
 
 ```
@@ -43,7 +49,13 @@ mo_luc: <YYYY-MM-DD HH:MM>
 | Bước | Bot | Đầu vào | Đầu ra mong đợi | Cổng của anh sau bước | Trạng thái | Phiếu |
 |---|---|---|---|---|---|---|
 | 1 | Pepper Potts | biên bản <link> | file tổng hợp | duyệt trước khi gửi Vision | chưa giao | |
+
+## Xong khi
+- [ ] <đầu ra 1 kiểm được> · bằng chứng: <đường dẫn hay lệnh kiểm>
+- [ ] <đầu ra 2> · bằng chứng:
 ```
+
+Mục `## Xong khi` (kit 1.10) là danh sách kiểm được, không phải câu chung chung: mỗi dòng một đầu ra, đánh `[x]` và ghi bằng chứng khi xong. `kit/kiem_treo.py xong` đọc mục này trước khi cho đóng việc. Item Orca của việc ghi cùng nội dung vào `--done-means`.
 
 Việc chỉ một bước: vẫn ghi kế hoạch một dòng, để anh hỏi "tới đâu rồi" là trả lời được.
 

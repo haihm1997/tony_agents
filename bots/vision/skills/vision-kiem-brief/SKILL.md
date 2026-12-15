@@ -81,6 +81,20 @@ Khi soạn AC hoặc kịch bản, tự kiểm thêm hai điểm script chưa b�
 
 Cộng thêm các dòng của "Tự kiểm trước khi bàn giao" trong mẫu brief mà hai bước trên chưa phủ: không trái NFR, ADR; khớp story đang triển khai và design đã duyệt; từ dùng thống nhất; câu hỏi chặn đã đóng hết hoặc đã gắn "Chưa sẵn sàng".
 
+### Bước 2b: tự soát 9 lỗi lặp (kit 1.10, retro 16/12)
+
+Happy Hogan trả về vì cùng các lỗi này nhiều vòng liền. Soát từng dòng của gói, ghi ĐẠT hay chỗ sửa:
+
+1. **Thiếu ca lỗi và câu chữ**: mỗi luật có kịch bản lỗi và câu thông báo cụ thể.
+2. **Kịch bản gộp nhiều hành động**: mỗi kịch bản một hành động của người dùng.
+3. **Vòng đời thiếu chuyển trạng thái**: mọi trạng thái có lối vào, lối ra, và trạng thái sau lỗi hay bị từ chối.
+4. **Thiếu cơ chế chặn**: giới hạn số lần, khoá tạm, chống gửi lặp nơi có thao tác lặp được.
+5. **Kế thừa thiếu đối chiếu**: "giữ như hiện tại" phải dẫn mục, mã nguồn cụ thể.
+6. **Kết quả không có giá trị cụ thể**: "Then" ghi giá trị, câu chữ, trạng thái thật, không "hiển thị thông báo phù hợp".
+7. **Sót mã**: mọi mã nhắc tới có trong danh sách mã của gói.
+8. **Đổi tên trạng thái còn sót**: tìm tên cũ trong toàn gói (`grep`) sau khi đổi.
+9. **Phạm vi mâu thuẫn**: dò từng dòng Should, Could, Ngoài phạm vi; không mục nào vừa trong vừa ngoài phạm vi.
+
 ## Bước 3: phân loại và xử lý
 
 | Loại | Ví dụ | Vision làm gì |

@@ -33,12 +33,29 @@ DUONG_BI_MAT = ["~/.ssh/**", "~/.aws/**", "~/.config/gcloud/**", "~/.azure/**", 
 SANDBOX_CHAN_DOC = ["~/.ssh", "~/.aws", "~/.config/gcloud", "~/.azure", "~/.kube", "~/.docker", "~/.gnupg",
                     "~/.netrc", "~/.npmrc", "~/.git-credentials", "~/Library/Keychains"]
 LUON_HOI = ["Bash(git push *)"]
+# kit 1.10 (V8): push có phạm vi cho Vision, Jarvis viết `git -C <kho> push ...`; không bao giờ force, xoá nhánh, mirror
+CAM_PUSH = ["Bash(git * push *--force*)", "Bash(git * push * -f*)", "Bash(git * push *+*)", "Bash(git * push *--delete*)",
+            "Bash(git * push * -d *)", "Bash(git * push *--mirror*)", "Bash(git * push * :*)"]
 # tên miền dựng prototype hay cần (npm, CDN, font); tên miền khác sandbox sẽ hỏi anh
 MANG_MAC_DINH = ["registry.npmjs.org", "cdn.jsdelivr.net", "unpkg.com", "cdnjs.cloudflare.com",
                  "fonts.googleapis.com", "fonts.gstatic.com"]
 # chế độ danh_sach (Windows): lệnh tự duyệt, vì không có sandbox để rào folder
 LENH_DANH_SACH = ["Bash(python *)", "Bash(python3 *)", "Bash(py *)", "Bash(node *)", "Bash(npm *)", "Bash(npx *)",
                   "Bash(git add *)", "Bash(git commit *)", "Bash(mkdir *)"]
+# kit 1.10 (V7, máy Windows 12 hộp hỏi: Jarvis 7 git và lệnh ghép, Vision 3, Bot PRISM 2): lệnh đọc mọi vai cần,
+# cho sẵn ở chế độ danh_sach. Lệnh ghép `a && b` Claude Code xét từng lệnh con, nên mỗi lệnh con phải có ở đây.
+LENH_DOC_CHUNG = ["Bash(ls*)", "Bash(cat *)", "Bash(head *)", "Bash(tail *)", "Bash(wc *)", "Bash(grep *)",
+                  "Bash(diff *)", "Bash(sort *)", "Bash(echo *)", "Bash(pwd)", "Bash(date*)",
+                  "Bash(git status*)", "Bash(git log*)", "Bash(git diff*)", "Bash(git show *)", "Bash(git rev-parse *)",
+                  "Bash(git ls-files*)", "Bash(git remote -v)", "Bash(git branch --show-current)",
+                  "Bash(git -C * status*)", "Bash(git -C * log*)", "Bash(git -C * diff*)", "Bash(git -C * show *)",
+                  "Bash(git -C * rev-parse *)", "Bash(git -C * remote -v)", "Bash(git -C * branch --show-current)",
+                  "Bash(git -C * fetch*)", "Bash(git fetch*)"]
+# lệnh riêng theo vai (cộng thêm vào LENH_DOC_CHUNG)
+LENH_THEO_VAI = {
+    "bot_prism": ["Bash(git switch *)", "Bash(git checkout *)", "Bash(git pull --ff-only*)", "Bash(git merge --ff-only *)",
+                  "Bash(git stash*)"],
+}
 
 
 def chon_che_do(che_do: str) -> str:
@@ -62,7 +79,8 @@ DAU_HOOK = "hook_quyen.py"      # dấu nhận ra hook của kit trong settings,
 
 
 def khoi_quyen(che_do: str, thu_muc_ghi: list[Path], thu_muc_doc: list[Path], lenh_ngoai: list[str],
-               mang: list[str], lenh_hook: str = "", lenh_dem_hoi: str = "") -> dict:
+               mang: list[str], lenh_hook: str = "", lenh_dem_hoi: str = "", lenh_luu_y: str = "",
+               lenh_dung: str = "", vai: str = "") -> dict:
     """Phần settings kit quản lý. che_do đã qua chon_che_do (sandbox | danh_sach).
 
     Kit 1.9 bỏ `defaultMode: auto` (1.8): Claude Code không nhận auto từ settings của dự án hay settings.local.json,
@@ -73,7 +91,7 @@ def khoi_quyen(che_do: str, thu_muc_ghi: list[Path], thu_muc_doc: list[Path], le
         "additionalDirectories": ghi,
         "allow": [f"Read({tuyet_doi(p)}/**)" for p in thu_muc_doc] + [f"Bash({l})" for l in lenh_ngoai],
         "ask": list(LUON_HOI),
-        "deny": [f"Read({d})" for d in DUONG_BI_MAT] + ["Edit(**/.env)", "Edit(**/.env.*)"],
+        "deny": [f"Read({d})" for d in DUONG_BI_MAT] + ["Edit(**/.env)", "Edit(**/.env.*)"] + CAM_PUSH,
     }
     khoi: dict = {"permissions": perm}
     hooks: dict = {}
@@ -83,10 +101,14 @@ def khoi_quyen(che_do: str, thu_muc_ghi: list[Path], thu_muc_doc: list[Path], le
     if lenh_dem_hoi:   # kit 1.9: đếm số lần Claude Code hỏi anh, cho sổ tuần của Karen
         hooks["PermissionRequest"] = [{"matcher": "*",
                                        "hooks": [{"type": "command", "command": lenh_dem_hoi, "timeout": 10}]}]
+    if lenh_luu_y:   # kit 1.10 (V14): lưu ý chờ duyệt gọn của bot, nạp lúc mở phiên và sau mỗi lần nén
+        hooks["SessionStart"] = [{"hooks": [{"type": "command", "command": lenh_luu_y, "timeout": 10}]}]
+    if lenh_dung:    # kit 1.10 (V3): Jarvis không kết thúc lượt khi còn câu trả lời của anh chưa chuyển
+        hooks["Stop"] = [{"hooks": [{"type": "command", "command": lenh_dung, "timeout": 10}]}]
     if hooks:
         khoi["hooks"] = hooks
     if che_do == "danh_sach":
-        perm["allow"] += LENH_DANH_SACH
+        perm["allow"] += LENH_DANH_SACH + LENH_DOC_CHUNG + LENH_THEO_VAI.get(vai, [])
         return khoi
     khoi["sandbox"] = {
         "enabled": True,

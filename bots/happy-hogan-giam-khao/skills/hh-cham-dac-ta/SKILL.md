@@ -72,3 +72,7 @@ Giám khảo **không sửa brief**. Vision sửa rồi gửi lại phiếu ch�
 Bot gửi bảng câu loại B (ma trận đội bot mục 4): mô tả, đề xuất, căn cứ. Với từng câu: mở nguồn được dẫn, đối chiếu gói đã chốt và sổ Quyết định liên quan; trả `dong-y` hoặc `tra-ve` kèm một câu lý do và nguồn. Câu chạm dữ liệu cá nhân, consent, quyền, tiền mà bot xếp loại B: `tra-ve`, ghi "loại D". Không sửa đề xuất thay bot.
 
 Sau vòng 3 vẫn TRẢ LẠI: trạng thái phiếu `can-anh`, báo anh danh sách lỗi còn lại; anh trả lời thì ghi sổ cổng `tran-vong` (chấp nhận thì kết quả `chap-nhan-duoi-nguong`). Anh có thể chấp nhận trình chốt dưới 85 (ghi lý do vào phiếu) hoặc yêu cầu sửa tiếp.
+
+**Đổi hướng theo lời anh** (kit 1.10, V12): anh đổi hướng một phần gói (bỏ luồng, đổi phạm vi) thì phần đổi được đếm lại vòng từ 1, ghi `vong_tinh_lai_tu: <n>` và lời anh kèm giờ trong bảng chấm; phần không đổi giữ số vòng cũ. Không gộp lỗi của hướng cũ vào trần 3 vòng của hướng mới.
+
+**Nối phiên trước mỗi lượt chấm** (V12): trước khi bắt đầu chấm một vòng, cập nhật khối Nối phiên trong `TRANG-THAI.md` (việc, vòng, file bảng chấm vòng trước), để phiên bị nén hay mở lại vẫn chấm tiếp đúng vòng.

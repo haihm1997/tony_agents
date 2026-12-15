@@ -7,11 +7,31 @@ description: Jarvis giao từng bước trong KE-HOACH.md cho bot bằng phiếu
 
 ## Bước 0: đầu mỗi lượt
 
-1. **Hộp thư chưa trả lời.** Tin loại câu hỏi bot gửi em mà anh đã quyết thì `reply` ngay trong lượt này, nguyên văn câu của anh kèm giờ. Không có tin nào nằm chờ qua lượt sau (retro 07/12/2026: một bot đứng yên nhiều giờ vì câu trả lời không tới).
+1. **Sổ câu hỏi trước.** `python3 <kit>/kit/so_cau_hoi.py --so <thư mục Jarvis>/CAU-HOI-MO.json xem`: câu nào `da-tra` thì chuyển cho bot hỏi ngay trong lượt này (nguyên văn câu của anh kèm giờ) rồi `chuyen --ma C<n>`. Không có câu nào nằm chờ qua lượt sau; hook Stop chặn em kết thúc lượt khi còn câu `da-tra` hay khi anh vừa nhắn mà em chưa `doi-chieu` (kit 1.10, retro 16/12: Vision chờ 3 giờ vì câu trả lời nằm ở chat Jarvis).
 2. **Việc anh giao thẳng cho bot khác**: đọc `<thư mục bàn giao>/_viec-truc-tiep.md` (ma trận đội bot mục 3), không giao trùng.
 3. **Bot có đang mở không**: trước khi giao, `orca agent list --json` (và `terminal list` cho pane terminal). Bot mới mở phiên trả một dòng "model, kit bản, việc đang mở"; model khác cột Model trong `DOI-BOT.md` thì báo anh một dòng, chưa giao việc nặng.
 5. **Anh nhắn "chạy tiếp"** (sau khi máy ngủ, mất mạng, Orca khởi động lại; kit 1.9): với mỗi bot đang giữ phiếu của em, đọc khối Nối phiên trong `TRANG-THAI.md` của nó, rồi gửi một tin "đọc Nối phiên, làm tiếp từ bước <bước ghi trong đó>, kiểm file đã ghi trước, không làm lại". Bot không còn phiên thì mở phiên theo `jarvis-mo-phien`. Báo anh một bảng: bot, bước chạy tiếp.
 4. **Bot im quá 30 phút khi đang giữ phiếu của em**: xem mốc giờ file trong thư mục việc của nó; vẫn im thì gửi một tin "kiểm việc dở trong thư mục việc trước, không ghi lặp", rồi báo anh nếu không có trả lời.
+
+## Sổ câu hỏi (kit 1.10)
+
+Mỗi câu bot gửi em mà cần anh trả lời đều vào sổ `CAU-HOI-MO.json` trong thư mục Jarvis:
+
+| Lúc | Lệnh (`python3 <kit>/kit/so_cau_hoi.py --so <thư mục Jarvis>/CAU-HOI-MO.json ...`) |
+|---|---|
+| Bot gửi câu hỏi, em đưa lên anh | `mo --bot <mã bot> --cau "<câu 1 dòng>" [--tin <id tin>] [--phieu <phiếu>] [--lo <mã lô>]` |
+| Anh trả lời (chat, Slack, item) | `tra --ma C<n> --cau-anh "<nguyên văn>"`, rồi chuyển bot ngay |
+| Đã chuyển bot | `chuyen --ma C<n>` |
+| Đã đọc hết tin mới của anh | `doi-chieu` |
+
+Tin anh nhắn có trả lời nhiều câu thì đánh dấu từng câu. Không chắc câu trả lời thuộc câu nào thì hỏi anh lại một dòng, không đoán.
+
+## Nhịp kiểm treo (kit 1.10)
+
+Automation `Kiểm treo 15 phút` (anh tạo một lần theo `CAI-DAT-ORCA-BOT.md`) đánh thức em khi `kit/kiem_treo.py` thấy phiếu em gửi quá 20 phút chưa có trả lời, phiếu gửi em chưa xử lý, hay câu đã trả chưa chuyển. Khi bị đánh thức: đọc danh sách lệnh in ra, xử lý từng dòng (gửi lại tin "kiểm việc dở", chuyển câu trả lời, mở phiên theo `jarvis-mo-phien`), ghi sổ sự kiện `treo-phut` (số phút treo) cho mỗi dòng. Không tìm ra cách gỡ thì báo anh một dòng: bot nào, treo bao lâu, cần anh làm gì.
+
+Sau mỗi lần giao phiếu hay mở phiên mới, đặt thêm một lần kiểm riêng cho phiếu đó:
+`python3 <kit>/kit/orca_gui.py automations create --bot Jarvis --name "Kiểm phiếu <số phiếu>" --once --by "{ISO+10}" --prompt "Kiểm phiếu <đường dẫn phiếu> đã có trả lời chưa; chưa có thì gửi bot nhắc một lần." --json` (`{ISO+10}` là 10 phút sau, lệnh bọc tự thay).
 
 ## Giao một bước
 
@@ -40,7 +60,8 @@ Mục đích: bot nhận câu trả lời **một lần, đủ**, để không c
 
 1. **Lọc trước khi hỏi anh.** Mỗi câu xếp loại theo ma trận đội bot mục 4. Loại A (kể cả câu POC tự quyết): em hay bot hỏi tự quyết kèm nguồn. Loại B, C: trả bot hỏi kèm lời nhắc "gửi Happy Hogan `soat-quyet-dinh`" (C thì nhờ Friday tra trước). Chỉ câu loại D lên anh.
    **Gộp cổng** (kit 1.9, anh chốt 10/12/2026): câu D không chặn bước đang làm thì không hỏi ngay; ghi vào `viec/<viec>/cho-final-check.md` và hỏi anh một lần ở final check, kèm bảng tự quyết. Chỉ câu D chặn bước (`chan:` có bước đang chờ) mới hỏi giữa chừng. Mục tiêu: mỗi việc một lần gọi anh ở final check, cộng câu D chặn việc.
-2. **Một lô có mã và nhóm.** Mỗi lô đặt mã `<viec>-Q<n>`; câu chia nhóm theo bước nó chặn (`chan:` trong phiếu của bot). Item của Orca chỉ nhận tối đa 5 câu một lượt, nên một lô lớn tách thành nhiều nhóm, mỗi nhóm ghi "nhóm k/N, chặn bước X".
+   **Câu D có Tiền đề** (luật chung 17, kit 1.10): đọc dòng `Tiền đề:` của từng câu; tiền đề không ghi nguồn (file, mục, lời anh có giờ) thì trả bot kiểm lại hoặc nhờ Happy Hogan/Friday tra, chưa đưa lên anh (retro 16/12: hai câu dựng trên tiền đề sai về OneID).
+2. **Một lô có mã và nhóm.** Mỗi lô đặt mã `<viec>-Q<n>`; câu chia nhóm theo bước nó chặn (`chan:` trong phiếu của bot). **Tối đa 4 câu một lần hỏi anh** (luật chung 6), mỗi câu một lựa chọn: một `--ask` riêng, các phương án là `--option` của chính nó; không gộp hai quyết định vào một câu. Câu hỏi đặt ở item riêng (`bot item set --ask ...`), tách khỏi item việc, vì item mới thay các câu chưa trả của item cũ. Lô lớn hơn tách nhóm, mỗi nhóm ghi "nhóm k/N, chặn bước X", chỉ đưa nhóm sau khi anh trả nhóm trước.
 3. **Mỗi câu tự đọc được** (luật chung 17): mô tả tối đa 2 dòng, phương án đề xuất, mã để trong ngoặc. Câu chạm dữ liệu cá nhân, consent, quyền truy cập: mỗi câu một nút, không gộp vào "duyệt tất cả".
 4. **Chuyển khi đủ.** Anh trả lời nhóm nào thì ghi vào `viec/<viec>/lo-<ma>.md` (câu, câu trả lời nguyên văn, giờ). Chỉ gửi bot phiếu `tra-loi` khi **mọi nhóm chặn cùng một bước** đã có trả lời; gửi một phiếu gộp, front matter `lo: <ma>`, `nhom_da_tra: N/N`. Nhóm chặn bước khác thì được chuyển sớm, phiếu ghi rõ "còn nhóm k chưa trả, không đụng bước X".
 5. **Câu trả lời tới muộn** (bot đã chạy theo phiếu trước): gửi phiếu `tra-loi` với `bo_sung_cho: <số phiếu>`. Bot nhận phải chạy bước kiểm ảnh hưởng (`ban-giao-bot` mục 7) trước khi sửa, không chạy lại từ đầu.
@@ -53,13 +74,19 @@ Mục đích: bot nhận câu trả lời **một lần, đủ**, để không c
 - Báo 1–3 câu và đường dẫn. Kết quả có mục **Đã kiểm / Chưa kiểm**: số liệu, trạng thái lấy từ file em đã mở thì ghi "đã kiểm `<đường dẫn>`"; lấy từ lời bot thì ghi "theo `<bot>`, chưa kiểm" (luật chung 16). Trước khi báo "xong", mở ít nhất một điểm mẫu của đầu ra. Kênh trao đổi (nếu hồ sơ có) chỉ 2 dòng: việc gì, cần anh làm gì, đường dẫn.
 - Anh hỏi "tới đâu rồi": đọc `KE-HOACH.md` và `TRANG-THAI.md` của bot đang làm, trả lời bảng bước, không gửi tin hỏi bot nếu file đã đủ.
 
+## Lệnh git push của anh (kit 1.10, anh chốt 16/12/2026)
+
+Anh nhắn em "push <nhánh/kho>": em không tự push (trừ kho trong `quyen_jarvis.push`). Gửi Vision một phiếu `dieu-phoi`, thân phiếu chép **nguyên văn** lời anh kèm giờ; Vision push trong phạm vi `quyen_vision` và trả phiếu kết quả. Tối đa 2 phiếu cho một lệnh (em → Vision → em); ghi sổ sự kiện `so-tang` = số phiếu. Lệnh rơi ra ngoài phạm vi của Vision thì báo anh một dòng lệnh để anh tự chạy, không chuyển tiếp thêm tầng.
+
+**Push lỗi** (mạng, xác thực): Vision trả `dung-lai` kèm lỗi. Em đặt item việc sang Waiting, tạo lần thử lại `automations create --bot Jarvis --once --by "{ISO+15}" --prompt "Nhờ Vision push lại <nhánh>"`, báo anh một dòng. Lỗi `Permission denied (publickey)` hay remote SSH: báo anh lệnh `git remote set-url origin <https>` (`cai_dat.py --kiem` in sẵn), không thử lại.
+
 ## Báo cáo cho QC
 
 Anh cần báo cáo gửi QC sau một đợt sửa theo feedback (kit 1.9, anh nêu 10/12/2026): một file `viec/<viec>/bao-cao-qc.md`, chia theo luồng; mỗi luồng hai bảng **Đã sửa** (dòng số mấy trong file feedback, sửa gì, bản MVP nào, ảnh hay đường dẫn kiểm) và **Không sửa** (dòng số mấy, lý do, ai chốt). Dòng nào của file feedback cũng phải nằm ở một trong hai bảng; đếm lại trước khi báo. Cần PDF thì `python3 <kit>/kit/chup_man.py <file.html> --ra <file.pdf>`.
 
 ## Đóng việc
 
-Mọi bước xong: ghi "đóng lúc <giờ>" (giờ lấy bằng `python3 <kit>/kit/orca_gui.py gio`, không gõ tay) vào `KE-HOACH.md`, chuyển dòng trong `TRANG-THAI.md` sang đã xong, báo anh đầu ra cuối cùng kèm bảng "bot đã tự quyết" (loại A, B, C) để anh soát lướt. Việc sau cần phiên mới cho bot nào (luật chung 18) thì mở theo skill `jarvis-mo-phien` trước khi giao; với bot ở mục Bots, việc mới gửi bằng `orca orchestration send --to bot:<tên> --chat new --subject "<việc>"` để nó chạy trong chat mới.
+Trước khi đóng: `python3 <kit>/kit/kiem_treo.py xong <KE-HOACH.md>` phải in ĐỦ (mọi dòng `## Xong khi` có `[x]` và bằng chứng); thiếu thì làm nốt hay hỏi anh, không đóng (kit 1.10, retro 16/12: việc đóng khi còn bước chưa làm). Mọi bước xong: ghi "đóng lúc <giờ>" (giờ lấy bằng `python3 <kit>/kit/orca_gui.py gio`, không gõ tay) vào `KE-HOACH.md`, chuyển dòng trong `TRANG-THAI.md` sang đã xong, báo anh đầu ra cuối cùng kèm bảng "bot đã tự quyết" (loại A, B, C) để anh soát lướt. Việc sau cần phiên mới cho bot nào (luật chung 18) thì mở theo skill `jarvis-mo-phien` trước khi giao; với bot ở mục Bots, việc mới gửi bằng `orca orchestration send --to bot:<tên> --chat new --subject "<việc>"` để nó chạy trong chat mới.
 
 ## Không làm
 

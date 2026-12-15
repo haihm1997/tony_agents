@@ -22,7 +22,9 @@ Sau khi anh chốt giải pháp (cổng 1). Mở thư mục việc trong thư m�
 - Dữ liệu mẫu dùng chung: dùng đúng persona và ví dụ sẽ dùng ở mục 10–11 của brief, để brief và prototype khớp nhau.
 - Chạy `kiem_hop_dong.py` của skill đó. Hết LỖI mới gửi.
 
-**Phiên Dum-E** (kit 1.9): bản kế tiếp của cùng việc gửi vào phiên Dum-E đang mở. Đổi việc, hay Dum-E gửi phiếu `noi-phien`, thì Vision tự mở phiên mới, không qua Jarvis: `python3 <kit>/kit/mo_phien.py --ho-so <hồ sơ> --bot dum_e --viec "<việc>" --chi-khi-noi-phien-dat --that` (đường dẫn tuyệt đối, một lệnh riêng), rồi gửi phiếu tới handle mới lệnh in ra.
+**Phiên Dum-E** (kit 1.9): bản kế tiếp của cùng việc gửi vào phiên Dum-E đang mở. Đổi việc, hay Dum-E gửi phiếu `noi-phien`, thì Vision tự mở phiên mới, không qua Jarvis: `python3 <kit>/kit/mo_phien.py --ho-so <hồ sơ> --bot dum_e --viec "<việc>" --chi-khi-noi-phien-dat --viec-dau <phiếu giao> --dong-cu --that` (đường dẫn tuyệt đối, một lệnh riêng). Kit 1.10: ghi phiếu trước rồi mới mở; Dum-E làm phiếu đó ngay khi mở, Vision không gửi thêm tin, không chờ lời chào. Pane cũ được đóng; địa chỉ pane mới ghi ở `DANH-BA-PANE.json`.
+
+**Góp ý UX chưa rõ tương tác** (tooltip, hướng dẫn, onboarding): hỏi anh một câu có phương án trước khi giao Dum-E. Góp ý sau final check thì giao như bản MVP mới, không sửa đè bản đã chốt.
 
 Gửi Dum-E phiếu loại `dung` theo `ban-giao-bot`. Nhánh `figma` cần anh duyệt đúng lần này; ghi "anh duyệt lúc <giờ>" trong phiếu.
 

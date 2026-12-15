@@ -43,7 +43,7 @@ loai: import | kiem | feedback | validate | chuan-bi | yeu-cau | tra-loi | hoi |
 vong_validate: 0          # vòng validate hiện tại, 0 khi chưa validate
 tra_loi_phieu: 03         # phiếu này trả lời phiếu nào, bỏ trống nếu là yêu cầu mới
 trang_thai: xong | dung-lai | can-anh
-tao_luc: 2026-12-05 14:20     # lấy bằng lệnh date, không gõ tay
+tao_luc: 2026-12-05 14:20     # lấy bằng `orca_gui.py gio`, không gõ tay
 # trường thêm khi cần (retro 07/12/2026): thay_cho, bo_sung_cho, lo, nhom, chan; xem mau-phieu.md
 ---
 ```
@@ -67,10 +67,11 @@ Ghi phiếu xong mới gửi. Ai được gửi thẳng cho ai: `guidelines/ma-t
 
 **Tìm bot nhận.** `orca bot list` chỉ liệt kê bot ở mục Bots (Jarvis, Friday, Pepper Potts...); bot trong Projects (Vision, Karen, Happy Hogan, Dum-E, Bot PRISM) **không có trong đó**, nên không thấy ở `bot list` không có nghĩa là bot không có. Tìm theo thứ tự:
 
+0. Danh bạ `DANH-BA-PANE.json` ở gốc thư mục bàn giao (kit 1.10) có dòng của bot nhận thì gửi tới `gui_toi`; lỗi thì sang bước 1.
 1. `orca terminal list --include-visual-layouts --json`: khớp tên pane với `title` của tab, gửi tới `handle` của terminal trong tab đó (`--to <handle>`).
 2. Không thấy thì `orca agent list --json`: pane mở dạng chat (không phải terminal) nằm ở đây, khớp `title`, gửi `--to orca_session_id:<id>`.
 3. Vẫn không thấy thì `orca worktree ps --json`, tìm workspace có `path` là thư mục của bot (hồ sơ `thu_muc.<bot>`, Vision là `thu_muc.phase0`) để biết thư mục đã được thêm vào Orca chưa và có agent nào đang chạy ở đó.
-4. Không có agent nào đang chạy ở thư mục đó: dừng, báo anh đúng một dòng `Anh mở pane <tên> ở <thư mục> rồi nhắn em "gửi lại"`. Không tự tạo bot mới ở mục Bots, không chuyển việc sang thread claude.ai, không tự khởi động agent trong thư mục của bot khác.
+4. Không có agent nào đang chạy ở thư mục đó: có Jarvis thì gửi Jarvis `--type handoff` kèm phiếu (luật chung 23). Không thì báo anh đúng một dòng `Anh mở pane <tên> ở <thư mục> rồi nhắn em "gửi lại"`. Không tự tạo bot mới ở mục Bots, không chuyển việc sang thread claude.ai, không tự khởi động agent trong thư mục của bot khác.
 5. Một tên khớp nhiều tab: hỏi anh, không chọn bừa. Handle báo `terminal_handle_stale`: liệt kê lại rồi gửi một lần tới handle mới.
 
 **Cách B: dự phòng bằng file** (orchestration chưa bật, lỗi `runtime_unavailable` sau 30 giây thử lại, hoặc anh yêu cầu).
@@ -121,4 +122,4 @@ Ngay sau khi anh trả lời một lần bot trình (duyệt ngay, sửa rồi d
 
 ## 9. Nối phiên (luật chung 11, 18)
 
-Đầu `TRANG-THAI.md` của việc đang làm có khối **Nối phiên** 7 dòng, ghi đè tại chỗ mỗi khi qua một cổng của anh hay đổi bước, không đợi cuối phiên. Phiên mới, hay sau khi ngữ cảnh bị nén, đọc khối này trước tiên. Mẫu và cách kiểm: [noi-phien.md](noi-phien.md). Trước khi báo anh "mở phiên mới", chạy `scripts/kiem_noi_phien.py <TRANG-THAI.md>` phải ĐẠT.
+Đầu `TRANG-THAI.md` của việc đang làm có khối **Nối phiên** 7 dòng, ghi đè tại chỗ mỗi khi qua một cổng của anh hay đổi bước, không đợi cuối phiên. Phiên mới, hay sau khi ngữ cảnh bị nén, đọc khối này trước tiên. Mẫu và cách kiểm: [noi-phien.md](noi-phien.md). Trước khi xin phiên mới, chạy `scripts/kiem_noi_phien.py <TRANG-THAI.md>` phải ĐẠT. Chỉ xin phiên mới lúc nhận phiếu mới (luật chung 18).

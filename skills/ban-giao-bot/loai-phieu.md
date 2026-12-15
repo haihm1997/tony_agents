@@ -35,7 +35,7 @@ Phần tra cứu của skill `ban-giao-bot` (tách khỏi SKILL.md ở kit 1.4 �
 
 | Loại phiếu | Từ → đến | Thân phiếu | Ghi ở |
 |---|---|---|---|
-| `noi-phien` | Bot bất kỳ → Jarvis; Dum-E → Vision, Vision tự mở phiên Dum-E (kit 1.9) | Tiêu chí của luật chung 18 gặp phải, đường dẫn `TRANG-THAI.md` có khối Nối phiên đã kiểm ĐẠT | Thư mục việc đang dùng, hoặc `viec/` của Jarvis |
+| `noi-phien` | Bot bất kỳ → Jarvis; Dum-E → Vision, Vision tự mở phiên Dum-E (kit 1.9) | Tiêu chí của luật chung 18 gặp phải, đường dẫn `TRANG-THAI.md` có khối Nối phiên đã kiểm ĐẠT, đường dẫn phiếu vừa nhận mà chưa làm (Jarvis gửi kèm phiên mới bằng `--viec-dau`). Gửi `--type handoff` để đánh thức Jarvis (kit 1.10) | Thư mục việc đang dùng, hoặc `viec/` của Jarvis |
 | `duyet-lo` | Karen → Jarvis (kit 1.9) | Đường dẫn lô ghi sổ và bản xem trước; lô có câu loại D hay dòng Tạm thời hay không. Jarvis duyệt thay theo `quyen_jarvis.duyet_thay` hoặc đưa vào lô hỏi anh, trả Karen `xong` hay `can-anh` | `lo-ghi/` của Karen |
 
 ## Soát quyết định (Happy Hogan · Giám khảo, retro 07/12/2026)

@@ -13,6 +13,45 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.10 — 16/12/2026
+
+Retro kit 1.9 trên hai máy (Mac 10–16/12, Windows 04–15/12), 14 vấn đề V1–V14, anh chốt 16/12/2026 (thread "Nâng kit lên 1.10 theo retro 1.9"). Bản tổng hợp: `retro/2026-12-16_retro-kit-1.9_van-de-va-de-xuat_v0.1.md`.
+
+Nhóm 1, workflow treo (V1–V3):
+- `kit/so_cau_hoi.py` (mới): sổ `CAU-HOI-MO.json` của Jarvis; mỗi câu trình anh có mã `C<n>`, trạng thái mở → đã trả → đã chuyển. Hook Stop của Jarvis (`hook_quyen.py --dung-jarvis`) chặn kết thúc lượt khi còn câu anh đã trả chưa chuyển bot, hay anh vừa nhắn mà Jarvis chưa đối chiếu sổ.
+- `kit/kiem_treo.py` (mới): tìm phiếu Jarvis gửi quá 20 phút chưa trả, phiếu gửi Jarvis chưa xử lý, câu đã trả chưa chuyển; dùng làm `--precheck` cho automation "Kiểm treo 15 phút" (`orca_bot.py` in lệnh tạo). `kiem_treo.py xong <KE-HOACH.md>`: đóng việc chỉ khi mục `## Xong khi` đủ `[x]` và bằng chứng.
+- `kit/mo_phien.py`: `--viec-dau <phiếu>` để phiên mới chào một dòng rồi làm phiếu ngay; `--dong-cu` đóng pane cũ sau khi mở được pane mới; danh bạ `DANH-BA-PANE.json` ở thư mục bàn giao giữ địa chỉ gửi và session id (đổi tên chat cũ được). Luật chung 23: không đứng im trong pane, bị chặn thì gửi Jarvis.
+- `kit/orca_gui.py`: chữ bắt đầu bằng `-` (ví dụ `---`) truyền dạng `--body=...` để Orca không hiểu nhầm là cờ; `{ISO+N}` thay bằng giờ ISO sau N phút cho `automations create --once --by`.
+
+Nhóm 2, anh vào pane bấm quyền (V5–V7):
+- Lượt Look around của Orca Bot là nguồn chính của hỏi quyền trên Mac: lệnh `"${ORCA_CLI_COMMAND:-orca}" ...` chạy ngoài sandbox, sổ ghi riêng `hoi-quyen-nen`; `quyen.tat_look_around` (mặc định Pepper Potts) và `orca_bot.py` nhắc tắt Look around.
+- Hook hỏi quyền của bot ở Projects ghi `cho-anh-vao-pane` và báo Jarvis (tối đa một tin 10 phút mỗi bot), để anh biết pane nào đang chờ.
+- Máy Windows (chế độ danh sách): thêm lệnh đọc chung (git, ls, cat...) và lệnh git của Bot PRISM vào allow.
+
+Nhóm 3, lệnh qua nhiều tầng (V8–V9, anh chọn phương án A):
+- Vision được push kho trong `quyen_vision.push`, nhánh trong `quyen_vision.nhanh` (mặc định `docs/*`, `sprint/*`), dạng `git -C <kho> push origin <nhánh>`, không hỏi quyền; force, xoá nhánh, mirror bị chặn ở deny cho mọi bot. Anh nói Jarvis thì Jarvis chuyển Vision nguyên văn (tối đa 2 phiếu), hoặc anh nói thẳng Vision.
+- `cai_dat.py --kiem` nhắc remote SSH và in lệnh `git remote set-url origin <https>`. Push lỗi thì Jarvis hẹn thử lại sau 15 phút bằng automation một lần.
+
+Nhóm 4, chất lượng câu hỏi (V10–V11):
+- Luật chung 6: tối đa 4 câu một lần hỏi anh, mỗi câu một quyết định, mỗi câu một `--ask`; item hỏi tách item việc. Luật chung 17: câu D có dòng **Tiền đề** kèm nguồn. Hồ sơ thêm `su_that_du_an` (mọi bot đọc trước khi hỏi).
+- `vision-xu-ly-cau-hoi`: ba lỗi tự trả lời hay gặp ("như AC-x", mốc thời gian, sự thật dự án), soát lại nháp sau khi anh trả lời lô.
+
+Nhóm 5, vòng dựng và chấm phình (V12–V13):
+- `vision-kiem-brief` bước 2b: tự soát 9 lỗi lặp (5 lỗi của Vision, 4 luật của Happy Hogan). `hh-cham-dac-ta`: đổi hướng theo lời anh thì phần đổi đếm lại vòng; ghi Nối phiên trước mỗi lượt chấm.
+- Luật chung 18 (anh chốt): chỉ kiểm ngưỡng phiên lúc nhận phiếu mới; việc mới dùng ngưỡng thường, phiếu tiếp của cùng việc dùng ngưỡng chậm nhất; đang làm dở thì làm tiếp, để Claude tự nén.
+
+Nhóm 6, bài học thành hành vi (V14):
+- `kit/luu_y.py` (mới) và hook SessionStart: mỗi bot đầu phiên nạp tối đa 6 lưu ý mới nhất chưa thành luật của chính nó, mỗi lưu ý một dòng ≤140 ký tự (tổng ≤1.000 ký tự, khoảng 450 token; `do_ngu_canh.py` tính vào). Luật chung 24: bài học viết ngắn, câu đầu ≤120 ký tự.
+- Đưa vào skill các đề xuất đã lặp 2 lần: Dum-E persona probe, quét thuật ngữ trước khi dựng, bấm mọi đường vào, script dựng không ghi đè, không chạy `python3 -I`, gỡ kịch bản đã bỏ khỏi lệnh chạy trọn bộ; Karen gửi Jarvis bằng lệnh bọc ngay từ đầu.
+
+Nhóm 7, lỗi công cụ nhỏ (em quyết): `kiem_noi_phien.py --gio` kiểm giờ ghi trong file lệch giờ file quá 3 phút; bảng định tuyến thêm `de-xuat-ux` (tooltip, onboarding, hướng dẫn sử dụng → Vision, Friday tra mẫu); Jarvis hỏi một câu có phương án khi góp ý UX chưa rõ tương tác, góp ý sau final check thành bản MVP mới.
+
+Nhóm 8, số đo cho retro sau: sổ sự kiện thêm `so-tang` (số phiếu cho một lệnh của anh), `cho-anh-vao-pane`, `treo-phut`, `hoi-quyen-nen`; sổ tuần Karen thêm mục 7 "Treo và tầng phiếu".
+
+- **Hồ sơ:** thêm trường có mặc định: `quyen_vision` (push, nhanh), `su_that_du_an`, `quyen.tat_look_around`.
+- **Mở chat mới:** mọi bot (luật chung, CLAUDE.md, skill đổi); Orca Bot bấm New chat.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that`, rồi `python3 kit/orca_bot.py --ho-so <hồ sơ> --that` và chạy một lần dòng `orca automations create ... "Kiểm treo 15 phút"` nó in ra. Tắt Look around của Pepper Potts trong Orca. Muốn Vision push: ghi `quyen_vision.push: [repo_prism]` vào hồ sơ, remote SSH thì chạy lệnh `set-url` mà `cai_dat.py --kiem` in. Ghi `su_that_du_an` các điều anh đã chốt (ví dụ "OneID chỉ đăng nhập bằng SĐT hoặc VNeID"). Nhờ bot Tony đánh dấu "Đã thành luật" cho các bài học đã đưa vào bản này để hook không nạp lại.
+
 ## 1.9 — 10/12/2026
 
 Jarvis vẫn hỏi quyền liên tục, đứt automation (anh gửi ảnh 10/12/2026 22:25, máy đang ở 1.6). Gốc rễ (thread "Tìm gốc rễ Jarvis hỏi quyền liên tục"): kit 1.0–1.6 không cấp quyền nào; kit 1.3 cho Jarvis duyệt thay, tự quyết, lấy giờ bằng `date`, kit 1.4 cho Jarvis tự mở phiên, nên Jarvis tự chạy nhiều lệnh hơn hẳn. Lệnh đó viết theo skill của Orca (`O="${ORCA_CLI_COMMAND:-orca}"; T=$(date ...); $O orchestration send ...`), `cd` sang thư mục bot khác rồi ghép lệnh: không rule nào khớp, bấm Allow không nhớ được. Kiểm thêm: hook 1.8 bỏ qua lệnh có `$(...)` (đúng lệnh trong ảnh), và `defaultMode: auto` 1.8 ghi ở `settings.local.json` không có tác dụng (Claude Code chỉ nhận auto từ settings người dùng hay cờ khởi chạy; chat Orca tự truyền chế độ quyền).

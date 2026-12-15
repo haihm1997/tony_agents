@@ -9,7 +9,10 @@
   3. Chỉ số đo: vòng validate, điểm Giám khảo vòng 1, câu hỏi lại mỗi story
   4. Bài học đã thành luật mà còn lặp (cần --kit để đọc LESSONS.md)
   5. Can thiệp chưa quy về bài học nào: ứng viên bài học mới cho Tony
-  6. Số lần Claude Code hỏi quyền anh, theo bot (kit 1.9: hook của kit tự ghi `do hoi-quyen`)
+  6. Số lần Claude Code hỏi quyền anh, theo bot (kit 1.9: hook của kit tự ghi `do hoi-quyen`); lượt look-around
+     của Orca đếm riêng (kit 1.10: `hoi-quyen-nen`, Orca tự từ chối, anh không phải bấm)
+  7. Treo và tầng phiếu (kit 1.10): số tầng phiếu cho một lệnh của anh, số lần anh phải vào pane, số phút treo;
+     so với mục tiêu retro 16/12 (lệnh git tối đa 2 phiếu, vào pane 0, không ca treo quá 20 phút)
 Mã thoát: 0 đã ghi; 1 sổ có dòng hỏng (vẫn ghi file, dòng hỏng liệt kê ở cuối).
 """
 
@@ -121,6 +124,22 @@ def bang_hoi_quyen(ds: list[dict], truoc: list[dict]) -> list[str]:
     return dong
 
 
+MUC_TIEU_TREO = {"so-tang": ("Số tầng phiếu cho một lệnh của anh", 2), "cho-anh-vao-pane": ("Lần anh phải vào pane", 0),
+                 "treo-phut": ("Phút treo mỗi ca", 20)}
+
+
+def bang_treo(ds: list[dict], truoc: list[dict]) -> list[str]:
+    dong = ["| Chỉ số | Số ca | Tổng | Lớn nhất | Vượt mục tiêu | Tuần trước (số ca) |", "|---|---|---|---|---|---|"]
+    co = False
+    for k, (ten, muc) in MUC_TIEU_TREO.items():
+        x = [sk["gia_tri"] for sk in ds if sk.get("loai") == "do" and sk.get("chi_so") == k]
+        y = [sk for sk in truoc if sk.get("loai") == "do" and sk.get("chi_so") == k]
+        co = co or bool(x or y)
+        vuot = sum(1 for v in x if v > muc) if k != "cho-anh-vao-pane" else len(x)
+        dong.append(f"| {ten} | {len(x)} | {sum(x) if x else 0:g} | {max(x) if x else 0:g} | {vuot} | {len(y)} |")
+    return dong if co else ["Chưa có số đo (máy chưa lên kit 1.10, hoặc tuần không có ca nào)."]
+
+
 def tao(bai_hoc: Path, tuan: str | None = None, kit: Path | None = None) -> tuple[str, list[str], str]:
     tat_ca, hong = doc_so(bai_hoc / "su-kien.jsonl")
     tuan = tuan or (max(sk["_tuan"] for sk in tat_ca) if tat_ca else tuan_cua(date.today().isoformat()))
@@ -189,6 +208,13 @@ def tao(bai_hoc: Path, tuan: str | None = None, kit: Path | None = None) -> tupl
     r += ["", "## 6. Hỏi quyền anh", "",
           "Mỗi lần Claude Code hỏi \"Allow?\" là một lần automation dừng chờ anh. Tăng thì Tony xem lệnh hay bị hỏi.", ""]
     r += bang_hoi_quyen(ds, truoc)
+    nen = [sk for sk in ds if sk.get("loai") == "do" and sk.get("chi_so") == "hoi-quyen-nen"]
+    if nen:
+        r += ["", f"Lượt look-around của Orca (anh không phải bấm, Orca tự từ chối): {len(nen)} lần, "
+                  + ", ".join(f"{b} {n}" for b, n in Counter(sk["bot"] for sk in nen).most_common()) + "."]
+    r += ["", "## 7. Treo và tầng phiếu", "",
+          "Mục tiêu (retro 16/12/2026): lệnh của anh tối đa 2 phiếu, anh vào pane 0 lần, không ca treo quá 20 phút.", ""]
+    r += bang_treo(ds, truoc)
     r += ["", "## Ghi chú của anh", "", "(anh ghi nhận xét trước khi gửi rà)", ""]
     if hong:
         r += ["## Dòng sổ hỏng", ""] + [f"- {h}" for h in hong] + [""]
