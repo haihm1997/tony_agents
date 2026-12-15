@@ -102,6 +102,14 @@ Nhắn Friday trong khung Chat (không cần nhớ lệnh):
 
 Friday tự chạy `orca automations trigger-options` rồi `orca automations create`. Tạo ở trạng thái tắt, anh bấm **Run now** thử một lần, ổn thì bật.
 
+## Jarvis: nhịp kiểm treo 15 phút (kit 1.10)
+
+Workflow không đứng im chờ anh đi gỡ: automation đánh thức Jarvis khi có phiếu quá 20 phút chưa trả, câu anh đã trả chưa chuyển bot. Chạy `python3 kit/orca_bot.py --ho-so <hồ sơ>`: lệnh in sẵn dòng `orca automations create --bot Jarvis --name "Kiểm treo 15 phút" --trigger "*/15 8-22 * * *" --precheck "..."`. Chép chạy một lần trong terminal. `--precheck` chạy `kit/kiem_treo.py`: không có gì treo thì lượt bị bỏ qua, không tốn token.
+
+## Pepper Potts: tắt Look around (kit 1.10)
+
+Lượt Look around của Orca chạy nền ở chế độ chỉ đọc; mỗi lần nó thử lệnh ngoài sandbox thì Claude Code hỏi quyền và Orca tự từ chối, nên sổ đếm hàng chục lần hỏi quyền vô ích. Mở bot → Settings → tắt **Look around** cho bot trong `quyen.tat_look_around` (mặc định Pepper Potts). `orca_bot.py` nhắc nếu còn bật.
+
 ## Lưu ý
 
 - **Dữ liệu công ty.** Slack chỉ mang tin ngắn và đường dẫn. Đừng đính kèm biên bản họp hay file dự án công ty vào workspace Slack cá nhân; đưa bot đường dẫn file trên máy.

@@ -41,6 +41,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -102,10 +103,11 @@ BOT_SKILL_TOAN_MAY = {"bot_prism"}
 # skill của bot khác mà bot cần đọc khuôn hay checklist (mượn, chép cùng)
 SKILL_MUON = {"vision": ["dume-hop-dong-dung"], "happy_hogan": ["fm-soat-dor"]}
 # Hồ sơ cắt theo bot (kit 1.4): khối luôn có, và khối riêng mỗi bot dùng. Cần khối khác thì bot đọc hồ sơ gốc.
-KHOI_HO_SO_CHUNG = ["du_an", "ten_hien_thi", "co_prism", "kenh_trao_doi", "kenh_ten", "orca_bot", "thu_muc", "bot_bat"]
+KHOI_HO_SO_CHUNG = ["du_an", "ten_hien_thi", "co_prism", "kenh_trao_doi", "kenh_ten", "orca_bot", "thu_muc", "bot_bat",
+                    "su_that_du_an"]     # kit 1.10 (V10): quyết định nghiệp vụ anh đã nêu, mọi bot đọc trước khi hỏi
 KHOI_HO_SO_BOT = {
     "vision": ["nguon_chan_ly", "lang_kinh_linh_vuc", "may", "prism", "commit", "giam_khao", "story", "prototype",
-               "notion", "friday"],
+               "notion", "friday", "quyen_vision"],
     "bot_prism": ["nguon_chan_ly", "may", "prism", "commit", "story"],
     "foreign_minister": ["nguon_chan_ly", "prism", "commit", "jira", "dor", "giam_khao", "story", "question_pack",
                          "notion"],
@@ -114,7 +116,7 @@ KHOI_HO_SO_BOT = {
                     "model_co_san"],
     "dum_e": ["prototype"],
     "pepper_potts": ["nguon_chan_ly", "so_sach", "pepper", "prototype", "notion"],
-    "jarvis": ["quyen_jarvis", "model", "model_co_san", "notion", "prototype", "friday"],
+    "jarvis": ["quyen_jarvis", "quyen_vision", "model", "model_co_san", "notion", "prototype", "friday"],
 }
 # Friday chạy Gemini: không nhận khối dự án nào ngoài khối friday và thư mục nó cần
 KHOI_HO_SO_FRIDAY = ["ten_hien_thi", "kenh_trao_doi", "kenh_ten", "orca_bot", "friday"]
@@ -284,8 +286,11 @@ def nguong_phien(hs: dict, bot: str) -> tuple[int, int]:
 
 
 def mo_ta_nguong(hs: dict, bot: str) -> str:
+    """Kit 1.10 (V13, anh chốt 16/12/2026): chỉ kiểm ngưỡng lúc nhận việc mới giao xuống; phiên đang làm dở thì chạy
+    tiếp, để Claude Code tự nén. Phiếu tiếp của cùng việc dùng mức chậm nhất (nâng ngưỡng khi đang dở việc)."""
     nen, cham = nguong_phien(hs, bot)
-    return f"nối phiên ở khoảng {nen} nghìn token, chậm nhất {cham} nghìn"
+    return (f"chỉ kiểm lúc nhận phiếu mới: việc mới thì nối phiên khi trên {nen} nghìn token, phiếu tiếp của cùng việc "
+            f"khi trên {cham} nghìn; đang làm dở thì làm tiếp, không xin phiên giữa chừng")
 
 
 def chon_model(hs: dict, bot: str) -> tuple[str, str]:
@@ -375,6 +380,9 @@ def lenh_ngoai_sandbox() -> list[str]:
     """Lệnh nói chuyện với ứng dụng Orca: chạy ngoài sandbox, được cho phép sẵn."""
     mo = (KIT / "kit" / "mo_phien.py").as_posix()
     ds = ["orca *", "orca-ide *", "orca-dev *", f"python3 {mo} *", f"python {mo} *"]
+    # kit 1.10 (V6): lượt look-around của Orca không đọc CLAUDE.md của kit, gọi CLI đúng dạng chữ Orca dạy
+    # (`"${ORCA_CLI_COMMAND:-orca}" bot item list`): trong sandbox không gọi được Orca, chạy lại ngoài sandbox thì hỏi
+    ds += ['"${ORCA_CLI_COMMAND:-orca}" *', "${ORCA_CLI_COMMAND:-orca} *", '"$ORCA_CLI_COMMAND" *']
     # kit 1.9: lệnh bọc mọi lần gọi Orca; lệnh chụp màn chung (Chromium lỗi Mach port trong sandbox macOS)
     for ten in ("orca_gui.py", "chup_man.py"):
         p = (KIT / "kit" / ten).as_posix()
@@ -400,6 +408,56 @@ def kho_jarvis_push(hs: dict) -> list[Path]:
     return ra
 
 
+NHANH_PUSH_MAC_DINH = ["docs/*", "sprint/*"]
+
+
+def kho_vision_push(hs: dict) -> list[Path]:
+    """Kho Vision được push (kit 1.10, V8 phương án A anh chọn 16/12/2026): hồ sơ `quyen_vision.push`. Giá trị
+    `repo_prism` là thu_muc.repo_prism; tên khác tìm như kho của Jarvis; đường dẫn tuyệt đối thì giữ."""
+    q = lay(hs, "quyen_vision", {}) or {}
+    ds = [str(x).strip() for x in (q.get("push") or [])] if isinstance(q, dict) else []
+    ra = []
+    for x in ds:
+        if x == "repo_prism":
+            rp = str(lay(hs, "thu_muc.repo_prism")).strip()
+            if rp and Path(rp).expanduser().is_dir():
+                ra.append(Path(rp).expanduser().resolve())
+        elif x:
+            ra += kho_jarvis_push({**hs, "quyen_jarvis": {"push": [x]}})
+    return ra
+
+
+def nhanh_vision_push(hs: dict) -> list[str]:
+    q = lay(hs, "quyen_vision", {}) or {}
+    ds = q.get("nhanh") if isinstance(q, dict) else None
+    return [str(x).strip() for x in ds if str(x).strip()] if isinstance(ds, list) and ds else list(NHANH_PUSH_MAC_DINH)
+
+
+def lenh_push_vision(hs: dict) -> list[str]:
+    """Mẫu lệnh push Vision được chạy không hỏi: đúng kho, đúng nhánh; force, xoá nhánh bị chặn ở deny (quyen.CAM_PUSH)."""
+    ra = []
+    for kho in kho_vision_push(hs):
+        for nh in nhanh_vision_push(hs):
+            ra += [f"git -C {kho.as_posix()} push origin {nh}", f"git -C {kho.as_posix()} push -u origin {nh}"]
+    return ra
+
+
+def remote_origin(kho: Path) -> str:
+    try:
+        r = subprocess.run(["git", "-C", kho.as_posix(), "remote", "get-url", "origin"], capture_output=True, text=True,
+                           timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def url_https(url: str) -> str:
+    """URL HTTPS tương ứng khi remote đang là SSH (git@host:a/b.git, ssh://git@host/a/b.git); rỗng khi đã HTTPS."""
+    url = (url or "").strip()
+    m = re.match(r"^ssh://(?:[\w.-]+@)?([\w.-]+)(?::\d+)?/(.+)$", url) or re.match(r"^[\w.-]+@([\w.-]+):(?!/)(.+)$", url)
+    return f"https://{m.group(1)}/{m.group(2).lstrip('/')}" if m else ""
+
+
 def bot_auto_mode(hs: dict) -> list[str]:
     """Bot chạy auto mode của Claude Code (anh chốt 10/12/2026: chỉ Jarvis). Kit 1.9: chế độ này chọn trong Orca
     (Bots → bot → Permission "Approve for me"), lệnh orca_bot.py kiểm và nhắc; kit không ghi defaultMode auto nữa."""
@@ -413,18 +471,30 @@ def ghi_quyen(hs: dict, ho_so: Path | None, home: Path, settings: Path, that: bo
     mang = [str(x) for x in mang] if isinstance(mang, list) else quyen.MANG_MAC_DINH
     py = Path(sys.executable).as_posix()
     hook = f'"{py}" "{(KIT / "kit" / "hook_quyen.py").as_posix()}"'
-    dem = f'{hook} --dem-hoi --bai-hoc "{thu_muc_bai_hoc(hs).as_posix()}" --bot {bot}' if bot else ""
+    bh = thu_muc_bai_hoc(hs).as_posix()
+    dem = f'{hook} --dem-hoi --bai-hoc "{bh}" --bot {bot}' if bot else ""
+    if dem and bot not in orca_bot_ds(hs):
+        dem += " --pane"                       # kit 1.10: bot ở Projects, mỗi hộp hỏi là một lần anh phải vào pane
+    if dem and bot != "jarvis" and bot_bat(hs, "jarvis") and "jarvis" in orca_bot_ds(hs):
+        dem += " --bao bot:Jarvis"             # kit 1.10 (V7): hộp hỏi còn hiện thì Jarvis báo anh tên pane
+    luu_y = f'{hook} --luu-y --bai-hoc "{bh}" --bot {bot}' if bot else ""
+    dung = (f'{hook} --dung-jarvis --so "{(thu_muc_bot(hs, "jarvis") / "CAU-HOI-MO.json").as_posix()}"'
+            if bot == "jarvis" else "")
     khoi = quyen.khoi_quyen(che_do, thu_muc_du_an(hs), thu_muc_chi_doc(hs, ho_so, home), lenh_ngoai_sandbox(), mang,
-                            hook, dem)
+                            hook, dem, luu_y, dung, bot)
     if ho_so is not None:     # chỉ file hồ sơ, không cả thư mục chứa nó (có thể là thư mục chung nhiều dự án)
         khoi["permissions"]["allow"].insert(0, f"Read({quyen.tuyet_doi(ho_so)})")
+    lenh = []
     if bot == "jarvis":
         # kit 1.9 (retro 08–10/12): kho anh cho Jarvis push (quyen_jarvis.push) push ngoài sandbox, vì sandbox chặn
         # đọc ~/.ssh. Chỉ dạng `git -C <kho> push ...`; git push dạng khác vẫn hỏi anh.
         lenh = [f"git -C {k.as_posix()} push *" for k in kho_jarvis_push(hs)]
-        khoi["permissions"]["allow"] += [f"Bash({l})" for l in lenh]
-        if "sandbox" in khoi and lenh:
-            khoi["sandbox"]["excludedCommands"] += lenh
+    elif bot == "vision":
+        # kit 1.10 (V8, phương án A): Vision push đúng kho, đúng nhánh trong quyen_vision; không force (deny)
+        lenh = lenh_push_vision(hs)
+    khoi["permissions"]["allow"] += [f"Bash({l})" for l in lenh]
+    if "sandbox" in khoi and lenh:
+        khoi["sandbox"]["excludedCommands"] += lenh
     return quyen.gop(settings, khoi, that)
 
 
@@ -571,6 +641,15 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
         ghi("Jarvis: đủ 3 bot để điều phối", len(khac) >= 3 or None,
             f"{len(khac)} bot đang bật" + ("" if len(khac) >= 3 else ": bản thiết kế chỉ dựng Jarvis khi có từ 3 bot"))
 
+    # kit 1.10 (V8, V9): kho được push; remote SSH hay lỗi mạng (3 lần 11–15/12), đề xuất HTTPS
+    for ai, khos in (("Jarvis", kho_jarvis_push(hs)), ("Vision", kho_vision_push(hs))):
+        for kho in khos:
+            url = remote_origin(kho)
+            https = url_https(url)
+            ghi(f"{ai} push {kho.name}: remote HTTPS", (not https) if url else None,
+                (f"remote đang là SSH ({url}); đổi: git -C {kho.as_posix()} remote set-url origin {https}"
+                 if https else url or "không đọc được remote origin"))
+
     if bot_bat(hs, "tony"):
         tm = thu_muc_bot(hs, "tony")
         ghi("Tony: thư mục là repo lõi (git, có bots/)", ((tm / ".git").exists() and (tm / "bots").is_dir()) or None, str(tm))
@@ -687,6 +766,17 @@ def mo_ta_quyen_jarvis(hs: dict) -> str:
     return " ".join(cau)
 
 
+def mo_ta_quyen_vision(hs: dict) -> str:
+    """Khối quyen_vision thành câu cho CLAUDE.md của Vision (kit 1.10, V8 phương án A)."""
+    kho = kho_vision_push(hs)
+    if not kho:
+        return ("Không được push kho nào (hồ sơ chưa ghi `quyen_vision.push`): lệnh push của anh giao Bot PRISM như cũ.")
+    nh = ", ".join(f"`{x}`" for x in nhanh_vision_push(hs))
+    return ("Được push: " + ", ".join(f"`{k.as_posix()}`" for k in kho) + f", chỉ nhánh {nh}, luôn viết "
+            "`git -C <kho> push origin <nhánh>` (một lệnh riêng; lệnh cài đã cho phép đúng dạng này nên không hỏi anh). "
+            "Không force, không xoá nhánh (bị chặn).")
+
+
 def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path, bot: str | None = None, home: Path | None = None) -> str:
     noi_dung = mau.read_text(encoding="utf-8")
     # bỏ khối ghi chú của mẫu
@@ -702,6 +792,8 @@ def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path, bot: str | None = None, home: 
         "{{DOI_BOT}}": file_doi_bot(hs).as_posix(),
         "{{BAN_GIAO}}": thu_muc_ban_giao(hs).as_posix(),
         "{{QUYEN_JARVIS}}": mo_ta_quyen_jarvis(hs),
+        "{{QUYEN_VISION}}": mo_ta_quyen_vision(hs),
+        "{{THU_MUC_BOT}}": (thu_muc_lam_viec(hs, bot).as_posix() if bot in BOT else ""),
         "{{NGUONG_PHIEN}}": mo_ta_nguong(hs, bot) if bot in BOT else mo_ta_nguong(hs, "vision"),
         "{{HO_SO_BOT}}": (file_ho_so_bot(home or Path.home(), hs, bot).as_posix() if co_ho_so_bot(bot)
                           else ho_so.resolve().as_posix()),
@@ -852,6 +944,15 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
         con = THU_MUC_CON[bot] + (["so"] if bot == "karen" and not lay(hs, "notion.dung", False) else [])
         for c in con:
             kh.tao_thu_muc(tm / c)
+
+    # kit 1.10 (V8, V9): kho được push; remote SSH hay lỗi mạng (3 lần 11–15/12), đề xuất HTTPS
+    for ai, khos in (("Jarvis", kho_jarvis_push(hs)), ("Vision", kho_vision_push(hs))):
+        for kho in khos:
+            url = remote_origin(kho)
+            https = url_https(url)
+            ghi(f"{ai} push {kho.name}: remote HTTPS", (not https) if url else None,
+                (f"remote đang là SSH ({url}); đổi: git -C {kho.as_posix()} remote set-url origin {https}"
+                 if https else url or "không đọc được remote origin"))
 
     if bot_bat(hs, "tony"):
         tm = thu_muc_bot(hs, "tony")

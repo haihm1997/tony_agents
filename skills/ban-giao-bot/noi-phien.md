@@ -9,7 +9,7 @@ Kit 1.4 (anh chốt 08/12/2026). Lý do: phiên có thể đứt, bị nén, ho�
 ```
 ## Nối phiên
 
-Cập nhật lúc: <giờ lấy bằng date> · ở cổng hoặc bước: <tên>
+Cập nhật lúc: <giờ lấy bằng orca_gui.py gio> · ở cổng hoặc bước: <tên>
 
 - Việc và bước: <PRD hay việc, bước mấy của skill, đang làm dở gì>
 - Quyết định trong phiên: <câu anh nguyên văn kèm giờ> · đã ghi sổ: có / chưa
@@ -32,14 +32,17 @@ Cập nhật lúc: <giờ lấy bằng date> · ở cổng hoặc bước: <tên
 python <thư mục skill ban-giao-bot>/scripts/kiem_noi_phien.py <đường dẫn TRANG-THAI.md>
 ```
 
-ĐẠT khi có đủ 7 dòng và không dòng nào còn chỗ trống `<...>`. Báo anh "mở phiên mới" chỉ khi ĐẠT.
+ĐẠT khi có đủ 7 dòng và không dòng nào còn chỗ trống `<...>`. Ngay sau khi ghi, `--gio <TRANG-THAI.md hay phiếu>` (kit 1.10) kiểm giờ ghi trong file không lệch giờ sửa file quá 3 phút (giờ gõ tay hay chép từ bản cũ). Báo anh "mở phiên mới" chỉ khi ĐẠT.
 
 ## Xin phiên mới
 
-Hồ sơ bật Jarvis: khi gặp một tiêu chí của luật chung 18 (ngữ cảnh quá ngưỡng, đã bị nén, có dấu hiệu quên), ghi khối Nối phiên, chạy kiểm phải ĐẠT, rồi gửi Jarvis phiếu `noi-phien` (thân phiếu: tiêu chí gặp, đường dẫn `TRANG-THAI.md`); Jarvis mở phiên mới (skill `jarvis-mo-phien`). Dum-E gửi Vision, Vision chuyển Jarvis. Sau khi gửi, không nhận việc mới ở phiên này. Không có Jarvis thì báo anh như luật chung 18.
+Kit 1.10 (anh chốt 16/12/2026): chỉ xét lúc **nhận phiếu mới**, theo ngưỡng ở luật chung 18 (việc mới: mức thường; phiếu tiếp của cùng việc: mức chậm nhất). Đang làm dở thì làm tiếp, để Claude Code tự nén; không xin phiên giữa chừng.
+
+Cần phiên mới: ghi khối Nối phiên, chạy kiểm phải ĐẠT, rồi gửi phiếu `noi-phien` bằng `orchestration send --type handoff` (đánh thức; thân phiếu: tiêu chí gặp, đường dẫn `TRANG-THAI.md`, đường dẫn phiếu vừa nhận). Hồ sơ bật Jarvis thì gửi Jarvis, Jarvis mở phiên mới kèm phiếu đó (skill `jarvis-mo-phien`). Dum-E gửi thẳng Vision, Vision tự mở phiên Dum-E. Sau khi gửi, không nhận việc mới ở phiên này. Không có Jarvis thì báo anh như luật chung 18.
 
 ## Phiên mới đọc thế nào
 
 1. Đọc khối Nối phiên trước mọi phần khác của `TRANG-THAI.md`.
 2. Mở các file ở dòng "Phiếu đang mở" và "File đang sửa"; chi tiết lấy từ file, không từ trí nhớ của phiên trước.
 3. Câu chào đầu phiên nêu "Bước đầu tiên của phiên sau" để anh thấy bot nối đúng chỗ.
+4. Chào xong, có phiếu đang chờ (đi cùng lời mở, hay dòng "Phiếu đang mở") thì làm ngay trong cùng lượt (luật chung 23).

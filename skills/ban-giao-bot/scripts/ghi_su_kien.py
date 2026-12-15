@@ -32,7 +32,11 @@ NHAN = ("sai-nguon", "thieu-buoc", "sai-pham-vi", "sai-giong", "giao-nham", "loi
 # retro 07/12/2026: thêm số câu hỏi lên anh (loại D) và số câu bot tự quyết (loại A, B, C) mỗi việc,
 # số vòng chấm tới ĐẠT, để thẻ điểm retro đo đội có khá lên không
 CHI_SO = ("vong-validate", "diem-vong-1", "hoi-lai", "cau-hoi-anh", "tu-quyet", "vong-cham",
-          "hoi-quyen")   # kit 1.9: hook của kit ghi mỗi lần Claude Code hỏi quyền anh; bot không tự ghi
+          "hoi-quyen",   # kit 1.9: hook của kit ghi mỗi lần Claude Code hỏi quyền anh; bot không tự ghi
+          # kit 1.10 (retro kit 1.9, nhóm 8): số tầng phiếu cho một lệnh của anh (Jarvis ghi khi lệnh xong), số lần anh
+          # phải vào pane (hook tự ghi khi bot ở Projects hỏi quyền; bot ghi thêm khi anh phải vào pane vì lý do khác),
+          # số phút treo (Jarvis ghi khi gỡ một chỗ treo); hoi-quyen-nen: hỏi trong lượt look-around, Orca tự từ chối
+          "so-tang", "cho-anh-vao-pane", "treo-phut", "hoi-quyen-nen")
 RE_LUC = re.compile(r"^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$")
 TEN_SO = "su-kien.jsonl"
 DAI_CAU = 200

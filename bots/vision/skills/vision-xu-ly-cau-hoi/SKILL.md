@@ -30,6 +30,11 @@ Nguồn để tự trả lời, theo thứ tự nguồn chân lý của hồ sơ
 
 Không chắc câu thuộc mức nào thì xếp lên mức cao hơn. Không có nguồn thì không bao giờ xếp mức 1.
 
+**Ba lỗi hay gặp khi tự trả lời** (kit 1.10, retro 16/12):
+- Câu trả lời "như AC-x" hay "giống luồng Y": đặt hai điều kiện cạnh nhau (ai, lúc nào, trạng thái nào) trước khi viết; khác một điều kiện thì không phải "như".
+- Câu chạm mốc thời gian (sau N ngày, hết hạn, đếm từ đâu): mở AC gốc đọc lại sự kiện được tính, không trả theo trí nhớ.
+- Câu dựa trên một sự thật của dự án (cách đăng nhập, kênh, đối tượng): đối chiếu `su_that_du_an` trong hồ sơ của em trước; không có ở đó và không có nguồn thì không phải loại A.
+
 ### Ứng với loại A–D của ma trận đội bot (mục 4)
 
 Anh muốn Vision cùng Happy Hogan tự quyết câu có căn cứ rõ, chỉ hỏi anh khi thật cần (chốt 07/12/2026). Trước khi đưa câu vào lô hỏi anh:
@@ -57,6 +62,7 @@ Ghi phiếu `NN-vision-den-anh.md`, loại `hoi-anh`, theo khung:
 - Mã và vị trí: <BR/AC/US, mục brief>
 - Chỗ lệch: <brief nói gì, effective truth nói gì>
 - Ví dụ: <một khách giả định, một tình huống cụ thể>
+- Tiền đề: <điều câu hỏi dựa vào> (nguồn: <file#mục, hay lời anh lúc HH:MM>)
 - Phương án: (a) ... hệ quả ...; (b) ...; (c) ...
 - Cần ai chốt thêm: <SA/Security/Legal nếu có>
 
@@ -77,6 +83,10 @@ Luật chung 17: mỗi câu gửi anh có mô tả tối đa 2 dòng, mã chỉ 
 Dùng dữ liệu giả hoặc mô tả trong ví dụ, không đưa dữ liệu cá nhân thật. Báo anh qua kênh trao đổi (nếu đã nối) bằng một dòng: số câu cần anh và đường dẫn phiếu.
 
 Không có câu nào mức 2, 3 thì không gửi lô hỏi, đi thẳng bước 4.
+
+Trước khi gửi lô (luật chung 6 và 17, kit 1.10): tối đa 4 câu cần anh một lần, mỗi câu một quyết định; câu nào cũng có dòng **Tiền đề** kèm nguồn, tiền đề không có nguồn thì nhờ Happy Hogan hay Friday tra trước, chưa hỏi anh. Đọc lại cả lô một lượt như người chưa biết gì về việc: câu nào phải nhớ mã mới hiểu thì viết lại.
+
+**Sau khi anh trả lời lô:** soát lại mọi bản nháp đã viết trước đó (brief, câu trả lời mức 1, phiếu chờ gửi) xem còn chỗ dựa trên tiền đề anh vừa bác không; sửa trước khi gửi bước sau.
 
 ## Bước 4: phiếu yêu cầu feedback cho Bot PRISM
 

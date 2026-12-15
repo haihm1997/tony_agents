@@ -19,8 +19,11 @@ Cách dùng: viết đúng tham số như gọi `orca`, chỉ thay chữ `orca` 
 Lệnh bọc làm thêm ba việc để bot khỏi viết lệnh ghép:
   - Tự chọn file chạy Orca theo đúng thứ tự skill orchestration của Orca: ORCA_CLI_COMMAND, orca-dev khi có
     ORCA_DEV_REPO_ROOT, orca-ide trên Linux ngoài terminal của Orca, còn lại là orca.
-  - `{GIO}` và `{NGAY}` trong mọi tham số được thay bằng giờ (YYYY-MM-DD HH:MM) và ngày hiện tại.
-  - `--body-file <file>` được đọc rồi chuyển thành `--body "<nội dung>"` (tin dài, có dấu nháy vẫn an toàn).
+  - `{GIO}` và `{NGAY}` trong mọi tham số được thay bằng giờ (YYYY-MM-DD HH:MM) và ngày hiện tại; `{ISO+10}` là giờ
+    sau 10 phút dạng ISO có múi giờ, cho lời nhắc `automations create --once --by {ISO+10}` (kit 1.10).
+  - `--body-file <file>` được đọc rồi chuyển thành `--body=<nội dung>` (tin dài, có dấu nháy vẫn an toàn).
+  - Giá trị bắt đầu bằng `-` (phiếu mở đầu bằng dòng `---` của front matter) được gắn liền cờ, `--body=<giá trị>`:
+    Orca coi chữ đứng sau cờ mà bắt đầu bằng `--` là một cờ khác (kit 1.10, Vision 15/12/2026).
   - `huong-dan <tên skill>` chạy `skills get` rồi viết lại mọi chỗ `$O`, `ORCA` trong hướng dẫn thành lệnh bọc.
 
 Mã thoát: mã thoát của Orca; 127 khi không tìm thấy file chạy Orca (in rõ lỗi, không thử file khác).
@@ -35,7 +38,7 @@ import shlex
 import shutil
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -70,12 +73,18 @@ def chon_orca(env: dict | None = None, he: str | None = None) -> list[str]:
     return ["orca"]
 
 
+RE_ISO_CONG = re.compile(r"\{ISO\+(\d{1,4})\}")
+
+
 def thay_gio(tham_so: list[str], luc: datetime | None = None) -> list[str]:
+    """{GIO}, {NGAY}; kit 1.10: {ISO+N} = giờ sau N phút, ISO 8601 có múi giờ, cho `automations create --once --by`."""
     luc = luc or datetime.now()
     ra = []
     for t in tham_so:
         for k, dang in TU_GIO.items():
             t = t.replace(k, luc.strftime(dang))
+        t = RE_ISO_CONG.sub(lambda m: (luc + timedelta(minutes=int(m.group(1)))).astimezone()
+                            .isoformat(timespec="seconds"), t)
         ra.append(t)
     return ra
 
@@ -92,17 +101,26 @@ def doc_file_tin(duong_dan: str) -> str:
     return p.read_text(encoding="utf-8").strip()
 
 
+# cờ mang chữ tự do: giá trị bắt đầu bằng "-" phải gắn liền cờ bằng "=" (parser của Orca: `--x --y` là hai cờ)
+CO_CHU = {"--body", "--subject", "--text", "--comment", "--note", "--reason", "--title", "--description",
+          "--prompt", "--ask", "--option", "--why", "--done-means", "--name"}
+
+
 def doc_body_file(tham_so: list[str]) -> list[str]:
     ra, i = [], 0
     while i < len(tham_so):
         t = tham_so[i]
         if t == "--body-file" and i + 1 < len(tham_so) and tham_so[i + 1] != "-":
-            ra += ["--body", doc_file_tin(tham_so[i + 1])]
+            ra.append("--body=" + doc_file_tin(tham_so[i + 1]))
             i += 2
             continue
         if t.startswith("--body-file=") and t != "--body-file=-":
-            ra += ["--body", doc_file_tin(t.split("=", 1)[1])]
+            ra.append("--body=" + doc_file_tin(t.split("=", 1)[1]))
             i += 1
+            continue
+        if t in CO_CHU and i + 1 < len(tham_so) and tham_so[i + 1].startswith("-"):
+            ra.append(f"{t}={tham_so[i + 1]}")
+            i += 2
             continue
         ra.append(t)
         i += 1

@@ -17,6 +17,10 @@ loai_viec:
     bot: vision            # Vision viết hợp đồng dựng rồi giao Dum-E; Jarvis không giao thẳng Dum-E việc mới
     can_bot: dum_e
     tu_khoa: [prototype, demo, giao diện, màn hình, ui, ux, mock]
+  - ma: de-xuat-ux        # kit 1.10 (việc 15/12/2026): bước 1 Friday research câu chung, bước 2 Vision đề xuất,
+    bot: vision            # cổng anh chọn phương án, bước 3 Vision dựng (qua Dum-E). Cách tương tác chưa rõ thì hỏi
+    can_bot: friday        # anh chốt một câu có phương án trước khi giao dựng (jarvis-nhan-viec bước 1b).
+    tu_khoa: [tooltip, onboarding, hướng dẫn sử dụng, tài liệu hướng dẫn, mẫu thiết kế, đề xuất ux, research ux, tour, empty state]
   - ma: tra-loi-qc-tl
     bot: foreign_minister
     tu_khoa: [comment jira, qc hỏi, tech lead hỏi, dor, trả lời qc, question pack, gói bàn giao, story jira, test case]

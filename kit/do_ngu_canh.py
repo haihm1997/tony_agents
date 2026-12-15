@@ -3,6 +3,7 @@
 
 Đếm ký tự của: CLAUDE.md (và CLAUDE.local.md, file @import) mà Claude Code tự nạp ở thư mục làm việc và các thư mục
 cha; các file CLAUDE.md của bot bảo đọc đầu phiên (luật chung, ma trận, danh bạ, hồ sơ cắt, bài học, TRANG-THAI.md);
+phần lưu ý chờ duyệt hook đầu phiên in ra (kit 1.10, kit/luu_y.py, trần khoảng 450 token);
 và mô tả của các skill bot thấy. Đổi ra token theo tỷ lệ khoảng 2,2 ký tự tiếng Việt mỗi token (sai số ±25%;
 số chính xác: gõ /context trong phiên của bot).
 
@@ -26,6 +27,10 @@ _spec = importlib.util.spec_from_file_location("cai_dat", Path(__file__).resolve
 cai_dat = importlib.util.module_from_spec(_spec)
 sys.modules.setdefault("cai_dat", cai_dat)
 _spec.loader.exec_module(cai_dat)
+
+_spec_ly = importlib.util.spec_from_file_location("luu_y", Path(__file__).resolve().parent / "luu_y.py")
+luu_y = importlib.util.module_from_spec(_spec_ly)
+_spec_ly.loader.exec_module(luu_y)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -125,6 +130,12 @@ def do_bot(hs: dict, bot: str, home: Path) -> dict:
         s, k = mo_ta_skill(d)
         so_skill, ky_tu_skill = so_skill + s, ky_tu_skill + k
     file_ds = [(p, len(doc(p))) for p in tu_nap + doc_dau]
+    if not gemini:
+        # kit 1.10 (V14): lưu ý chờ duyệt hook SessionStart in vào ngữ cảnh; đo đúng phần sẽ nạp
+        ly = luu_y.in_luu_y(cai_dat.thu_muc_bai_hoc(hs), bot)
+        if ly:
+            file_ds.append((Path(cai_dat.thu_muc_bai_hoc(hs)) / f"{luu_y.TEN_FILE.get(bot, bot)}.md (lưu ý, hook)",
+                            len(ly)))
     kt_nap = sum(k for _, k in file_ds)
     return {"bot": bot, "thu_muc": tm, "file": file_ds, "ky_tu_nap": kt_nap, "so_skill": so_skill,
             "ky_tu_skill": ky_tu_skill, "token_nap": token(kt_nap), "token_skill": token(ky_tu_skill)}

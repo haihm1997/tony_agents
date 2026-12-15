@@ -18,6 +18,15 @@ Claude Code xử lý như thường. Rule deny/ask (file bí mật, git push) v�
 PermissionRequest (`--dem-hoi --bai-hoc <thư mục> --bot <bot>`): Claude Code sắp hỏi anh. Hook không quyết thay,
 chỉ ghi một dòng `do hoi-quyen` vào `<thư mục bài học>/su-kien.jsonl` để sổ tuần của Karen đếm số lần hỏi theo bot.
 
+Kit 1.10 (retro kit 1.9, anh chốt 16/12/2026) thêm:
+  - PermissionRequest phân biệt lượt nền (look-around của Orca, không có transcript trên đĩa, Orca tự từ chối mọi hỏi,
+    anh không phải bấm): ghi `hoi-quyen-nen`, không tính là anh phải vào pane. Lượt thường của bot ở Projects
+    (`--pane`) ghi thêm `cho-anh-vao-pane`; `--bao <địa chỉ Jarvis>` gửi Jarvis một dòng "pane X đang chờ anh bấm quyền"
+    (mỗi bot tối đa một tin mỗi 10 phút) để anh không phải tự đi tìm pane.
+  - SessionStart (`--luu-y --bai-hoc <thư mục> --bot <bot>`): in lưu ý chờ duyệt gọn của bot (kit/luu_y.py, V14).
+  - Stop của Jarvis (`--dung-jarvis --so <CAU-HOI-MO.json>`): chặn kết thúc lượt khi sổ câu hỏi còn câu anh đã trả lời
+    mà chưa chuyển, hay có lời mới mà chưa đối chiếu (kit/so_cau_hoi.py, V3). Chặn một lần mỗi lượt.
+
 Không bao giờ làm hỏng phiên: lỗi gì cũng thoát 0, không in gì.
 """
 
@@ -27,8 +36,10 @@ import json
 import os
 import re
 import shlex
+import subprocess
 import sys
-from datetime import datetime
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 TEN_ORCA = {"orca", "orca-ide", "orca-dev"}
@@ -180,23 +191,138 @@ def danh_gia(lenh: str, cwd: str = "") -> bool:
 TEN_BOT_SO = {"bot_prism": "bot-prism", "foreign_minister": "foreign-minister", "happy_hogan": "happy-hogan",
               "dum_e": "dum-e", "pepper_potts": "pepper-potts"}
 DAI_LENH = 80
+TEN_PANE = {"vision": "Vision", "bot_prism": "Bot PRISM", "foreign_minister": "Foreign Minister",
+            "karen": "Karen · Giữ sổ", "happy_hogan": "Happy Hogan · Giám khảo", "dum_e": "Dum-E · Prototype builder",
+            "pepper_potts": "Pepper Potts", "friday": "Friday", "tony": "Tony"}
+
+
+def doc_co(argv: list[str]) -> dict:
+    """--khoa giá-trị ...; cờ đứng một mình (--pane) thành True."""
+    a, i = {}, 0
+    while i < len(argv):
+        if i + 1 < len(argv) and not argv[i + 1].startswith("--"):
+            a[argv[i]] = argv[i + 1]
+            i += 2
+        else:
+            a[argv[i]] = True
+            i += 1
+    return a
+
+
+def la_luot_nen(vao: dict) -> bool:
+    """Lượt look-around (và dọn trí nhớ) của Orca chạy không lưu transcript (persistSession: false), Orca tự từ chối
+    mọi lần hỏi: anh không thấy hộp nào. Lượt thường luôn có transcript trên đĩa."""
+    tp = str(vao.get("transcript_path") or "")
+    return not tp or not Path(tp).expanduser().is_file()
+
+
+GIAN_CACH_BAO = 600   # giây: mỗi bot tối đa một tin báo Jarvis mỗi 10 phút
+
+
+def bao_jarvis(bai_hoc: Path, bot: str, dia_chi: str, lenh: str, cwd: str) -> None:
+    """Gửi Jarvis một dòng: pane của bot đang chờ anh bấm quyền (kit 1.10, V7). Không chờ Orca trả lời."""
+    moc = bai_hoc / ".bao-quyen.json"
+    try:
+        d = json.loads(moc.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        d = {}
+    if time.time() - float(d.get(bot, 0)) < GIAN_CACH_BAO:
+        return
+    d[bot] = time.time()
+    moc.write_text(json.dumps(d), encoding="utf-8")
+    ten = TEN_PANE.get(bot, bot)
+    boc = [sys.executable, LENH_BOC, "orchestration", "send", "--type", "handoff", "--to", dia_chi,
+           "--subject", f"Pane {ten} đang chờ anh bấm quyền",
+           "--body=" + f"Pane {ten} ({cwd}) đang dừng ở hộp hỏi quyền: {lenh[:DAI_LENH]}. Báo anh một dòng kèm tên pane; "
+                       "không gửi lại việc cho bot này tới khi anh bấm. (hook_quyen.py, kit 1.10)"]
+    subprocess.Popen(boc, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
 
 
 def dem_hoi(vao: dict, argv: list[str]) -> None:
-    """PermissionRequest: ghi một dòng vào sổ sự kiện, không quyết thay anh."""
-    a = dict(zip(argv[::2], argv[1::2]))
-    bai_hoc, bot = a.get("--bai-hoc"), a.get("--bot", "")
-    if not bai_hoc or not bot:
+    """PermissionRequest: ghi sổ sự kiện, báo Jarvis nếu được cấu hình; không quyết thay anh."""
+    a = doc_co(argv)
+    bai_hoc, bot = a.get("--bai-hoc"), str(a.get("--bot", ""))
+    if not bai_hoc or not bot or bai_hoc is True:
         return
     ti = vao.get("tool_input") or {}
     lenh = str(ti.get("command") or ti.get("file_path") or ti.get("url") or "")
-    sk = {"luc": datetime.now().strftime("%Y-%m-%d %H:%M"), "bot": TEN_BOT_SO.get(bot, bot), "viec": "-",
-          "loai": "do", "chi_so": "hoi-quyen", "gia_tri": 1, "cong_cu": str(vao.get("tool_name") or ""),
-          "lenh": " ; ".join(" ".join(d.split()) for d in lenh.splitlines() if d.strip())[:DAI_LENH]}
+    lenh = " ; ".join(" ".join(d.split()) for d in lenh.splitlines() if d.strip())
+    nen = la_luot_nen(vao)
+    goc = {"luc": datetime.now().strftime("%Y-%m-%d %H:%M"), "bot": TEN_BOT_SO.get(bot, bot), "viec": "-",
+           "loai": "do", "gia_tri": 1, "cong_cu": str(vao.get("tool_name") or ""), "lenh": lenh[:DAI_LENH]}
+    dong = [dict(goc, chi_so="hoi-quyen-nen" if nen else "hoi-quyen")]
+    if a.get("--pane") and not nen:
+        dong.append(dict(goc, chi_so="cho-anh-vao-pane"))
     p = Path(bai_hoc)
     p.mkdir(parents=True, exist_ok=True)
     with (p / "su-kien.jsonl").open("a", encoding="utf-8") as f:
-        f.write(json.dumps(sk, ensure_ascii=False) + "\n")
+        for sk in dong:
+            f.write(json.dumps(sk, ensure_ascii=False) + "\n")
+    dia_chi = a.get("--bao")
+    if dia_chi and dia_chi is not True and not nen:
+        bao_jarvis(p, bot, str(dia_chi), lenh, str(vao.get("cwd") or ""))
+
+
+def luc_loi_moi(transcript: str) -> str:
+    """Giờ (ISO, UTC) của tin không phải kết quả công cụ mới nhất trong transcript: lời anh hay tin bot gửi tới."""
+    try:
+        with open(transcript, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 400_000))
+            dong = f.read().decode("utf-8", errors="replace").splitlines()
+    except OSError:
+        return ""
+    for d in reversed(dong):
+        try:
+            x = json.loads(d)
+        except ValueError:
+            continue
+        if x.get("type") != "user" or x.get("isMeta"):
+            continue
+        nd = (x.get("message") or {}).get("content")
+        if isinstance(nd, list) and nd and all(isinstance(k, dict) and k.get("type") == "tool_result" for k in nd):
+            continue
+        try:
+            return datetime.fromisoformat(str(x.get("timestamp", "")).replace("Z", "+00:00")) \
+                .astimezone(timezone.utc).isoformat(timespec="seconds")
+        except ValueError:
+            return ""
+    return ""
+
+
+def dung_jarvis(vao: dict, argv: list[str]) -> None:
+    """Stop của Jarvis: chặn kết thúc lượt khi sổ câu hỏi còn câu phải chuyển (một lần mỗi lượt)."""
+    if vao.get("stop_hook_active"):
+        return
+    so = doc_co(argv).get("--so")
+    if not so or so is True:
+        return
+    sch = _nap("so_cau_hoi")
+    try:
+        d = sch.doc(Path(str(so)))
+    except (OSError, ValueError):
+        return
+    ly_do = sch.ly_do_chan(d, luc_loi_moi(str(vao.get("transcript_path") or "")))
+    if ly_do:
+        print(json.dumps({"decision": "block", "reason": f"tony_agents (sổ câu hỏi {so}): {ly_do}"},
+                         ensure_ascii=False))
+
+
+def luu_y(argv: list[str]) -> None:
+    a = doc_co(argv)
+    if a.get("--bai-hoc") and a.get("--bot"):
+        ra = _nap("luu_y").in_luu_y(str(a["--bai-hoc"]), str(a["--bot"]))
+        if ra:
+            print(ra)
+
+
+def _nap(ten: str):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(ten, Path(__file__).resolve().parent / f"{ten}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -205,6 +331,12 @@ def main(argv: list[str] | None = None) -> int:
         vao = json.load(sys.stdin)
         if argv[:1] == ["--dem-hoi"]:
             dem_hoi(vao, argv[1:])
+            return 0
+        if argv[:1] == ["--luu-y"]:
+            luu_y(argv[1:])
+            return 0
+        if argv[:1] == ["--dung-jarvis"]:
+            dung_jarvis(vao, argv[1:])
             return 0
         if vao.get("tool_name") != "Bash":
             return 0

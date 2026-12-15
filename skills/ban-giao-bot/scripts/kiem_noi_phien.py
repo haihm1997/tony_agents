@@ -2,9 +2,12 @@
 """Kiểm khối "Nối phiên" trong TRANG-THAI.md (kit 1.4, luật chung 11 và 18).
 
     python kiem_noi_phien.py <TRANG-THAI.md>
+    python kiem_noi_phien.py --gio <phiếu.md> [<file khác> ...]      # kit 1.10: giờ ghi trong file có khớp giờ ghi file
 
 ĐẠT khi có tiêu đề "## Nối phiên" và đủ 7 dòng, không dòng nào trống hay còn chỗ `<...>` của mẫu.
-Mã thoát: 0 ĐẠT, 1 thiếu hay còn trống, 2 không đọc được file.
+`--gio` (kit 1.10, Vision 15/12/2026 gõ ước lượng giờ lệch 4–16 phút ở 4 phiếu): so `tao_luc:` của front matter, hay
+"Cập nhật lúc:" của khối Nối phiên, với giờ file được ghi; lệch quá LECH_PHUT phút thì CHƯA ĐẠT. Chạy ngay sau khi ghi.
+Mã thoát: 0 ĐẠT, 1 thiếu hay còn trống hay giờ lệch, 2 không đọc được file.
 """
 
 from __future__ import annotations
@@ -36,8 +39,38 @@ def kiem(noi_dung: str) -> list[str]:
     return loi
 
 
+LECH_PHUT = 3
+RE_GIO = re.compile(r"^(?:tao_luc\s*:|Cập nhật lúc\s*:)\s*['\"]?(\d{4}-\d{2}-\d{2} \d{2}:\d{2})", re.M)
+
+
+def kiem_gio(noi_dung: str, mtime: float) -> str:
+    """Câu lỗi khi giờ ghi trong file lệch giờ ghi file quá LECH_PHUT phút; rỗng khi khớp hay không có giờ."""
+    from datetime import datetime
+    m = RE_GIO.search(noi_dung)
+    if not m:
+        return ""
+    ghi = datetime.strptime(m.group(1), "%Y-%m-%d %H:%M")
+    that = datetime.fromtimestamp(mtime)
+    lech = abs((that - ghi).total_seconds()) / 60
+    if lech <= LECH_PHUT:
+        return ""
+    return (f"giờ ghi trong file {m.group(1)} lệch giờ ghi file {that:%Y-%m-%d %H:%M} khoảng {round(lech)} phút: "
+            "lấy giờ bằng `orca_gui.py gio`, không gõ ước lượng")
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["--gio"] and len(argv) > 1:
+        hong = 0
+        for f in argv[1:]:
+            try:
+                loi = kiem_gio(Path(f).read_text(encoding="utf-8"), Path(f).stat().st_mtime)
+            except OSError as e:
+                print(f"Không đọc được {f}: {e}")
+                return 2
+            print(f"{'CHƯA ĐẠT' if loi else 'ĐẠT'}: {f}" + (f": {loi}" if loi else ""))
+            hong += bool(loi)
+        return 1 if hong else 0
     if len(argv) != 1:
         print(__doc__.strip())
         return 2

@@ -30,6 +30,17 @@ quyen_jarvis:
   tu_chon_viec_tiep: false  # true: Jarvis tự chọn việc kế tiếp trong kế hoạch anh đã giao
   mo_phien: true          # kit 1.4: Jarvis tự mở phiên mới cho bot theo luật chung 18 (skill jarvis-mo-phien); false: chỉ nhắc anh
 
+# Quyền push của Vision (kit 1.10, anh chọn phương án A 16/12/2026): anh nhắn Jarvis hay Vision "push ...",
+# Vision push đúng kho, đúng nhánh dưới đây mà không hỏi quyền; force và xoá nhánh luôn bị chặn.
+# Trống = Vision không push (lệnh push đi Bot PRISM như cũ). Remote phải là HTTPS (cai_dat.py --kiem nhắc).
+quyen_vision:
+  push: []                # ví dụ: [repo_prism] (= thu_muc.repo_prism) hay tên kho / đường dẫn tuyệt đối
+  nhanh: ["docs/*", "sprint/*"]   # mẫu nhánh được push
+
+# Sự thật của dự án anh đã chốt (kit 1.10): mọi bot đọc trước khi hỏi anh, không hỏi lại câu dựng trên tiền đề trái với đây.
+# Mỗi dòng một câu ngắn kèm nguồn, ví dụ: "OneID chỉ đăng nhập bằng SĐT hoặc VNeID (anh chốt 12/12)"
+su_that_du_an: []
+
 # Quyền tự duyệt của bot (kit 1.7, anh chốt 10/12/2026): việc trong folder dự án bot tự làm, không hỏi anh;
 # ra ngoài folder dự án, đọc file bí mật (~/.ssh, ~/.aws, keychain, .env), git push, tên miền lạ thì vẫn hỏi.
 # Folder dự án = thu_muc.phase0, bàn giao, bài học, repo PRISM, thư mục từng bot đang bật, prototype.thu_muc,
@@ -38,6 +49,7 @@ quyen:
   che_do: tu_dong         # tu_dong (macOS/Linux = sandbox, Windows = danh_sach) | sandbox | danh_sach | tat
   thu_muc_them: []        # folder khác anh muốn tính là folder dự án, đường dẫn tuyệt đối
   auto_mode: [jarvis]     # kit 1.8: bot chạy auto mode (Claude Code tự duyệt việc thường, chỉ hỏi việc rủi ro); [] = không bot nào
+  tat_look_around: [pepper_potts]  # kit 1.10: Orca Bot nên tắt Look around (lượt nền chỉ đọc, mọi hỏi quyền bị Orca tự từ chối)
   mang_cho_phep: [registry.npmjs.org, cdn.jsdelivr.net, unpkg.com, cdnjs.cloudflare.com, fonts.googleapis.com, fonts.gstatic.com]
 
 # Đường dẫn tuyệt đối trên máy chạy dự án

@@ -59,8 +59,12 @@ Anh muốn Jarvis và Vision cùng Happy Hogan tự quyết các câu có căn c
 | A. Có nguồn trực tiếp (gói đã chốt, effective truth, quyết định trong sổ) | Bot hỏi tự quyết | Dẫn nguồn, nhãn "`<bot>` quyết theo nguồn" |
 | B. Suy được, có đề xuất và căn cứ, không chạm dữ liệu cá nhân, consent, quyền truy cập, tiền | Vision (hoặc Jarvis) đề xuất → Happy Hogan soát căn cứ (phiếu `soat-quyet-dinh`) → quyết | Happy Hogan đối chiếu với gói đã chốt; mâu thuẫn thì trả về. Nhãn "Vision quyết, Happy Hogan soát, `<ngày>`" |
 | C. Cần thông tin thị trường hoặc chuẩn ngành | Bot hỏi gửi Friday phiếu `research` (câu không có dữ liệu dự án), rồi xử như B | Kết quả Friday là nguồn công khai có link |
-| D. Chạm dữ liệu cá nhân, consent, quyền truy cập, tiền, pháp lý; hoặc không có căn cứ; hoặc đổi phạm vi | **Anh quyết** | Câu kèm mô tả tối đa 2 dòng và phương án đề xuất (luật chung 17) |
+| D. Chạm dữ liệu cá nhân, consent, quyền truy cập, tiền, pháp lý; hoặc không có căn cứ; hoặc đổi phạm vi | **Anh quyết** | Câu kèm mô tả tối đa 2 dòng và phương án đề xuất (luật chung 17). Câu dựa trên tiền đề nghiệp vụ phải có dòng `Tiền đề: ... (nguồn: ...)`; Jarvis đọc trước khi trình, câu không nguồn trả lại bot hỏi (kit 1.10) |
 
 **POC, nguyên mẫu (kit 1.9, anh chốt 10/12/2026):** câu chỉ về dữ liệu giả, câu chữ nháp, cách nối dữ liệu trong nguyên mẫu thì Jarvis hay Vision tự quyết như loại A, nhãn "`<bot>` tự quyết POC". Câu đổi nghiệp vụ, phân quyền, dữ liệu cá nhân trong POC vẫn là loại D.
 
 Mọi quyết định loại A, B, C vẫn liệt kê trong bảng "đã tự quyết" ở phiếu kết thúc việc để anh soát lướt; anh bác dòng nào thì dòng đó thành câu loại D.
+
+## 5. Lệnh git của anh (kit 1.10, anh chốt 16/12/2026)
+
+Một lệnh push đi tối đa 2 phiếu. Push kho Vision có quyền (`quyen_vision` của hồ sơ, thường là repo PRISM, nhánh `docs/*`, `sprint/*`): anh nói Jarvis → Jarvis giao Vision phiếu `dieu-phoi` có câu anh nguyên văn → Vision push, trả Jarvis; hoặc anh nói thẳng với Vision. Vision không chuyển lệnh push xuống Bot PRISM nữa. Push kho bàn giao trong `quyen_jarvis.push`: Jarvis push luôn. Merge, `approve product` vẫn là cổng của anh.

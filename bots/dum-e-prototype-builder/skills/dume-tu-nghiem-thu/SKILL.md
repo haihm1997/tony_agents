@@ -20,7 +20,7 @@ Kiểm theo phạm vi của hợp đồng, không chạy lại cả dự án (an
 1. **Mỗi luồng ở "Luồng trong phạm vi": đi hết từ Bắt đầu tới Kết thúc** bằng thao tác thật (bấm, nhập), không mở thẳng màn giữa. Kẹt ở bước nào thì luồng đó là Lệch.
 2. **Mọi nút và liên kết trên luồng phải dẫn tới đâu đó**: tới màn kế, đổi trạng thái, hoặc hiện nhãn "Chưa làm ở lát này". Nút bấm không có phản hồi là lỗi.
 3. **Luồng bị ảnh hưởng**: chỉ đi lại đúng các luồng hợp đồng liệt kê, ghi kết quả từng luồng. Luồng không có trong danh sách thì không chạy lại.
-   **Ca hồi quy chung** (luôn chạy, kit 1.9, retro 08–10/12: lỗi tenant tự đổi người đăng nhập có từ v22, tới v23 mới lộ): đổi qua lại giữa các màn trên luồng, người đăng nhập, vai và tenant đang chọn phải giữ nguyên; một luật có nhiều đường vào thì kiểm mọi đường vào, không chỉ một.
+   **Ca hồi quy chung** (luôn chạy, kit 1.9, retro 08–10/12: lỗi tenant tự đổi người đăng nhập có từ v22, tới v23 mới lộ): đổi qua lại giữa các màn trên luồng, người đăng nhập, vai và tenant đang chọn phải giữ nguyên; một luật có nhiều đường vào thì **bấm thật mọi đường vào và so kết quả** (kit 1.10: luật đúng ở hàng chờ nhưng sai ở trang chi tiết vì chỉ kiểm một đường), không chỉ một.
 4. **Chất lượng UI/UX** là tiêu chí chính: căn lề, khoảng cách, cỡ chữ, trạng thái hover và focus, thông báo lỗi đặt cạnh trường, màn 375 không vỡ. Đối chiếu với checklist của skill `ui-ux-pro-max` khi máy có.
 
 Với mỗi file: tắt mạng (hoặc chặn mọi request ngoài) rồi mở; đi hết hành động; bật từng trạng thái; mở console xem lỗi JS. Ảnh lưu `<thư mục việc>/anh/<file>_<trang-thai>_<cỡ>.png`. Ảnh chỉ ở lại máy, không đưa lên Notion, kênh chat hay repo.
