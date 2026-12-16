@@ -102,9 +102,12 @@ Nhắn Friday trong khung Chat (không cần nhớ lệnh):
 
 Friday tự chạy `orca automations trigger-options` rồi `orca automations create`. Tạo ở trạng thái tắt, anh bấm **Run now** thử một lần, ổn thì bật.
 
-## Jarvis: nhịp kiểm treo 15 phút (kit 1.10)
+## Jarvis: nhịp kiểm treo (kit 1.10, giãn ở 1.11)
 
-Workflow không đứng im chờ anh đi gỡ: automation đánh thức Jarvis khi có phiếu quá 20 phút chưa trả, câu anh đã trả chưa chuyển bot. Chạy `python3 kit/orca_bot.py --ho-so <hồ sơ>`: lệnh in sẵn dòng `orca automations create --bot Jarvis --name "Kiểm treo 15 phút" --trigger "*/15 8-22 * * *" --precheck "..."`. Chép chạy một lần trong terminal. `--precheck` chạy `kit/kiem_treo.py`: không có gì treo thì lượt bị bỏ qua, không tốn token.
+Workflow không đứng im chờ anh đi gỡ: Jarvis được đánh thức khi có phiếu quá 20 phút chưa trả, câu anh đã trả chưa chuyển bot. Hai đường, cùng `--precheck` chạy `kit/kiem_treo.py` (không có gì treo thì lượt bị bỏ qua, không tốn token):
+
+- Mỗi lần giao phiếu, Jarvis tự hẹn một lần kiểm 25 phút sau. Hết việc thì không còn lần kiểm nào.
+- Lưới an toàn mỗi giờ, 8h–22h, cho lúc chính Jarvis kẹt hay phiếu bot khác gửi Jarvis treo. Chạy `python3 kit/orca_bot.py --ho-so <hồ sơ>`: lệnh in sẵn dòng `orca automations create --bot Jarvis --name "Kiểm treo mỗi giờ" --trigger "0 8-22 * * *" --precheck "..."`. Chép chạy một lần trong terminal. Đã tạo "Kiểm treo 15 phút" của bản 1.10 thì xoá nó trong Orca.
 
 ## Pepper Potts: tắt Look around (kit 1.10)
 
