@@ -20,9 +20,10 @@ Sau khi anh chốt giải pháp (cổng 1). Mở thư mục việc trong thư m�
 - Nút trên luồng mà lát này chưa làm: ghi vào Ngoài phạm vi, Dum-E hiện nhãn "Chưa làm ở lát này".
 - **AC là chuẩn:** khi đang có AC hay gói đặc tả đã chốt mà prototype lệch, sửa prototype theo AC.
 - Dữ liệu mẫu dùng chung: dùng đúng persona và ví dụ sẽ dùng ở mục 10–11 của brief, để brief và prototype khớp nhau.
+- **Trường `prototype:`** (kit 1.12): tên nguyên mẫu không ngày, không `_vN` (ví dụ `admin-portal-gop-day-du`). Bản kế tiếp của cùng nguyên mẫu giữ đúng tên này dù mở thư mục việc mới, để Dum-E giữ phiên.
 - Chạy `kiem_hop_dong.py` của skill đó. Hết LỖI mới gửi.
 
-**Phiên Dum-E** (kit 1.9): bản kế tiếp của cùng việc gửi vào phiên Dum-E đang mở. Đổi việc, hay Dum-E gửi phiếu `noi-phien`, thì Vision tự mở phiên mới, không qua Jarvis: `python3 <kit>/kit/mo_phien.py --ho-so <hồ sơ> --bot dum_e --viec "<việc>" --chi-khi-noi-phien-dat --viec-dau <phiếu giao> --dong-cu --that` (đường dẫn tuyệt đối, một lệnh riêng). Kit 1.10: ghi phiếu trước rồi mới mở; Dum-E làm phiếu đó ngay khi mở, Vision không gửi thêm tin, không chờ lời chào. Pane cũ được đóng; địa chỉ pane mới ghi ở `DANH-BA-PANE.json`.
+**Phiên Dum-E** (kit 1.9, 1.12): bản kế tiếp của cùng nguyên mẫu (cùng `prototype:`) gửi vào phiên Dum-E đang mở, kể cả khi là thư mục việc mới. Đổi nguyên mẫu, hay Dum-E gửi phiếu `noi-phien`, thì Vision tự mở phiên mới, không qua Jarvis: `python3 <kit>/kit/mo_phien.py --ho-so <hồ sơ> --bot dum_e --viec "<việc>" --chi-khi-noi-phien-dat --viec-dau <phiếu giao> --dong-cu --that` (đường dẫn tuyệt đối, một lệnh riêng). Kit 1.10: ghi phiếu trước rồi mới mở; Dum-E làm phiếu đó ngay khi mở, Vision không gửi thêm tin, không chờ lời chào. Pane cũ được đóng; địa chỉ pane mới ghi ở `DANH-BA-PANE.json`.
 
 **Góp ý UX chưa rõ tương tác** (tooltip, hướng dẫn, onboarding): hỏi anh một câu có phương án trước khi giao Dum-E. Góp ý sau final check thì giao như bản MVP mới, không sửa đè bản đã chốt.
 
@@ -32,7 +33,10 @@ Gửi Dum-E phiếu loại `dung` theo `ban-giao-bot`. Nhánh `figma` cần anh 
 
 Khi Dum-E trả phiếu `dung` trạng thái `xong`:
 
-1. Mở từng file HTML (trình duyệt của phiên), đi hết từng luồng trong phạm vi bằng thao tác thật, rồi các luồng bị ảnh hưởng; bật từng trạng thái theo mục "Cách mở" của báo cáo dựng. Không chỉ đọc báo cáo, không kiểm luồng ngoài hai danh sách.
+1. **Dựa vào bộ kiểm của Dum-E, soát bằng mắt** (kit 1.12, anh chốt 16/12/2026: Vision chạy lại script riêng sau Dum-E là kiểm hai lần cùng một thứ):
+   - Đọc `out/tom-tat.md` của lượt `--day-du` trong báo cáo dựng: đủ ca của mọi dòng NT, mọi ca Đạt, giờ chạy sau lần sửa file HTML cuối. Thiếu ca, có ca Lệch hay lượt chạy cũ hơn file thì Trả lại, không tự chạy bù.
+   - Mở file HTML (trình duyệt của phiên hoặc ảnh `chup_man.py`), đi bằng mắt luồng chính trong phạm vi và soát điều script không bắt được: vị trí và nhãn hành động chính, câu chữ, bố cục, cảm giác dùng thật. Đối chiếu ảnh trong báo cáo với hợp đồng.
+   - Chỉ chạy lại ca của dòng NT em nghi (ảnh và kết luận không khớp, ca viết sai ý hợp đồng): `python3 <kit>/kit/kiem_chay.py <thư mục kiểm> --ho-so <hồ sơ> --chi <script>`. Không viết bộ kiểm riêng của Vision, không chạy lại cả bộ.
 2. Đối chiếu từng dòng NT với hợp đồng, với phần A đã chốt, với effective truth (AC đã ship) và quyết định mới nhất trong sổ. Lỗi đã gặp ở dự án công ty: đặt sai vị trí một nút hành động, trái định hướng sản phẩm và AC đã ship; vì vậy luôn kiểm vị trí và nhãn của hành động chính.
 3. Ghi biên bản `<tên file html>_nghiem-thu.md` cạnh file HTML:
 

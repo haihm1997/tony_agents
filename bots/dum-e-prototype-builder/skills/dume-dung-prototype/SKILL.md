@@ -25,7 +25,8 @@ Hợp đồng của dự án có design system hay token (`prototype.design_syst
 - **Script dựng không ghi đè** (kit 1.10, retro 16/12: chạy lại script dựng từ nền cũ đè mất bản đang dở): script vá hay dựng lại ghi ra tên tạm, so khác biệt rồi mới đổi tên; hoặc tự chép bản hiện tại thành `_truoc_<giờ>` trước khi ghi.
 - Script Python của việc chạy bằng `python3 <script>` (không thêm `-I`: mất PyYAML của máy).
 - Đổi hướng bỏ một kịch bản kiểm thì gỡ nó khỏi lệnh chạy trọn bộ (`final.sh` hay tương đương) ngay lúc đổi.
-- Phần lặp giữa các bản (điểm trắng, cuộn tới phần tử, bật trạng thái) gom vào một file trợ giúp dùng chung của việc, không chép vào từng script.
+- Phần lặp giữa các bản (điểm trắng, cuộn tới phần tử, bật trạng thái, đặt trước trạng thái lần đầu của người dùng) gom vào một file trợ giúp dùng chung của việc, không chép vào từng script.
+- Bản kế tiếp của cùng nguyên mẫu (kit 1.12): chép tiếp script dựng và bộ kiểm còn dùng, không chép bản HTML gốc của các bản cũ (`vNN_goc.html`), file gỡ lỗi, log `out_*`. Ca kiểm gắn nhãn theo `dume-tu-nghiem-thu` để `kiem_chay.py` chọn được.
 
 ## Bước 3: kiểm tĩnh
 

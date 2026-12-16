@@ -798,7 +798,7 @@ class TestCaiDatDot4(CoRepoGia):
         self.assertTrue((home / ".agents/skills/friday-quet-tin/nguon.yaml").is_file())
         self.assertTrue((home / ".agents/skills/ban-giao-bot/SKILL.md").is_file())
         doc = lambda f: json.loads(f.read_text(encoding="utf-8"))["model"]  # noqa: E731
-        self.assertEqual(doc(self.tam / "du-an-gia-dum-e-prototype-builder/.claude/settings.json"), "sonnet")
+        self.assertEqual(doc(self.tam / "du-an-gia-dum-e-prototype-builder/.claude/settings.json"), "opus")
         self.assertEqual(doc(self.tam / "du-an-gia-pepper-potts/.claude/settings.json"), "opus")
         self.assertEqual(doc(self.tam / "du-an-gia-jarvis/.claude/settings.json"), "opus")  # retro 07/12/2026: Jarvis lên Opus
         kit_tony = self.tam / "kit-tony"
@@ -2312,7 +2312,6 @@ class TestKit111NhipKiem(unittest.TestCase):
     """Kit 1.11 (anh chốt 16/12/2026): nhịp kiểm treo mỗi giờ + hẹn một lần 25 phút sau mỗi phiếu, đều có precheck."""
 
     def test_phien_ban(self):
-        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.11")
         self.assertIn("## 1.11", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
 
     def test_nhip_moi_gio_co_precheck(self):
@@ -2339,6 +2338,97 @@ class TestKit111NhipKiem(unittest.TestCase):
         skill = (GOC / "bots/jarvis/skills/jarvis-dieu-phoi/SKILL.md").read_text(encoding="utf-8")
         self.assertNotIn("{ISO+10}", skill)
         self.assertNotIn("Kiểm treo 15 phút", skill)
+
+
+kiem_chay = nap("kiem_chay", GOC / "kit/kiem_chay.py")
+
+
+class TestKit112DumE(unittest.TestCase):
+    """Kit 1.12 (anh chốt 16/12/2026): Dum-E lên Opus, giữ phiên theo nguyên mẫu, kiểm hai tầng chạy song song."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+        self.proto = self.tam / "proto"
+        self.kiem = self.proto / "viec-a" / "kiem"
+        self.kiem.mkdir(parents=True)
+        (self.tam / "p0").mkdir()
+        self.hs = self.tam / "hs.yaml"
+        self.hs.write_text(f"du_an: x\nten_hien_thi: X\nthu_muc:\n  phase0: {(self.tam / 'p0').as_posix()}\n"
+                           f"prototype:\n  thu_muc: {self.proto.as_posix()}\n", encoding="utf-8")
+
+    def ca(self, ten: str, nhan: str | None, than: str = "print('xong')"):
+        dau = f"# kiem: {nhan}\n" if nhan is not None else ""
+        (self.kiem / ten).write_text(f"{dau}import sys\n{than}\n", encoding="utf-8")
+
+    def test_phien_ban(self):
+        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.12")
+        self.assertIn("## 1.12", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
+
+    def test_dum_e_opus_nguong_opus(self):
+        self.assertEqual(cai_dat.MODEL_MAC_DINH["dum_e"], "opus")
+        self.assertEqual(cai_dat.nguong_phien({"du_an": "x"}, "dum_e"), (600, 800))
+        self.assertIn("dum_e: opus", (GOC / "profiles/_mau/ho-so-du-an.yaml").read_text(encoding="utf-8"))
+
+    def test_doc_nhan_va_chon_theo_vung(self):
+        self.ca("smoke.py", "tang=smoke; nhan=chung; co=1366,1440")
+        self.ca("nt_a.py", "tang=vung; nhan=tao-tenant")
+        self.ca("nt_b.py", "tang=vung; nhan=trang-tenant,huong-dan; co=1440")
+        self.ca("hq.py", "tang=day-du; nhan=hoi-quy; co=1366,1440")
+        self.ca("lib.py", None)
+        ca, khong = kiem_chay.tim_ca(self.kiem)
+        self.assertEqual([f.name for f in khong], ["lib.py"])
+        ten = lambda ds: sorted(c.file.name for c in ds)
+        self.assertEqual(ten(kiem_chay.chon(ca, {"huong-dan"}, False, set())), ["nt_b.py", "smoke.py"])
+        self.assertEqual(len(kiem_chay.chon(ca, set(), True, set())), 4)
+        self.assertEqual(ten(kiem_chay.chon(ca, set(), False, {"hq.py"})), ["hq.py"])
+        smoke = next(c for c in ca if c.file.name == "smoke.py")
+        self.assertEqual(kiem_chay.co_chay(smoke, [], False), [1366])        # vòng dựng: một cỡ
+        self.assertEqual(kiem_chay.co_chay(smoke, [], True), [1366, 1440])   # vòng cuối: mọi cỡ
+        self.assertEqual(kiem_chay.co_chay(smoke, [375], True), [375])
+
+    def test_chay_song_song_ghi_tom_tat(self):
+        self.ca("smoke.py", "tang=smoke; co=1440", "print('co', sys.argv[1]); print('ĐẠT 3/3')")
+        self.ca("nt_b.py", "tang=vung; nhan=huong-dan", "print('LỆCH ca 2: nút không phản hồi')")
+        self.ca("nt_c.py", "tang=vung; nhan=khac", "raise SystemExit(3)")
+        rc, ra = im_lang(kiem_chay.main, [str(self.kiem), "--ho-so", str(self.hs), "--nhan", "huong-dan"])
+        self.assertEqual(rc, 1)
+        self.assertIn("1/2 lượt đạt", ra)
+        self.assertIn("LỆCH nt_b.py @1440", ra)
+        self.assertNotIn("nt_c.py", ra)                                       # ngoài vùng chạm: không chạy
+        self.assertIn("co 1440", (self.kiem / "out" / "smoke_1440.txt").read_text(encoding="utf-8"))
+        self.assertIn("| nt_b.py | vung | 1440 | Lệch", (self.kiem / "out" / "tom-tat.md").read_text(encoding="utf-8"))
+        rc, _ = im_lang(kiem_chay.main, [str(self.kiem), "--ho-so", str(self.hs), "--chi", "smoke.py"])
+        self.assertEqual(rc, 0)
+
+    def test_het_gio_va_ma_thoat(self):
+        self.ca("cham.py", "tang=smoke", "import time; time.sleep(5)")
+        rc, ra = im_lang(kiem_chay.main, [str(self.kiem), "--ho-so", str(self.hs), "--day-du", "--het-gio", "1"])
+        self.assertEqual(rc, 1)
+        self.assertIn("hết giờ", (self.kiem / "out" / "cham_1440.txt").read_text(encoding="utf-8"))
+
+    def test_chan_thu_muc_ngoai_du_an_va_thieu_che_do(self):
+        ngoai = self.tam / "ngoai"
+        ngoai.mkdir()
+        rc, ra = im_lang(kiem_chay.main, [str(ngoai), "--ho-so", str(self.hs), "--day-du"])
+        self.assertEqual(rc, 2)
+        self.assertIn("ngoài folder dự án", ra)
+        rc, _ = im_lang(kiem_chay.main, [str(self.kiem), "--ho-so", str(self.hs)])
+        self.assertEqual(rc, 2)
+
+    def test_kiem_chay_ngoai_sandbox_va_hook(self):
+        p = (cai_dat.KIT / "kit" / "kiem_chay.py").as_posix()
+        self.assertIn(f"python3 {p} *", cai_dat.lenh_ngoai_sandbox())
+        self.assertTrue(hook_quyen.danh_gia(f"python3 {hook_quyen.KIT_GOC}/kit/kiem_chay.py /x/kiem --ho-so h --day-du"))
+
+    def test_skill_va_luat_noi_ve_nguyen_mau(self):
+        doc_ = lambda r: (GOC / r).read_text(encoding="utf-8")
+        self.assertIn("prototype:", doc_("bots/dum-e-prototype-builder/skills/dume-hop-dong-dung/mau-hop-dong-dung.md"))
+        self.assertIn("cùng `prototype:`", doc_("bots/vision/skills/vision-giao-prototype/SKILL.md"))
+        self.assertIn("kiem_chay.py", doc_("bots/dum-e-prototype-builder/skills/dume-tu-nghiem-thu/SKILL.md"))
+        self.assertIn("--day-du", doc_("bots/vision/skills/vision-giao-prototype/SKILL.md"))
+        self.assertIn("TRANG-THAI-LUU.md", doc_("bots/dum-e-prototype-builder/CLAUDE.md"))
+        self.assertIn("cùng một nguyên mẫu", doc_("guidelines/luat-chung.md"))
 
 
 def time_now() -> float:

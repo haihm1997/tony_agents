@@ -234,7 +234,7 @@ Cổng qua đợt 3 (bản thiết kế v0.6): story Jira và test case qua rubr
 
 | Bot | Làm gì | Skill | Model (anh chốt 03/12/2026) |
 |---|---|---|---|
-| Dum-E · Prototype builder | Nhận hợp đồng dựng của Vision, dựng HTML chạy được bằng ui-ux-pro-max với dữ liệu giả, tự mở trình duyệt kiểm, ghi báo cáo dựng. Vision nghiệm thu, anh duyệt | `dume-hop-dong-dung`, `dume-dung-prototype`, `dume-tu-nghiem-thu` | Sonnet |
+| Dum-E · Prototype builder | Nhận hợp đồng dựng của Vision, dựng HTML chạy được bằng ui-ux-pro-max với dữ liệu giả, tự mở trình duyệt kiểm, ghi báo cáo dựng. Vision nghiệm thu, anh duyệt | `dume-hop-dong-dung`, `dume-dung-prototype`, `dume-tu-nghiem-thu` | Opus (từ kit 1.12; trước là Sonnet) |
 | Friday | Quét Techmeme, Hacker News, This Week in Startups, Product Hunt; Pinterest cho UX; bản tin có link nguồn; report tuần mỗi thứ Sáu để anh tự đẩy lên NotebookLM | `friday-quet-tin`, `friday-ban-tin-tuan`, `friday-tim-tuong-tu` | Gemini qua Antigravity CLI (`agy`); dự phòng Sonnet |
 | Pepper Potts | Chuẩn bị họp BO; tổng hợp yêu cầu và pain point, lời BO nguyên văn, tách triệu chứng và nguyên nhân gốc; gửi Vision | `pepper-chuan-bi-hop`, `pepper-tong-hop-yeu-cau` | Opus |
 | Jarvis | Nhận việc từ anh, chọn bot theo bảng định tuyến, giao phiếu, theo dõi, chỉ gọi anh ở cổng | `jarvis-nhan-viec`, `jarvis-dieu-phoi` | Sonnet |

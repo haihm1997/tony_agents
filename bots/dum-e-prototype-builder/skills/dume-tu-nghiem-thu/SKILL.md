@@ -12,10 +12,20 @@ Luật chung 9: không tin báo cáo, nghiệm thu bằng bằng chứng. Bướ
 Thứ tự ưu tiên công cụ:
 
 1. Trình duyệt trong Orca (Design Mode) hoặc trình duyệt của phiên.
-2. Lệnh chụp màn chung của kit (kit 1.9; Chromium tự gọi trong sandbox macOS lỗi Mach port và làm Claude Code hỏi anh): `python3 <kit>/kit/chup_man.py <file.html> --ra <thư mục việc>/anh/<file>_<trang-thai>.png --rong 1440 --rong 375 [--bam "<bộ chọn>"]`. Một lệnh riêng, đường dẫn tuyệt đối. Không tự viết script Playwright; lệnh thiếu gì thì ghi đề xuất cho Tony.
-3. Không có công cụ nào: ghi "chưa tự chạy được" ở đầu báo cáo, trạng thái phiếu `can-anh`. Không báo đạt khi chưa chạy.
+2. Lệnh chụp màn chung của kit (kit 1.9; Chromium tự gọi trong sandbox macOS lỗi Mach port và làm Claude Code hỏi anh): `python3 <kit>/kit/chup_man.py <file.html> --ra <thư mục việc>/anh/<file>_<trang-thai>.png --rong 1440 --rong 375 [--bam "<bộ chọn>"]`. Một lệnh riêng, đường dẫn tuyệt đối.
+3. Bộ kiểm tự động của việc (script Playwright trong `kiem/`): **luôn chạy qua** `python3 <kit>/kit/kiem_chay.py <thư mục kiểm> --ho-so <hồ sơ> ...` (kit 1.12), không gọi `python3 ntNN.py` từng file, không viết `final.sh`/`runall.sh` chạy lần lượt. Lệnh chạy song song, chạy ngoài sandbox không hỏi anh, ghi log ra `out/` và chỉ in tóm tắt.
+4. Không có công cụ nào: ghi "chưa tự chạy được" ở đầu báo cáo, trạng thái phiếu `can-anh`. Không báo đạt khi chưa chạy.
 
-Kiểm theo phạm vi của hợp đồng, không chạy lại cả dự án (anh chốt 07/12/2026):
+Kiểm theo phạm vi của hợp đồng, không chạy lại cả dự án (anh chốt 07/12/2026). **Hai tầng** (kit 1.12; đợt v29–v31 bộ hồi quy 354 ca × 2 cỡ chạy ở mọi vòng, chiếm ~60% thời gian):
+
+| Tầng | Khi nào | Lệnh | Cỡ màn |
+|---|---|---|---|
+| Vòng dựng | Mỗi lần sửa xong, kể cả vòng sửa theo biên bản | `kiem_chay.py ... --nhan <vùng chạm>`: ca `smoke` + ca `vung` có nhãn trùng các luồng ở "Luồng trong phạm vi" và "Luồng bị ảnh hưởng" | một cỡ (cỡ đầu trong nhãn, mặc định 1440) |
+| Vòng cuối | Một lần, ngay trước khi gửi phiếu `xong` cho Vision | `kiem_chay.py ... --day-du` | mọi cỡ trong nhãn |
+
+Vòng sửa chỉ đổi câu chữ hay CSS một chỗ: tầng vòng dựng với nhãn của màn đó là đủ, rồi vòng cuối. Ca Lệch thì sửa và chạy lại đúng ca đó bằng `--chi <script>`, không chạy lại cả lượt. Bộ kiểm cũ lệch chỉ vì bố cục mới (không phải lỗi chức năng): sửa helper dùng chung một chỗ hoặc hạ ca đó xuống `tang=day-du` kèm ghi chú trong báo cáo, không viết bộ mới cho từng bản.
+
+Viết ca kiểm mới: dòng nhãn trong 15 dòng đầu, ví dụ `# kiem: tang=vung; nhan=trang-tenant,huong-dan; co=1366,1440`. Nhãn là tên luồng hay màn theo `FEATURE-MAP.md` (chữ thường, gạch nối). Mỗi việc giữ 3–6 ca `smoke` (mở được, đổi màn, giữ người đăng nhập và tenant, 0 lỗi JS, 0 request ngoài). Script nhận cỡ màn ở tham số đầu, in `LỆCH ...` cho ca hỏng. Script cũ còn dùng thì thêm dòng nhãn; script gỡ lỗi (`dbg*.py`) không gắn nhãn.
 
 1. **Mỗi luồng ở "Luồng trong phạm vi": đi hết từ Bắt đầu tới Kết thúc** bằng thao tác thật (bấm, nhập), không mở thẳng màn giữa. Kẹt ở bước nào thì luồng đó là Lệch.
 2. **Mọi nút và liên kết trên luồng phải dẫn tới đâu đó**: tới màn kế, đổi trạng thái, hoặc hiện nhãn "Chưa làm ở lát này". Nút bấm không có phản hồi là lỗi.
@@ -41,7 +51,7 @@ viec: <viec>
 hop_dong: <đường dẫn>
 vong: <n>
 cong_cu: <ui-ux-pro-max | HTML thuần | Figma>
-tu_chay: <trình duyệt Orca | Playwright | chưa>
+tu_chay: <kiem_chay.py | trình duyệt Orca | chưa>
 ---
 # Báo cáo dựng: <tên file>
 
@@ -53,7 +63,7 @@ Tóm tắt 3 dòng: đạt bao nhiêu NT, còn gì lệch, cần Vision quyết 
 ## Đối chiếu hợp đồng
 | NT | Kết luận | Bằng chứng (ảnh) | Ghi chú |
 ## Giả định em tự đặt (chờ Vision xác nhận)
-## Kết quả kiem_html.py
+## Kết quả kiểm (bảng `out/tom-tat.md` của lượt `--day-du`, dán nguyên; kèm kết quả kiem_html.py)
 ## Đã sửa so với vòng trước (vòng 2 trở đi)
 ```
 

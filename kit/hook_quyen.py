@@ -53,8 +53,9 @@ TACH = {";", "&&", "||", "|", "&", "\n", "|&"}
 # 1.9: $(date ...) chỉ in giờ, vô hại; thay bằng chữ trước khi xét
 RE_DATE = re.compile(r"\$\(\s*date(?:\s+[^()`$;|&<>\\]*)?\)")
 KIT_GOC = Path(__file__).resolve().parent.parent
-# script của kit cần chạy ngoài sandbox: lệnh bọc Orca, mở phiên (gọi Orca bên trong), chụp màn (Chromium lỗi Mach port)
-SCRIPT_KIT = {(KIT_GOC / "kit" / t).as_posix() for t in ("orca_gui.py", "mo_phien.py", "chup_man.py")}
+# script của kit cần chạy ngoài sandbox: lệnh bọc Orca, mở phiên (gọi Orca bên trong), chụp màn và chạy bộ kiểm
+# prototype (Chromium lỗi Mach port; kiem_chay.py tự chặn thư mục ngoài folder dự án, kit 1.12)
+SCRIPT_KIT = {(KIT_GOC / "kit" / t).as_posix() for t in ("orca_gui.py", "mo_phien.py", "chup_man.py", "kiem_chay.py")}
 LENH_BOC = (KIT_GOC / "kit" / "orca_gui.py").as_posix()
 PYTHON = {"python3", "python", "py"}
 
@@ -67,7 +68,7 @@ def la_orca(tu: str, bien: set[str]) -> bool:
 
 
 def la_lenh_boc(n: list[str], j: int, cwd: str = "") -> bool:
-    """`python3 <kit>/kit/orca_gui.py|mo_phien.py|chup_man.py ...` của chính bộ kit này (1.9), kể cả đường dẫn
+    """`python3 <kit>/kit/orca_gui.py|mo_phien.py|chup_man.py|kiem_chay.py ...` của chính bộ kit này (1.9), kể cả đường dẫn
     tương đối sau `cd <repo kit>` (Jarvis hay chạy `cd <kit> && python3 kit/mo_phien.py ...`)."""
     if j + 1 >= len(n) or n[j].rsplit("/", 1)[-1] not in PYTHON:
         return False
