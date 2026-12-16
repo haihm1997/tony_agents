@@ -13,6 +13,17 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.10.1 — 16/12/2026
+
+Bản vá hai lỗi anh gặp khi cài 1.10 trên máy công ty (Windows), bot Tony báo 16/12/2026.
+
+- `kit/cai_dat.py`: bước cài gọi hàm `ghi` vốn chỉ có ở bước kiểm, nên hồ sơ bật push cho Vision (`quyen_vision.push`) hay Jarvis (`quyen_jarvis.push`) dừng với `NameError`. Nay nhắc remote SSH qua kế hoạch cài (mục cảnh báo, kèm lệnh `git remote set-url`); remote HTTPS thì ghi một dòng kiểm.
+- `kit/orca_bot.py`: Orca trên Windows lưu cấu hình bot (chế độ quyền, Look around) ở `%APPDATA%/orca/profiles/local-default/profile-state.db` (SQLite), không ở `~/.orca/bots/*/bot.json`, nên kit báo nhầm "Jarvis chưa Approve for me" và không thấy Look around đã tắt. Nay đọc `profile-state.db` trước (tự tìm ở AppData trên Windows, Application Support trên macOS, `~/.config` trên Linux; mở chỉ đọc, Orca đang khoá file thì đọc bản chép), rồi mới tới `bot.json`. Không đọc được thì báo "không xác định" và nhắc anh tự kiểm, không báo sai. Cờ mới `--profile-db <file>` để chỉ thẳng file.
+
+- **Hồ sơ:** không đổi.
+- **Mở chat mới:** không.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` (Windows: `py`), rồi `kit/orca_bot.py --ho-so <hồ sơ>` để kiểm lại: không còn nhắc Approve for me và Look around sai.
+
 ## 1.10 — 16/12/2026
 
 Retro kit 1.9 trên hai máy (Mac 10–16/12, Windows 04–15/12), 14 vấn đề V1–V14, anh chốt 16/12/2026 (thread "Nâng kit lên 1.10 theo retro 1.9"). Bản tổng hợp: `retro/2026-12-16_retro-kit-1.9_van-de-va-de-xuat_v0.1.md`.

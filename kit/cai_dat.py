@@ -950,9 +950,14 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
         for kho in khos:
             url = remote_origin(kho)
             https = url_https(url)
-            ghi(f"{ai} push {kho.name}: remote HTTPS", (not https) if url else None,
-                (f"remote đang là SSH ({url}); đổi: git -C {kho.as_posix()} remote set-url origin {https}"
-                 if https else url or "không đọc được remote origin"))
+            # kit 1.10.1: bước cài không có hàm ghi của bước kiểm (NameError ở 1.10); nhắc qua kế hoạch cài
+            if https:
+                kh.canh_bao.append(f"{ai} push {kho.name}: remote đang là SSH ({url}); đổi: "
+                                   f"git -C {kho.as_posix()} remote set-url origin {https}")
+            elif url:
+                kh.buoc.append(f"kiểm       {ai} push {kho.name}: remote HTTPS ({url})")
+            else:
+                kh.canh_bao.append(f"{ai} push {kho.name}: không đọc được remote origin của {kho.as_posix()}")
 
     if bot_bat(hs, "tony"):
         tm = thu_muc_bot(hs, "tony")

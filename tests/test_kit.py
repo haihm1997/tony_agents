@@ -11,6 +11,7 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -2191,8 +2192,121 @@ class TestKit110Retro19(unittest.TestCase):
         self.assertIn("lệch", kiem_noi_phien.kiem_gio(f.read_text(encoding="utf-8"), dung + 3600))
 
     def test_phien_ban_110(self):
-        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.10")
         self.assertIn("## 1.10", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
+
+
+class TestKit1101(unittest.TestCase):
+    """Kit 1.10.1: hai lỗi cài trên máy Windows (16/12/2026)."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+
+    def test_phien_ban(self):
+        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.10.1")
+        self.assertIn("## 1.10.1", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
+        self.assertGreater(phien_ban.so("1.10.1"), phien_ban.so("1.10"))
+
+    # ---- lỗi 1: bước cài gọi ghi (chỉ có ở bước kiểm) khi hồ sơ bật push cho Vision/Jarvis
+    def test_cai_khi_bat_push_vision_va_jarvis(self):
+        p0, repo, home = self.tam / "phase0", self.tam / "prism", self.tam / "home"
+        for d in (p0, repo):
+            d.mkdir()
+        subprocess.run(["git", "init", "-q", repo.as_posix()], check=True)
+        subprocess.run(["git", "-C", repo.as_posix(), "remote", "add", "origin", "git" + "@host.vn:a/prism.git"],
+                       check=True)
+        kho_jv = p0 / "kho-jarvis"
+        kho_jv.mkdir()
+        subprocess.run(["git", "init", "-q", kho_jv.as_posix()], check=True)
+        subprocess.run(["git", "-C", kho_jv.as_posix(), "remote", "add", "origin", "https://github.com/a/j.git"],
+                       check=True)
+        hs = self.tam / "ho-so" / "du-an-gia.yaml"
+        hs.parent.mkdir()
+        hs.write_text(
+            "du_an: du-an-gia\nten_hien_thi: Dự án giả\nco_prism: false\n"
+            f"thu_muc:\n  phase0: '{p0.as_posix()}'\n  repo_prism: '{repo.as_posix()}'\n"
+            "bot_bat:\n  vision: true\n  jarvis: true\n  karen: true\n"
+            "quyen_vision:\n  push: [repo_prism]\nquyen_jarvis:\n  push: [kho-jarvis]\n", encoding="utf-8")
+        rc, ra = im_lang(cai_dat.main, ["cai", "--ho-so", str(hs), "--home", str(home)])
+        self.assertEqual(rc, 0, ra)
+        self.assertIn("remote set-url origin https://host.vn/a/prism.git", ra)   # SSH → nhắc đổi
+        self.assertIn("remote HTTPS (https://github.com/a/j.git)", ra)
+
+    # ---- lỗi 2: Orca trên Windows lưu cấu hình bot trong profile-state.db
+    def tao_db(self, home: Path, bang_sql: str, dong: list[tuple]) -> Path:
+        db = home / "AppData" / "Roaming" / "orca" / "profiles" / "local-default" / "profile-state.db"
+        db.parent.mkdir(parents=True)
+        cn = sqlite3.connect(db)
+        cn.execute(bang_sql)
+        so_cot = bang_sql.count(",") + 1
+        cn.executemany(f"INSERT INTO t VALUES ({','.join('?' * so_cot)})", dong)
+        cn.commit()
+        cn.close()
+        return db
+
+    def test_tim_profile_db_windows(self):
+        home = self.tam / "home"
+        db = self.tao_db(home, "CREATE TABLE t (k TEXT, v TEXT)", [])
+        self.assertIn(db, orca_bot.tim_profile_db(home))
+
+    def test_doc_db_kieu_khoa_gia_tri(self):
+        home = self.tam / "home"
+        bots = {"bots": [{"id": "b1", "name": "Jarvis", "permissionMode": "auto", "lookAround": {"on": True}},
+                         {"id": "b2", "name": "Pepper Potts", "permissionMode": "ask", "lookAround": {"on": False}}]}
+        db = self.tao_db(home, "CREATE TABLE t (k TEXT, v TEXT)", [("ui", "{}"), ("bots", json.dumps(bots))])
+        hs = {"quyen": {"auto_mode": ["jarvis"], "tat_look_around": ["pepper_potts", "jarvis"]}}
+        cj = orca_bot.doc_cau_hinh_bot(None, "Jarvis", home)
+        self.assertIsNone(orca_bot.kiem_che_do_quyen(hs, "jarvis", None, cj))
+        self.assertIn("Look around đang bật", orca_bot.kiem_look_around(hs, "jarvis", None, cj))
+        cp = orca_bot.doc_cau_hinh_bot(None, "Pepper Potts", dbs=[db])
+        self.assertIsNone(orca_bot.kiem_look_around(hs, "pepper_potts", None, cp))
+
+    def test_doc_db_kieu_cot_va_json_long_nhau(self):
+        home = self.tam / "home"
+        self.tao_db(home, "CREATE TABLE t (id TEXT, name TEXT, config TEXT)",
+                    [("b1", "Jarvis", json.dumps({"permission_mode": "auto", "look_around": {"enabled": False}}))])
+        cj = orca_bot.doc_cau_hinh_bot(None, "jarvis", home)
+        self.assertEqual(orca_bot.lay_che_do(cj), "auto")
+        self.assertIs(orca_bot.lay_look_around(cj), False)
+
+    def test_db_uu_tien_hon_bot_json(self):
+        home, nha = self.tam / "home", self.tam / "bots" / "jarvis"
+        nha.mkdir(parents=True)
+        (nha / "bot.json").write_text(json.dumps({"name": "Jarvis", "permissionMode": "ask"}), encoding="utf-8")
+        self.tao_db(home, "CREATE TABLE t (k TEXT, v TEXT)",
+                    [("bots", json.dumps({"jarvis": {"permissionMode": "auto"}}))])
+        self.assertEqual(orca_bot.lay_che_do(orca_bot.doc_cau_hinh_bot(nha, "Jarvis", home)), "auto")
+        # không có db: dùng bot.json
+        self.assertEqual(orca_bot.lay_che_do(orca_bot.doc_cau_hinh_bot(nha, "Jarvis", self.tam / "khac")), "ask")
+
+    def test_khong_doc_duoc_thi_bao_khong_xac_dinh(self):
+        home = self.tam / "home"
+        db = home / "AppData" / "Roaming" / "orca" / "profiles" / "local-default" / "profile-state.db"
+        db.parent.mkdir(parents=True)
+        db.write_bytes(b"khong phai sqlite")
+        hs = {"quyen": {"auto_mode": ["jarvis"], "tat_look_around": ["jarvis"]}}
+        cj = orca_bot.doc_cau_hinh_bot(None, "Jarvis", home)
+        self.assertIsNone(cj)
+        self.assertIn("không xác định", orca_bot.kiem_che_do_quyen(hs, "jarvis", None, cj))
+        self.assertIn("không xác định", orca_bot.kiem_look_around(hs, "jarvis", None, cj))
+        self.assertNotIn("đang để quyền", orca_bot.kiem_che_do_quyen(hs, "jarvis", None, cj))
+
+    def test_orca_bot_main_doc_db(self):
+        p0, home, bots = self.tam / "phase0", self.tam / "home", self.tam / "orca-bots"
+        p0.mkdir()
+        hs = self.tam / "du-an-gia.yaml"
+        hs.write_text("du_an: du-an-gia\nten_hien_thi: Dự án giả\nco_prism: false\n"
+                      f"thu_muc:\n  phase0: '{p0.as_posix()}'\nbot_bat:\n  jarvis: true\norca_bot: [jarvis]\n",
+                      encoding="utf-8")
+        nha = bots / "jarvis"
+        nha.mkdir(parents=True)
+        (nha / "bot.json").write_text(json.dumps({"id": "jarvis", "name": "Jarvis"}), encoding="utf-8")
+        db = self.tao_db(self.tam / "x", "CREATE TABLE t (k TEXT, v TEXT)",
+                         [("bots", json.dumps([{"name": "Jarvis", "permissionMode": "auto"}]))])
+        rc, ra = im_lang(orca_bot.main, ["--ho-so", str(hs), "--thu-muc-bots", str(bots), "--home", str(home),
+                                         "--profile-db", str(db)])
+        self.assertEqual(rc, 0, ra)
+        self.assertNotIn("Approve for me", ra)
 
 
 def time_now() -> float:
