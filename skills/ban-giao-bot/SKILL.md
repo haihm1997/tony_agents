@@ -110,7 +110,7 @@ Chưa nối kênh thì chỉ báo trong phiên Orca; Orca tự báo lên máy v�
 
 - Phiếu là nguồn chính thức của lượt bàn giao; tin nhắn chỉ là chuông báo.
 - **Phiếu trả về người giao việc gốc** (kit 1.9, retro 08–10/12: MVP đứng 20 phút ba lần vì Dum-E `reply` về Jarvis, Vision không được đánh thức). Phiếu giao ghi `tra_cho: <tên pane hay bot:<tên> --chat <id>>` của người giao việc gốc. Bot nhận trả bằng `orca orchestration send --type handoff --to <tra_cho>`; chỉ dùng `reply` khi người gửi tin chính là `tra_cho`. Jarvis mở phiên hay chuyển phiếu thay Vision thì ghi `tra_cho: Vision`.
-- Không xoá phiếu, không sửa phiếu đã gửi. Sai thì gửi phiếu mới, front matter `thay_cho: NN`.
+- Không xoá (trừ luật 25), không sửa phiếu đã gửi. Sai thì gửi phiếu mới, front matter `thay_cho: NN`.
 - **Nhận phiếu `bo_sung_cho`** (câu trả lời hay yêu cầu tới sau khi đã làm theo phiếu trước): trước khi sửa, chạy bước kiểm ảnh hưởng: liệt kê mọi chỗ đã làm chạm điểm mới (tìm chuỗi mọi chỗ nhắc cùng nội dung, không chỉ chỗ đã nêu), ghi danh sách vào phiếu trả, sửa đúng các chỗ đó. Không làm lại từ đầu; không bỏ qua chỗ ngoài danh sách đã nêu.
 - Nhận lô câu trả lời chưa đủ nhóm (`nhom_da_tra` < N): chỉ làm phần không bị nhóm còn thiếu chặn.
 - Phiếu không chứa khoá, token, mật khẩu, dữ liệu cá nhân thật.

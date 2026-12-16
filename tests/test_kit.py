@@ -15,8 +15,10 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
+from datetime import date, datetime
 from pathlib import Path
 
 GOC = Path(__file__).resolve().parent.parent
@@ -2444,7 +2446,6 @@ class TestKit113BanDoAnhHuong(unittest.TestCase):
         return kiem_hop_dong.kiem(*kiem_hop_dong.doc(p))
 
     def test_phien_ban(self):
-        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.13")
         self.assertIn("## 1.13", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
 
     def test_bang_hop_le(self):
@@ -2485,3 +2486,142 @@ class TestKit113BanDoAnhHuong(unittest.TestCase):
 def time_now() -> float:
     import time
     return time.time()
+
+
+don_rac = nap("don_rac", GOC / "kit/don_rac.py")
+
+
+class TestKit114DonRac(unittest.TestCase):
+    """Kit 1.14 (anh chốt 16/12/2026): dọn ảnh, log, phiếu 7 ngày sau khi việc đóng, chỉ chuyển vào thùng rác."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+        self.p0 = self.tam / "p0"
+        self.bg = self.p0 / "_ban-giao"
+        self.proto = self.tam / "proto"
+        self.bai_hoc = self.tam / "x-bai-hoc"
+        for d in (self.bg, self.proto, self.bai_hoc / "so-tuan"):
+            d.mkdir(parents=True)
+        (self.p0 / "anh-goc.png").write_bytes(b"png")            # Phase 0: không bao giờ đụng
+        self.hs = self.tam / "hs.yaml"
+        self.viet_ho_so(self.proto)
+        self.cu = time.time() - 40 * 86400
+
+    def viet_ho_so(self, proto: Path):
+        self.hs.write_text(f"du_an: x\nten_hien_thi: X\nthu_muc:\n  phase0: {self.p0.as_posix()}\n"
+                           f"prototype:\n  thu_muc: {proto.as_posix()}\n", encoding="utf-8")
+
+    def ghi(self, p: Path, noi: str = "x", cu: bool = True):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(noi, encoding="utf-8")
+        if cu:
+            os.utime(p, (self.cu, self.cu))
+        return p
+
+    def so_tuan(self):
+        y, w, _ = date.today().isocalendar()
+        self.ghi(self.bai_hoc / "so-tuan" / f"{y}-W{w:02d}.md", cu=False)
+
+    def viec_dong(self):
+        v = self.bg / "2026-11-20-dang-nhap"
+        self.ghi(v / "TRANG-THAI.md", "| Giai đoạn | ket-thuc |\n")
+        self.ghi(v / "NHAT-KY-BAN-GIAO.md")
+        self.ghi(v / "01-vision-den-bot-prism.md", "---\nphieu: 01\ntu: vision\nden: bot-prism\nloai: import\n---\n")
+        self.ghi(v / "02-vision-den-dum-e.md", "---\nviec: 2026-11-20-dang-nhap\nprototype: dn\ntu: vision\nden: dum-e\n---\n")
+        self.ghi(v / "kiem" / "validate-lan-1.txt")
+        self.ghi(v / "anh" / "man-1440.png")
+        return v
+
+    def test_phien_ban(self):
+        self.assertIn("## 1.14", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
+        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.14")
+
+    def test_cho_so_tuan_roi_moi_don(self):
+        self.viec_dong()
+        rc, ra = im_lang(don_rac.main, ["--ho-so", str(self.hs)])
+        self.assertEqual(rc, 0)
+        self.assertIn("0 việc", ra)
+        self.assertIn("chờ sổ tuần", ra)
+        rc, ra = im_lang(don_rac.main, ["--ho-so", str(self.hs), "--khong-cho-so-tuan"])
+        self.assertIn("1 việc, 3 file", ra)
+
+    def test_chay_thu_khong_chuyen_gi(self):
+        v = self.viec_dong()
+        self.so_tuan()
+        rc, ra = im_lang(don_rac.main, ["--ho-so", str(self.hs)])
+        self.assertIn("CHẠY THỬ", ra)
+        self.assertIn("1 việc, 3 file", ra)                                # phiếu 01, kiem/*.txt, ảnh
+        self.assertTrue((v / "anh" / "man-1440.png").exists())
+
+    def test_that_chuyen_vao_thung_va_khoi_phuc(self):
+        v = self.viec_dong()
+        self.so_tuan()
+        rc, ra = im_lang(don_rac.main, ["--ho-so", str(self.hs), "--that"])
+        self.assertEqual(rc, 0)
+        hom_nay = datetime.now().strftime("%Y-%m-%d")
+        thung = self.bg / "_thung-rac" / hom_nay / v.name
+        self.assertTrue((thung / "anh" / "man-1440.png").exists())
+        self.assertTrue((thung / "01-vision-den-bot-prism.md").exists())
+        self.assertFalse((v / "anh").exists())                             # thư mục rỗng được gỡ
+        for giu in ("TRANG-THAI.md", "NHAT-KY-BAN-GIAO.md", "02-vision-den-dum-e.md"):   # hợp đồng dựng giữ
+            self.assertTrue((v / giu).exists(), giu)
+        self.assertIn(v.name, (self.bg / "_thung-rac" / "NHAT-KY-DON.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.p0 / "anh-goc.png").exists())
+        self.assertIn("Thùng rác anh xoá tay", ra)
+        rc, _ = im_lang(don_rac.main, ["--ho-so", str(self.hs), "--khoi-phuc", hom_nay])
+        self.assertTrue((v / "anh" / "man-1440.png").exists())
+
+    def test_viec_mo_hay_moi_dong_khong_don(self):
+        mo = self.bg / "2026-11-01-mo"
+        self.ghi(mo / "TRANG-THAI.md", "| Giai đoạn | validate |\n")
+        self.ghi(mo / "anh" / "a.png")
+        moi = self.bg / "2026-12-14-moi"
+        self.ghi(moi / "TRANG-THAI.md", "| Giai đoạn | ket-thuc |\n", cu=False)
+        self.ghi(moi / "anh" / "a.png", cu=False)
+        self.so_tuan()
+        rc, ra = im_lang(don_rac.main, ["--ho-so", str(self.hs), "--ngay", "7"])
+        self.assertIn("0 việc", ra)
+        self.assertIn("Im 40 ngày mà chưa có dấu đóng", ra)
+
+    def test_ban_cu_cua_nguyen_mau_va_file_git(self):
+        self.so_tuan()
+        for viec in ("2026-11-20-dn-v1", "2026-12-01-dn-v2"):
+            self.ghi(self.bg / viec / "hop-dong.md", f"---\nviec: {viec}\nprototype: dn\ntu: vision\nden: dum-e\n---\n")
+        cu = self.proto / "2026-11-20-dn-v1"
+        self.ghi(cu / "dn_v1.html")
+        self.ghi(cu / "dn_v1_goc.html")
+        self.ghi(cu / "dn_v1.html_truoc_1030")
+        self.ghi(cu / "kiem" / "nt_a.py")
+        self.ghi(cu / "kiem" / "out" / "nt_a_1440.txt")
+        self.ghi(cu / "kiem" / "out" / "tom-tat.md")
+        self.ghi(cu / "anh" / "s.png")
+        moi = self.proto / "2026-12-01-dn-v2"
+        self.ghi(moi / "anh" / "s.png")
+        du, _, _ = don_rac.quet(cai_dat.doc_ho_so(self.hs), 7)
+        rac = {p.relative_to(self.proto).as_posix() for v in du for p in v.rac}
+        self.assertEqual(rac, {"2026-11-20-dn-v1/dn_v1_goc.html", "2026-11-20-dn-v1/dn_v1.html_truoc_1030",
+                               "2026-11-20-dn-v1/kiem/out/nt_a_1440.txt", "2026-11-20-dn-v1/anh/s.png"})
+        # file git đang theo dõi thì giữ
+        g = ["git", "-C", str(cu), "-c", "user.email=a@example.com", "-c", "user.name=a"]
+        subprocess.run(["git", "init", "-q", str(cu)], check=True)
+        subprocess.run(g + ["add", "anh/s.png"], check=True)
+        subprocess.run(g + ["commit", "-qm", "x"], check=True)
+        du, _, _ = don_rac.quet(cai_dat.doc_ho_so(self.hs), 7)
+        rac = {p.name for v in du for p in v.rac}
+        self.assertNotIn("s.png", rac)
+
+    def test_goc_chua_vung_cam_thi_bo_qua(self):
+        self.viet_ho_so(self.tam)                                          # prototype trỏ lên thư mục chứa Phase 0
+        self.so_tuan()
+        self.viec_dong()
+        rc, ra = im_lang(don_rac.main, ["--ho-so", str(self.hs)])
+        self.assertIn(f"bỏ qua {self.tam.resolve()}", ra)
+
+    def test_luat_va_skill_karen(self):
+        doc_ = lambda r: (GOC / r).read_text(encoding="utf-8")
+        self.assertIn("don_rac.py", doc_("guidelines/luat-chung.md"))
+        self.assertIn("25.", doc_("guidelines/luat-chung.md"))
+        self.assertIn("don_rac.py", doc_("bots/karen-giu-so/skills/karen-so-tuan/SKILL.md"))
+        self.assertIn("trừ luật 25", doc_("skills/ban-giao-bot/SKILL.md"))
+        self.assertIn("don_rac:", doc_("profiles/_mau/ho-so-du-an.yaml"))

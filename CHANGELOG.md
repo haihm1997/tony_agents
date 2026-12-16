@@ -13,6 +13,21 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.14 — 16/12/2026
+
+Dọn rác của phiên bot (anh chốt 16/12/2026, thread "Dọn rác phiên làm việc của bot"). Kit cấm xoá file (luật chung 7) nên ảnh chụp, log kiểm, phiếu truyền đạt giữa các bot và bản gốc của prototype cứ tích lại. Các file này chỉ dùng trong phiên: sau khi việc đóng không bot nào đọc lại (sổ tuần đọc sổ sự kiện, retro đọc sổ tuần và bài học).
+
+- `kit/don_rac.py` (mới): mặc định chạy thử, chỉ liệt kê; `--that` chuyển rác vào `<gốc>/_thung-rac/<ngày>/` và ghi `_thung-rac/NHAT-KY-DON.md`; `--khoi-phuc <ngày>` trả lại. Không xoá hẳn: anh tự xoá thùng rác bằng tay.
+- Quét thư mục bàn giao, thư mục prototype và `viec/` của Jarvis, mỗi thư mục con `<YYYY-MM-DD>-...` là một việc. Việc đóng khi `TRANG-THAI.md` ở giai đoạn `ket-thuc`, có phiếu `loai: ket-thuc`, `KE-HOACH.md` có dòng "đóng lúc", hay đã có bản mới hơn cùng trường `prototype:`. Dọn khi file mới nhất của việc cũ hơn 7 ngày (hồ sơ `don_rac.ngay`) và sổ tuần của tuần đó đã ra.
+- Rác: `anh/`, `out/`, `kiem/` (trừ `tom-tat.md` và script), ảnh, `*.log`, `out_*`, `*_goc.html`, `*_truoc_*`, phiếu `NN-<từ>-den-<đến>.md` (trừ hợp đồng dựng). Giữ: `TRANG-THAI`, nhật ký bàn giao, `KE-HOACH`, hợp đồng, báo cáo dựng, biên bản nghiệm thu, prototype HTML, script, file git đang theo dõi. Không quét Phase 0, repo PRISM, repo kit, thư mục bài học. Việc im quá 30 ngày mà chưa đóng thì chỉ liệt kê.
+- Luật chung 25 (mới) và ngoại lệ ở luật 7, `ban-giao-bot` mục 7: rác của phiên chỉ dọn qua `don_rac.py`, bot không tự xoá; điều cần giữ lâu ghi vào đầu ra, không chỉ nằm trong phiếu hay ảnh.
+- `karen-so-tuan` bước 5: Karen tự dọn sau sổ tuần thứ Sáu, không hỏi anh, thêm "dọn n file, MB" vào tin báo; không thêm automation nào.
+- Hồ sơ mẫu thêm `don_rac.ngay: 7`; bản cắt hồ sơ của Karen có khối `don_rac`.
+
+- **Hồ sơ:** thêm trường `don_rac.ngay` (mặc định 7, không ghi cũng được).
+- **Mở chat mới:** Karen (skill `karen-so-tuan` đổi) và mọi bot (luật chung 25), dùng `kit/mo_phien.py`.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` (Windows: `py`). Muốn xem trước lần dọn đầu: `python3 kit/don_rac.py --ho-so <hồ sơ>` (chỉ liệt kê). Automation "Karen sổ tuần đội bot" đã tạo thì không cần sửa: Karen đọc bước dọn trong skill.
+
 ## 1.13 — 16/12/2026
 
 Bản đồ ảnh hưởng trong hợp đồng dựng (anh chốt 16/12/2026, thread "Tăng tốc Dum-E dựng prototype"): Vision báo trước màn nào bị ảnh hưởng và ảnh hưởng kiểu gì, để Dum-E không mất công sửa bộ kiểm sau khi dựng xong. Ví dụ v31: panel mở sẵn làm thanh giỏ thu thành nút, bộ kiểm v28 lệch, Dum-E chạy xong mới biết rồi gỡ.

@@ -197,6 +197,10 @@ bao_cao_tuan:
   muc_tieu: []                              # mục tiêu để chấm tiến độ, mỗi dòng một chuỗi
   ngay: "thứ Sáu, sau job tóm tắt 10:00"
 
+# Dọn rác của phiên (kit 1.14, luật chung 25): Karen chạy kit/don_rac.py sau sổ tuần thứ Sáu
+don_rac:
+  ngay: 7                                   # ảnh chụp, log kiểm, phiếu thành rác bao nhiêu ngày sau khi việc đóng
+
 # Prototype (Dum-E · Prototype builder, đợt 4)
 prototype:
   duong: html                               # html | figma | tat (dự án không dựng prototype, ví dụ Simplus)
