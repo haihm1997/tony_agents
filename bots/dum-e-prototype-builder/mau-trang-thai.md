@@ -18,6 +18,8 @@ Cập nhật lúc: <giờ> · ở cổng hoặc bước: <tên>
 
 ## Hợp đồng đang dựng
 
+Chỉ giữ dòng còn mở. Dòng đạt hay dừng chuyển sang `TRANG-THAI-LUU.md` (kit 1.12).
+
 | Việc | Hợp đồng (đường dẫn) | Vòng | File HTML mới nhất | Báo cáo dựng | Trạng thái (đang dựng / chờ Vision nghiệm thu / trả lại / đạt / dừng) |
 |---|---|---|---|---|---|
 
@@ -26,4 +28,4 @@ Cập nhật lúc: <giờ> · ở cổng hoặc bước: <tên>
 | Trường | Giá trị |
 |---|---|
 | Skill dựng có trên máy | <ui-ux-pro-max có / không> |
-| Cách tự kiểm | <trình duyệt Orca / Playwright / mở tay> |
+| Cách tự kiểm | <kiem_chay.py / chup_man.py / trình duyệt Orca / mở tay> |

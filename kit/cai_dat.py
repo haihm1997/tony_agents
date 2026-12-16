@@ -129,8 +129,8 @@ MODEL_MAC_DINH = {
     "foreign_minister": "sonnet",
     "karen": "sonnet",
     "happy_hogan": "claude-fable-5-2",
-    # đợt 4: anh chốt 03/12/2026
-    "dum_e": "sonnet",
+    # đợt 4: anh chốt 03/12/2026 Sonnet; kit 1.12 (anh chốt 16/12/2026): Opus, giữ ngữ cảnh dài tốt hơn, ít nối phiên
+    "dum_e": "opus",
     "pepper_potts": "opus",
     "jarvis": "opus",                 # retro 07/12/2026: anh đổi Sonnet lên Opus (cửa chính anh làm việc)
     "tony": "claude-fable-5-2",
@@ -384,7 +384,8 @@ def lenh_ngoai_sandbox() -> list[str]:
     # (`"${ORCA_CLI_COMMAND:-orca}" bot item list`): trong sandbox không gọi được Orca, chạy lại ngoài sandbox thì hỏi
     ds += ['"${ORCA_CLI_COMMAND:-orca}" *', "${ORCA_CLI_COMMAND:-orca} *", '"$ORCA_CLI_COMMAND" *']
     # kit 1.9: lệnh bọc mọi lần gọi Orca; lệnh chụp màn chung (Chromium lỗi Mach port trong sandbox macOS)
-    for ten in ("orca_gui.py", "chup_man.py"):
+    # kit 1.12: lệnh chạy bộ kiểm prototype (cùng lý do Chromium; tự chặn thư mục ngoài folder dự án)
+    for ten in ("orca_gui.py", "chup_man.py", "kiem_chay.py"):
         p = (KIT / "kit" / ten).as_posix()
         ds += [f"python3 {p} *", f"python {p} *", f"py {p} *"]
     return ds

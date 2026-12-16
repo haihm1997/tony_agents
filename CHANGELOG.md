@@ -13,6 +13,22 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.12 — 16/12/2026
+
+Tăng tốc Dum-E dựng prototype (anh chốt "làm đủ gói" 16/12/2026, thread "Tăng tốc Dum-E dựng prototype"). Số đo đợt v29–v31 trên máy cá nhân: mỗi vòng dựng 45–60 phút, khoảng 10 phút nối phiên, 15 phút dựng, 35–40 phút kiểm. Bản phân tích: `retro/2026-12-16_dum-e-cham-va-tang-toc_v0.1.md`.
+
+- Dum-E lên **Opus** (`MODEL_MAC_DINH`, hồ sơ mẫu); ngưỡng phiên theo mức Opus của kit: 600k khi nhận việc mới, chậm nhất 800k. Sonnet chạm 300k ở gần như mọi việc vì file nguyên mẫu 1,2 MB và log kiểm dài.
+- **Giữ phiên theo nguyên mẫu**: hợp đồng dựng thêm trường `prototype:` (tên nguyên mẫu không ngày, không `_vN`). Cùng tên là cùng việc, Dum-E giữ phiên dù Vision mở thư mục việc mới (v29 → v30 → v31 từng phải nối phiên 3 lần). Luật chung 18, CLAUDE.md Dum-E, `vision-giao-prototype`.
+- `kit/kiem_chay.py` (mới, T2): chạy bộ kiểm Playwright của việc song song (mặc định 4 script cùng lúc), có hết giờ mỗi script, log từng ca ra `out/`, chỉ in tóm tắt và ghi `out/tom-tat.md`. Chạy ngoài sandbox bằng một rule như `chup_man.py` (lệnh cài và hook quyền), tự từ chối thư mục ngoài folder dự án của hồ sơ.
+- **Kiểm hai tầng** (T1): mỗi script có dòng nhãn `# kiem: tang=smoke|vung|day-du; nhan=...; co=...`. Vòng dựng chạy ca `smoke` + ca `vung` có nhãn trùng vùng chạm, ở một cỡ; vòng cuối trước khi trả Vision chạy `--day-du` mọi cỡ. Ca lệch thì chạy lại đúng ca đó (`--chi`). Bộ cũ lệch vì bố cục mới thì sửa helper hay hạ xuống `day-du`, không viết bộ mới cho từng bản. `dume-tu-nghiem-thu`, `dume-dung-prototype`.
+- **Ngữ cảnh gọn** (T4): Dum-E chỉ đọc tóm tắt kiểm, mở log ca Lệch bằng `grep`/`tail`, không đọc cả file HTML; bảng "Hợp đồng đang dựng" trong `TRANG-THAI.md` chỉ giữ dòng còn mở, dòng xong chuyển `TRANG-THAI-LUU.md`.
+- **Vision nghiệm thu dựa vào bộ kiểm của Dum-E** (T5): đọc `out/tom-tat.md` của lượt `--day-du` (thiếu ca, có Lệch hay chạy trước lần sửa cuối thì Trả lại), soát bằng mắt luồng chính, vị trí và nhãn hành động chính, câu chữ; chỉ chạy lại ca của dòng NT nghi ngờ bằng `kiem_chay.py --chi`. Không viết bộ kiểm riêng của Vision.
+- Để sau (T3): thư mục nguồn bền cho mỗi nguyên mẫu và bộ kiểm dùng chung giữa các bản.
+
+- **Hồ sơ:** không đổi trường. Hồ sơ đang ghi `model.dum_e: sonnet` thì sửa thành `opus`.
+- **Mở chat mới:** Dum-E (đổi model, CLAUDE.md, skill) và Vision (skill `vision-giao-prototype`, luật chung 18), dùng `kit/mo_phien.py`.
+- **Anh làm tay:** sửa `model.dum_e: opus` trong hồ sơ dự án; sửa `"model": "opus"` trong `<thư mục Dum-E>/.claude/settings.json` (lệnh cài không ghi đè file đã có, `cai_dat.py --kiem` sẽ nhắc); chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` (Windows: `py`). Việc đang dở (bộ kiểm v31) không cần sửa ngay: Dum-E gắn nhãn cho các script còn dùng ở việc kế tiếp.
+
 ## 1.11 — 16/12/2026
 
 Giãn nhịp kiểm treo của Jarvis (anh chốt 16/12/2026): không chạy định kỳ dày khi không còn việc.

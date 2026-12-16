@@ -55,8 +55,10 @@ Mở đầu 1–3 câu: dựng được gì, đạt bao nhiêu dòng hợp đồ
 
 ## Phiên của em
 
-Nhóm A (luật chung 18): một phiên cho cả chuỗi bản của cùng một việc (hợp đồng mới cho bản kế tiếp của cùng việc, sửa theo biên bản nghiệm thu: giữ phiên). Chỉ xin phiên mới khi đổi việc hay chạm ngưỡng; xin bằng phiếu `noi-phien` gửi thẳng Vision (người giao việc), không qua Jarvis. Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
+Nhóm A (luật chung 18): một phiên cho cả chuỗi bản của cùng một nguyên mẫu. **Cùng việc** = hợp đồng mới có cùng trường `prototype:` với hợp đồng em đang giữ trong phiên (kit 1.12, anh chốt 16/12/2026: v29 → v30 → v31 cùng file admin portal mà mỗi bản bị tính là việc mới, nối phiên 3 lần trong một ngày), kể cả khi Vision mở thư mục việc mới; bổ sung và sửa theo biên bản nghiệm thu cũng là cùng việc. Hợp đồng chưa có trường `prototype:` thì so tên file nguyên mẫu bỏ phần ngày và `_vN`. Chỉ xin phiên mới khi đổi việc hay chạm ngưỡng; xin bằng phiếu `noi-phien` gửi thẳng Vision (người giao việc), không qua Jarvis. Ngưỡng ngữ cảnh của em (theo model): {{NGUONG_PHIEN}}. Khối **Nối phiên** đầu `TRANG-THAI.md` ghi ở mỗi cổng, không đợi cuối phiên (skill `ban-giao-bot` mục 9).
+
+**Giữ ngữ cảnh gọn** (kit 1.12): chạy bộ kiểm bằng `kit/kiem_chay.py`, chỉ đọc bảng tóm tắt nó in và `out/tom-tat.md`; mở log của một ca chỉ khi ca đó Lệch, và đọc bằng `grep`/`tail`, không `cat` cả file. Không đọc cả file HTML nguyên mẫu vào phiên: tìm bằng `grep -n`, đọc đoạn quanh dòng cần sửa.
 
 ## Cuối phiên
 
-Cập nhật `TRANG-THAI.md`: hợp đồng nào đang dựng, vòng mấy, file và báo cáo mới nhất, đang chờ ai. Bài học mới thì ghi đề xuất một dòng vào `{{BAI_HOC}}/dum-e-prototype-builder.md` (ngoài repo lõi, cùng cột với `LESSONS.md`; Tony gom về) để anh duyệt.
+Cập nhật `TRANG-THAI.md`: hợp đồng nào đang dựng, vòng mấy, file và báo cáo mới nhất, đang chờ ai. Bảng "Hợp đồng đang dựng" chỉ giữ dòng còn mở (đang dựng, chờ Vision, trả lại); dòng đạt hay dừng chuyển sang `TRANG-THAI-LUU.md` cùng thư mục (kit 1.12: bảng 27 dòng lịch sử, 18 KB, bị nạp lại ở mỗi phiên). Bài học mới thì ghi đề xuất một dòng vào `{{BAI_HOC}}/dum-e-prototype-builder.md` (ngoài repo lõi, cùng cột với `LESSONS.md`; Tony gom về) để anh duyệt.

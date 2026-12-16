@@ -1,5 +1,6 @@
 ---
 viec: <YYYY-MM-DD>-<ten-ngan>
+prototype: <ten-nguyen-mau>   # kit 1.12: tên nguyên mẫu không ngày, không _vN (ví dụ admin-portal-gop-day-du); cùng tên = cùng việc, Dum-E giữ phiên
 tu: vision
 den: dum-e
 vong: 1

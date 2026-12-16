@@ -231,7 +231,7 @@ model:
   happy_hogan: claude-fable-5-2             # Giám khảo suy luận mạnh, khác model bot viết
   happy_hogan_du_phong: opus                # dùng khi tài khoản chưa có Fable
   # Đợt 4: anh chốt 03/12/2026
-  dum_e: sonnet                             # dựng UI khối lượng lớn, nhiều vòng sửa
+  dum_e: opus                               # kit 1.12 (anh chốt 16/12/2026): Opus giữ ngữ cảnh dài, ít nối phiên (trước là sonnet)
   pepper_potts: opus                        # tách triệu chứng và nguyên nhân gốc, giữ nguyên văn: đầu vào của cả chuỗi
   jarvis: opus                              # retro 07/12/2026: cửa chính anh làm việc, cần phán đoán (trước là sonnet)
   tony: claude-fable-5-2                    # sửa luật và skill của cả đội: anh chọn Fable như Giám khảo
