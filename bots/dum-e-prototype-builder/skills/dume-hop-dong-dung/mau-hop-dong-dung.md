@@ -28,12 +28,16 @@ Mỗi luồng phải đi hết được từ đầu tới cuối trên prototype
 |---|---|---|---|
 | L1 | <màn đầu> | <màn 1 · bấm X → màn 2 · ...> | <màn cuối, trạng thái> |
 
-## Luồng bị ảnh hưởng
+## Bản đồ ảnh hưởng
 
-Luồng đã có ở lát trước mà lát này đụng tới, lấy từ `FEATURE-MAP.md` của dự án. Chỉ kiểm lại các luồng này, không chạy lại cả dự án. Không có thì ghi "không có".
+Kit 1.13 (anh chốt 16/12/2026). Màn và thành phần dùng chung (thanh giỏ, panel, menu, đầu trang...) đã có ở lát trước mà lát này đụng tới, Vision tra từ `FEATURE-MAP.md` (cột Các màn và Thành phần dùng chung). Không tính màn trong Phạm vi. Không có thì ghi "không có".
 
-| Luồng | File prototype | Vì sao bị ảnh hưởng |
-|---|---|---|
+- **Nhãn** viết thường gạch nối, trùng nhãn ca kiểm (`# kiem: ... nhan=`), để Dum-E đưa thẳng vào `kiem_chay.py --nhan`.
+- **Loại** chỉ một trong hai: `đổi kỳ vọng` (bố cục, câu chữ hay luật ở đó đổi có chủ đích: Dum-E cập nhật ca kiểm cũ của màn đó **trước khi dựng**) hoặc `giữ nguyên` (phải chạy lại, lệch là lỗi của prototype).
+- **Đổi gì**: bắt buộc với `đổi kỳ vọng`, ghi cái nhìn thấy được (ví dụ "dưới 1440 px thanh giỏ thu thành nút").
+
+| Nhãn màn hay thành phần | Loại | Đổi gì (đổi kỳ vọng) hay vì sao phải kiểm lại (giữ nguyên) | Luồng liên quan |
+|---|---|---|---|
 
 ## Mỗi màn
 

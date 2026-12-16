@@ -1356,7 +1356,7 @@ class TestRetroLan1(unittest.TestCase):
         p.write_text((DL / "dum-e/hop-dong-dat.md").read_text(encoding="utf-8").replace("Không có.", ""),
                      encoding="utf-8")
         loi, _ = kiem_hop_dong.kiem(*kiem_hop_dong.doc(p))
-        self.assertTrue(any("Luồng bị ảnh hưởng trống" in x for x in loi), loi)
+        self.assertTrue(any("Bản đồ ảnh hưởng trống" in x for x in loi), loi)
 
     def test_mo_phien(self):
         hs = {"du_an": "du-an-gia", "ten_hien_thi": "Giả", "thu_muc": {"phase0": "/tmp/p0"},
@@ -2362,7 +2362,6 @@ class TestKit112DumE(unittest.TestCase):
         (self.kiem / ten).write_text(f"{dau}import sys\n{than}\n", encoding="utf-8")
 
     def test_phien_ban(self):
-        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.12")
         self.assertIn("## 1.12", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
 
     def test_dum_e_opus_nguong_opus(self):
@@ -2429,6 +2428,58 @@ class TestKit112DumE(unittest.TestCase):
         self.assertIn("--day-du", doc_("bots/vision/skills/vision-giao-prototype/SKILL.md"))
         self.assertIn("TRANG-THAI-LUU.md", doc_("bots/dum-e-prototype-builder/CLAUDE.md"))
         self.assertIn("cùng một nguyên mẫu", doc_("guidelines/luat-chung.md"))
+
+
+class TestKit113BanDoAnhHuong(unittest.TestCase):
+    """Kit 1.13 (anh chốt 16/12/2026): Vision ghi bản đồ ảnh hưởng vào hợp đồng, Dum-E cập nhật ca kiểm trước khi dựng."""
+
+    def setUp(self):
+        self.tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tam)
+        self.goc = (DL / "dum-e/hop-dong-dat.md").read_text(encoding="utf-8")
+
+    def kiem(self, bang: str):
+        p = self.tam / "hd.md"
+        p.write_text(self.goc.replace("## Bản đồ ảnh hưởng\n\nKhông có.", "## Bản đồ ảnh hưởng\n\n" + bang), encoding="utf-8")
+        return kiem_hop_dong.kiem(*kiem_hop_dong.doc(p))
+
+    def test_phien_ban(self):
+        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.13")
+        self.assertIn("## 1.13", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
+
+    def test_bang_hop_le(self):
+        loi, cb = self.kiem("| Nhãn | Loại | Đổi gì | Luồng |\n|---|---|---|---|\n"
+                            "| trang-tenant | đổi kỳ vọng | dưới 1440 px thanh giỏ thu thành nút | L1 |\n"
+                            "| tao-tenant | giữ nguyên | dùng chung thanh giỏ | L2 |\n")
+        self.assertEqual(loi, [])
+        self.assertEqual(cb, [])
+
+    def test_loai_sai_va_thieu_doi_gi(self):
+        loi, cb = self.kiem("| Nhãn | Loại | Đổi gì | Luồng |\n|---|---|---|---|\n"
+                            "| trang-tenant | đổi kỳ vọng |  | L1 |\n"
+                            "| Trang Tạo | có thể | x | L2 |\n")
+        noi = " | ".join(loi)
+        self.assertIn("đổi kỳ vọng thì ghi đổi gì", noi)
+        self.assertIn("cột Loại phải là", noi)
+        self.assertTrue(any("viết thường gạch nối" in x for x in cb), cb)
+
+    def test_muc_cu_van_nhan_kem_canh_bao(self):
+        p = self.tam / "cu.md"
+        p.write_text(self.goc.replace("## Bản đồ ảnh hưởng", "## Luồng bị ảnh hưởng"), encoding="utf-8")
+        loi, cb = kiem_hop_dong.kiem(*kiem_hop_dong.doc(p))
+        self.assertEqual(loi, [])
+        self.assertTrue(any("mục cũ" in x for x in cb), cb)
+
+    def test_mau_va_skill(self):
+        doc_ = lambda r: (GOC / r).read_text(encoding="utf-8")
+        mau = doc_("bots/dum-e-prototype-builder/skills/dume-hop-dong-dung/mau-hop-dong-dung.md")
+        self.assertIn("## Bản đồ ảnh hưởng", mau)
+        self.assertNotIn("## Luồng bị ảnh hưởng", mau)
+        self.assertIn("Bước 1b", doc_("bots/dum-e-prototype-builder/skills/dume-hop-dong-dung/SKILL.md"))
+        vision = doc_("bots/vision/skills/vision-giao-prototype/SKILL.md")
+        self.assertIn("Thành phần dùng chung", vision)
+        self.assertIn("đổi kỳ vọng", vision)
+        self.assertIn("Ảnh hưởng em thấy thêm", doc_("bots/dum-e-prototype-builder/skills/dume-tu-nghiem-thu/SKILL.md"))
 
 
 def time_now() -> float:

@@ -13,6 +13,20 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.13 — 16/12/2026
+
+Bản đồ ảnh hưởng trong hợp đồng dựng (anh chốt 16/12/2026, thread "Tăng tốc Dum-E dựng prototype"): Vision báo trước màn nào bị ảnh hưởng và ảnh hưởng kiểu gì, để Dum-E không mất công sửa bộ kiểm sau khi dựng xong. Ví dụ v31: panel mở sẵn làm thanh giỏ thu thành nút, bộ kiểm v28 lệch, Dum-E chạy xong mới biết rồi gỡ.
+
+- Mẫu hợp đồng: mục "Luồng bị ảnh hưởng" thay bằng **"Bản đồ ảnh hưởng"**: mỗi dòng một màn hay thành phần dùng chung (nhãn viết thường gạch nối, trùng nhãn ca kiểm), Loại `đổi kỳ vọng` (ghi đổi gì nhìn thấy được) hoặc `giữ nguyên` (lệch là lỗi).
+- `kiem_hop_dong.py`: LỖI khi bảng trống mà không ghi "không có", Loại khác hai giá trị trên, dòng `đổi kỳ vọng` thiếu "đổi gì"; CẢNH BÁO khi nhãn không viết thường gạch nối, hay hợp đồng còn mục cũ (vẫn nhận, coi mọi dòng là giữ nguyên).
+- `vision-giao-prototype`: cách tra bản đồ (chung trường hay quy tắc, cùng thành phần dùng chung, màn dẫn tới hay mở từ màn trong Phạm vi); `FEATURE-MAP.md` thêm cột **Thành phần dùng chung**, cột Các màn ghi nhãn; nghiệm thu đối chiếu bảng bản đồ trong báo cáo dựng và bổ sung FEATURE-MAP từ mục "Ảnh hưởng em thấy thêm".
+- `dume-hop-dong-dung` bước 1b (trước khi dựng): khớp nhãn với ca kiểm (`kiem_chay.py --liet-ke`), cập nhật kỳ vọng ca của dòng `đổi kỳ vọng`, viết ca ngắn cho nhãn chưa có ca, màn bị đụng mà bản đồ thiếu thì hỏi Vision hoặc ghi vào báo cáo.
+- `dume-tu-nghiem-thu`: vòng dựng chạy `--nhan` gồm màn trong Phạm vi và mọi nhãn của bản đồ; báo cáo dựng thêm bảng "Bản đồ ảnh hưởng" và mục "Ảnh hưởng em thấy thêm". Ca smoke và lượt `--day-du` vòng cuối giữ làm lưới an toàn cho chỗ Vision đọc tài liệu không thấy (ví dụ hàm JS dùng chung).
+
+- **Hồ sơ:** không đổi.
+- **Mở chat mới:** Vision và Dum-E (skill đổi), dùng `kit/mo_phien.py`.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` (Windows: `py`). FEATURE-MAP.md hiện có không cần sửa ngay: Vision bổ sung cột Thành phần dùng chung dần khi viết hợp đồng mới.
+
 ## 1.12 — 16/12/2026
 
 Tăng tốc Dum-E dựng prototype (anh chốt "làm đủ gói" 16/12/2026, thread "Tăng tốc Dum-E dựng prototype"). Số đo đợt v29–v31 trên máy cá nhân: mỗi vòng dựng 45–60 phút, khoảng 10 phút nối phiên, 15 phút dựng, 35–40 phút kiểm. Bản phân tích: `retro/2026-12-16_dum-e-cham-va-tang-toc_v0.1.md`.

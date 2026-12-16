@@ -16,7 +16,10 @@ Sau khi anh chốt giải pháp (cổng 1). Mở thư mục việc trong thư m�
 - Mục Mỗi màn, Quy tắc, Câu chữ lấy từ phần A đã chốt và nháp brief, **không thêm điều anh chưa chốt**. Câu chữ chưa duyệt thì để trống mục đó; Dum-E sẽ hiện `[CHƯA CÓ CÂU CHỮ]`.
 - Bố cục chính thức theo thiết kế của PD nếu đã có; ghi link Figma vào Ràng buộc design và ghi rõ "prototype chỉ kiểm chứng luồng".
 - **Luồng trong phạm vi:** luồng của lát này, mỗi luồng đi hết được từ đầu tới cuối. Anh chốt 07/12/2026: quan trọng nhất là chất lượng UI/UX và đi full được một luồng; không dựng màn rời.
-- **Luồng bị ảnh hưởng:** tra `FEATURE-MAP.md` (mục dưới), liệt kê luồng cũ có màn, trường hoặc quy tắc mà lát này đổi. Chỉ các luồng này được kiểm lại; không chạy lại cả dự án.
+- **Bản đồ ảnh hưởng** (kit 1.13, anh chốt 16/12/2026): tra `FEATURE-MAP.md` (mục dưới), liệt kê mọi màn và thành phần dùng chung đã có mà lát này đụng tới, ngoài màn trong Phạm vi. Mỗi dòng một Loại:
+  - `đổi kỳ vọng`: lát này cố ý đổi bố cục, câu chữ hay luật ở đó; ghi rõ đổi gì nhìn thấy được (ví dụ "panel mở sẵn lần đầu nên dưới 1440 px thanh giỏ thu thành nút"). Dum-E sửa ca kiểm cũ trước khi dựng.
+  - `giữ nguyên`: không được đổi, chỉ kiểm lại; lệch là lỗi.
+  Cách tra: (1) màn có chung trường hay quy tắc với lát mới; (2) màn cùng dùng thành phần lát này sửa (cột Thành phần dùng chung); (3) màn mở từ, hay dẫn tới, màn trong Phạm vi. Nhãn viết thường gạch nối, đúng tên màn trong FEATURE-MAP (nhãn ca kiểm của Dum-E dùng cùng tên). Chỉ các dòng này được kiểm lại; không chạy lại cả dự án.
 - Nút trên luồng mà lát này chưa làm: ghi vào Ngoài phạm vi, Dum-E hiện nhãn "Chưa làm ở lát này".
 - **AC là chuẩn:** khi đang có AC hay gói đặc tả đã chốt mà prototype lệch, sửa prototype theo AC.
 - Dữ liệu mẫu dùng chung: dùng đúng persona và ví dụ sẽ dùng ở mục 10–11 của brief, để brief và prototype khớp nhau.
@@ -34,6 +37,7 @@ Gửi Dum-E phiếu loại `dung` theo `ban-giao-bot`. Nhánh `figma` cần anh 
 Khi Dum-E trả phiếu `dung` trạng thái `xong`:
 
 1. **Dựa vào bộ kiểm của Dum-E, soát bằng mắt** (kit 1.12, anh chốt 16/12/2026: Vision chạy lại script riêng sau Dum-E là kiểm hai lần cùng một thứ):
+   - Đối chiếu bảng "Bản đồ ảnh hưởng" của báo cáo dựng với hợp đồng: dòng nào cũng có kết luận và ca kiểm.
    - Đọc `out/tom-tat.md` của lượt `--day-du` trong báo cáo dựng: đủ ca của mọi dòng NT, mọi ca Đạt, giờ chạy sau lần sửa file HTML cuối. Thiếu ca, có ca Lệch hay lượt chạy cũ hơn file thì Trả lại, không tự chạy bù.
    - Mở file HTML (trình duyệt của phiên hoặc ảnh `chup_man.py`), đi bằng mắt luồng chính trong phạm vi và soát điều script không bắt được: vị trí và nhãn hành động chính, câu chữ, bố cục, cảm giác dùng thật. Đối chiếu ảnh trong báo cáo với hợp đồng.
    - Chỉ chạy lại ca của dòng NT em nghi (ảnh và kết luận không khớp, ca viết sai ý hợp đồng): `python3 <kit>/kit/kiem_chay.py <thư mục kiểm> --ho-so <hồ sơ> --chi <script>`. Không viết bộ kiểm riêng của Vision, không chạy lại cả bộ.
@@ -62,11 +66,13 @@ Tóm tắt 3 dòng.
 
 `FEATURE-MAP.md` đặt ở thư mục Phase 0 của dự án, Vision giữ. Một bảng, mỗi dòng một luồng:
 
-| Luồng | Tính năng hay PRD | Các màn | Quy tắc, trường chính | File prototype mới nhất | Gói đặc tả |
-|---|---|---|---|---|---|
+| Luồng | Tính năng hay PRD | Các màn (nhãn) | Thành phần dùng chung | Quy tắc, trường chính | File prototype mới nhất | Gói đặc tả |
+|---|---|---|---|---|---|---|
 
 - Thêm hoặc sửa dòng mỗi khi một lát prototype được anh duyệt.
-- Khi viết hợp đồng mới: tìm các dòng có chung màn, trường hoặc quy tắc với lát mới; đó là "Luồng bị ảnh hưởng".
+- Khi viết hợp đồng mới: tìm các dòng có chung màn, trường, quy tắc hoặc thành phần dùng chung với lát mới; các màn đó vào "Bản đồ ảnh hưởng".
+- Cột "Các màn (nhãn)" ghi nhãn viết thường gạch nối (ví dụ `trang-tenant`, `tao-tenant`); cột "Thành phần dùng chung" ghi thanh, panel, menu, hộp thoại mà màn đó dùng chung với màn khác (kit 1.13; FEATURE-MAP cũ thì bổ sung dần khi viết hợp đồng).
+- Báo cáo dựng có mục "Ảnh hưởng em thấy thêm": nghiệm thu xong thì thêm vào FEATURE-MAP để lần sau không sót.
 - Cột "Gói đặc tả" cho biết luồng nào đã có gói chốt, để biết nguyên mẫu nào phải khớp AC của gói nào.
 
 Gửi Karen phiếu `ghi-so` khi nghiệm thu làm lộ ra quyết định hay câu hỏi mở mới.

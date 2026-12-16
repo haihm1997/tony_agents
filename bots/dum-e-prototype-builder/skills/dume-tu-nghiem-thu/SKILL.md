@@ -20,7 +20,7 @@ Kiểm theo phạm vi của hợp đồng, không chạy lại cả dự án (an
 
 | Tầng | Khi nào | Lệnh | Cỡ màn |
 |---|---|---|---|
-| Vòng dựng | Mỗi lần sửa xong, kể cả vòng sửa theo biên bản | `kiem_chay.py ... --nhan <vùng chạm>`: ca `smoke` + ca `vung` có nhãn trùng các luồng ở "Luồng trong phạm vi" và "Luồng bị ảnh hưởng" | một cỡ (cỡ đầu trong nhãn, mặc định 1440) |
+| Vòng dựng | Mỗi lần sửa xong, kể cả vòng sửa theo biên bản | `kiem_chay.py ... --nhan <vùng chạm>`: ca `smoke` + ca `vung` có nhãn trùng màn trong Phạm vi và **mọi nhãn trong Bản đồ ảnh hưởng** (kit 1.13) | một cỡ (cỡ đầu trong nhãn, mặc định 1440) |
 | Vòng cuối | Một lần, ngay trước khi gửi phiếu `xong` cho Vision | `kiem_chay.py ... --day-du` | mọi cỡ trong nhãn |
 
 Vòng sửa chỉ đổi câu chữ hay CSS một chỗ: tầng vòng dựng với nhãn của màn đó là đủ, rồi vòng cuối. Ca Lệch thì sửa và chạy lại đúng ca đó bằng `--chi <script>`, không chạy lại cả lượt. Bộ kiểm cũ lệch chỉ vì bố cục mới (không phải lỗi chức năng): sửa helper dùng chung một chỗ hoặc hạ ca đó xuống `tang=day-du` kèm ghi chú trong báo cáo, không viết bộ mới cho từng bản.
@@ -29,7 +29,7 @@ Viết ca kiểm mới: dòng nhãn trong 15 dòng đầu, ví dụ `# kiem: tan
 
 1. **Mỗi luồng ở "Luồng trong phạm vi": đi hết từ Bắt đầu tới Kết thúc** bằng thao tác thật (bấm, nhập), không mở thẳng màn giữa. Kẹt ở bước nào thì luồng đó là Lệch.
 2. **Mọi nút và liên kết trên luồng phải dẫn tới đâu đó**: tới màn kế, đổi trạng thái, hoặc hiện nhãn "Chưa làm ở lát này". Nút bấm không có phản hồi là lỗi.
-3. **Luồng bị ảnh hưởng**: chỉ đi lại đúng các luồng hợp đồng liệt kê, ghi kết quả từng luồng. Luồng không có trong danh sách thì không chạy lại.
+3. **Bản đồ ảnh hưởng** (kit 1.13): kiểm đúng các màn và thành phần hợp đồng liệt kê, ghi kết quả từng dòng. Dòng `đổi kỳ vọng`: thấy đúng thay đổi ghi ở cột "Đổi gì". Dòng `giữ nguyên`: không đổi gì so với bản trước, lệch là lỗi. Màn không có trong bản đồ thì không chạy lại (trừ ca smoke và lượt `--day-du` vòng cuối, là lưới an toàn cho chỗ Vision đọc tài liệu không thấy).
    **Ca hồi quy chung** (luôn chạy, kit 1.9, retro 08–10/12: lỗi tenant tự đổi người đăng nhập có từ v22, tới v23 mới lộ): đổi qua lại giữa các màn trên luồng, người đăng nhập, vai và tenant đang chọn phải giữ nguyên; một luật có nhiều đường vào thì **bấm thật mọi đường vào và so kết quả** (kit 1.10: luật đúng ở hàng chờ nhưng sai ở trang chi tiết vì chỉ kiểm một đường), không chỉ một.
 4. **Chất lượng UI/UX** là tiêu chí chính: căn lề, khoảng cách, cỡ chữ, trạng thái hover và focus, thông báo lỗi đặt cạnh trường, màn 375 không vỡ. Đối chiếu với checklist của skill `ui-ux-pro-max` khi máy có.
 
@@ -62,6 +62,9 @@ Tóm tắt 3 dòng: đạt bao nhiêu NT, còn gì lệch, cần Vision quyết 
 | Luồng | Trong phạm vi hay bị ảnh hưởng | Kết luận | Ảnh từng bước |
 ## Đối chiếu hợp đồng
 | NT | Kết luận | Bằng chứng (ảnh) | Ghi chú |
+## Bản đồ ảnh hưởng
+| Nhãn | Loại | Kết luận | Ca kiểm |
+## Ảnh hưởng em thấy thêm (ngoài bản đồ, để Vision bổ sung FEATURE-MAP)
 ## Giả định em tự đặt (chờ Vision xác nhận)
 ## Kết quả kiểm (bảng `out/tom-tat.md` của lượt `--day-du`, dán nguyên; kèm kết quả kiem_html.py)
 ## Đã sửa so với vòng trước (vòng 2 trở đi)
