@@ -111,7 +111,7 @@ KHOI_HO_SO_BOT = {
     "bot_prism": ["nguon_chan_ly", "may", "prism", "commit", "story"],
     "foreign_minister": ["nguon_chan_ly", "prism", "commit", "jira", "dor", "giam_khao", "story", "question_pack",
                          "notion"],
-    "karen": ["nguon_chan_ly", "commit", "notion", "so_sach", "story", "bao_cao_tuan"],
+    "karen": ["nguon_chan_ly", "commit", "notion", "so_sach", "story", "bao_cao_tuan", "don_rac"],
     "happy_hogan": ["nguon_chan_ly", "lang_kinh_linh_vuc", "prism", "dor", "giam_khao", "story", "model",
                     "model_co_san"],
     "dum_e": ["prototype"],

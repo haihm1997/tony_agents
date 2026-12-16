@@ -1,6 +1,6 @@
 ---
 name: karen-so-tuan
-description: Karen · Giữ sổ gom sổ sự kiện ở cổng duyệt (su-kien.jsonl, mọi bot ghi theo luật chung 15) thành file sổ tuần của đội bot - tỉ lệ duyệt ngay theo bot, can thiệp theo nhãn lý do, vòng validate, điểm Giám khảo vòng 1, câu hỏi lại, luật đã có mà còn lặp, can thiệp chưa thành bài học. Dùng thứ Sáu sau báo cáo tuần, hoặc khi anh nói "sổ tuần đội bot".
+description: Karen · Giữ sổ gom sổ sự kiện ở cổng duyệt (su-kien.jsonl, mọi bot ghi theo luật chung 15) thành file sổ tuần của đội bot - tỉ lệ duyệt ngay theo bot, can thiệp theo nhãn lý do, vòng validate, điểm Giám khảo vòng 1, câu hỏi lại, luật đã có mà còn lặp, can thiệp chưa thành bài học; xong thì dọn rác của phiên (don_rac.py). Dùng thứ Sáu sau báo cáo tuần, hoặc khi anh nói "sổ tuần đội bot".
 ---
 
 # Sổ tuần đội bot
@@ -29,6 +29,18 @@ Anh sẽ mang file này ra khỏi máy dự án để rà. Đọc cột Câu c�
 
 Một dòng qua kênh trao đổi: tuần mấy, tỉ lệ duyệt ngay, số lần can thiệp (so tuần trước), đường dẫn file. Không dán nội dung file vào kênh.
 
+## Bước 5: dọn rác của phiên (kit 1.14)
+
+Sau khi file tuần đã ghi, chạy:
+
+```
+python3 <bộ kit>/kit/don_rac.py --ho-so <hồ sơ dự án> --that
+```
+
+Lệnh chuyển ảnh chụp, log kiểm và phiếu của các việc đã đóng quá 7 ngày (và đã có sổ tuần) vào `_thung-rac/<ngày>/` của thư mục bàn giao, prototype và `viec/` của Jarvis; luật chung 25. Anh chốt 16/12/2026: em tự dọn, không hỏi anh; anh tự xoá thùng rác bằng tay. Em không xoá hay chuyển file nào bằng tay.
+
+Thêm vào tin báo ở bước 4 đúng một vế: "dọn <n> file, <MB>" (lấy từ dòng đầu lệnh in), và "thùng rác đang <MB>" khi lệnh in dòng Thùng rác. Không có gì để dọn thì không thêm. Lệnh in dòng "Im ... ngày mà chưa có dấu đóng" thì gửi danh sách đó cho Jarvis bằng một phiếu (việc nào cần đóng), không hỏi anh. Dọn nhầm thì `--khoi-phuc <ngày>` trả lại.
+
 ## Nhịp
 
-Thứ Sáu, chạy sau `karen-bao-cao-tuan`. Tạo automation Orca ở trạng thái tắt, bật khi chạy tay đã ổn (CAI-DAT.md mục Sổ tuần đội bot).
+Thứ Sáu, chạy sau `karen-bao-cao-tuan`. Dọn rác (bước 5) đi cùng nhịp này, không có automation riêng. Tạo automation Orca ở trạng thái tắt, bật khi chạy tay đã ổn (CAI-DAT.md mục Sổ tuần đội bot).

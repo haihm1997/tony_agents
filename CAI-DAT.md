@@ -311,7 +311,7 @@ Cổng qua đợt 4 (em đề xuất, theo cách đo của các đợt trước)
 3. Khi bot trình mà anh không duyệt ngay, anh có thể gõ một nhãn ngắn ở cuối câu trả lời: `sai-nguon`, `thieu-buoc`, `sai-pham-vi`, `sai-giong`, `giao-nham`, `loi-cong-cu`. Không gõ thì bot tự đề xuất nhãn, anh sửa nếu sai.
 4. Thứ Sáu, nhắn Karen "sổ tuần đội bot". Automation (tuỳ chọn, tạo ở trạng thái tắt, bật khi chạy tay đã ổn):
    ```
-   orca automations create --name "Karen sổ tuần đội bot" --trigger weekly --time 11:30 --prompt "Làm sổ tuần đội bot theo karen-so-tuan, báo anh một dòng" --provider claude --workspace <thư mục Karen> --disabled
+   orca automations create --name "Karen sổ tuần đội bot" --trigger weekly --time 11:30 --prompt "Làm sổ tuần đội bot theo karen-so-tuan (kể cả bước dọn rác), báo anh một dòng" --provider claude --workspace <thư mục Karen> --disabled
    ```
    Cờ lệnh kiểm lại bằng `orca skills get orca-cli`.
 5. Anh đọc file tuần, ghi nhận xét ở mục "Ghi chú của anh", soát lại không còn dữ liệu thật, rồi gửi về thread rà soát. Tony đọc file bằng `gom_bai_hoc.py --so-tuan <file>` và đề xuất lô sửa.
