@@ -4,9 +4,11 @@
     python kiem_hop_dong.py <hop-dong.md>
 
 LỖI: thiếu front matter (viec, duong); duong không phải html hay figma; thiếu mục bắt buộc; bảng Phạm vi
-không có dòng; Luồng trong phạm vi không có luồng; Luồng bị ảnh hưởng trống mà không ghi "không có"; tên file trong Phạm vi sai dạng YYYY-MM-DD_<ten>_vN.html (nhánh html); không có tiêu chí NT-n;
+không có dòng; Luồng trong phạm vi không có luồng; Bản đồ ảnh hưởng (kit 1.13) trống mà không ghi "không có", hay dòng
+có cột Loại khác "đổi kỳ vọng" / "giữ nguyên"; tên file trong Phạm vi sai dạng YYYY-MM-DD_<ten>_vN.html (nhánh html); không có tiêu chí NT-n;
 còn chỗ giữ chỗ <...>.
-CẢNH BÁO: mục Câu chữ đã duyệt hay Dữ liệu mẫu dùng chung trống; màn không nêu trạng thái lỗi hoặc rỗng.
+CẢNH BÁO: mục Câu chữ đã duyệt hay Dữ liệu mẫu dùng chung trống; màn không nêu trạng thái lỗi hoặc rỗng; hợp đồng
+còn dùng mục cũ "Luồng bị ảnh hưởng" (trước 1.13); nhãn màn không viết thường gạch nối (không khớp nhãn ca kiểm).
 
 Mã thoát 0 khi không có LỖI, 1 khi có LỖI. Script chỉ đọc file.
 """
@@ -21,10 +23,13 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-MUC = ["Mục đích", "Phạm vi", "Luồng trong phạm vi", "Luồng bị ảnh hưởng", "Mỗi màn", "Câu chữ đã duyệt", "Dữ liệu mẫu dùng chung",
+MUC = ["Mục đích", "Phạm vi", "Luồng trong phạm vi", "Bản đồ ảnh hưởng", "Mỗi màn", "Câu chữ đã duyệt", "Dữ liệu mẫu dùng chung",
        "Quy tắc thấy được trên UI", "Ràng buộc design", "Ngoài phạm vi", "Tiêu chí nghiệm thu"]
 RE_TEN_FILE = re.compile(r"^\d{4}-\d{2}-\d{2}_[a-z0-9-]+_v\d+\.html$")
 RE_GIU_CHO = re.compile(r"<[^<>\n]{2,80}>")
+MUC_CU = "Luồng bị ảnh hưởng"          # trước kit 1.13: chỉ tên luồng, không nói đổi kỳ vọng hay giữ nguyên
+LOAI_ANH_HUONG = ("đổi kỳ vọng", "giữ nguyên")
+RE_NHAN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
 def doc(p: Path) -> tuple[dict, str]:
@@ -60,6 +65,10 @@ def kiem(meta: dict, than: str) -> tuple[list[str], list[str]]:
     if duong and duong not in ("html", "figma"):
         loi.append("duong chỉ là html hoặc figma")
     k = khoi(than)
+    if "Bản đồ ảnh hưởng" not in k and MUC_CU in k:
+        canh_bao.append(f"mục cũ \"{MUC_CU}\": kit 1.13 đổi thành \"Bản đồ ảnh hưởng\" (màn hay thành phần, Loại đổi kỳ "
+                        "vọng / giữ nguyên); Dum-E coi mọi dòng là giữ nguyên")
+        k["Bản đồ ảnh hưởng"] = k[MUC_CU]
     thieu = [m for m in MUC if m not in k]
     if thieu:
         loi.append("thiếu mục: " + ", ".join(thieu))
@@ -72,9 +81,20 @@ def kiem(meta: dict, than: str) -> tuple[list[str], list[str]]:
                 loi.append(f"tên file sai dạng YYYY-MM-DD_<ten>_vN.html: {d[2]}")
     if "Luồng trong phạm vi" in k and not [d for d in dong_bang(k["Luồng trong phạm vi"]) if any(d)]:
         loi.append("Luồng trong phạm vi chưa có luồng nào: mỗi prototype phải đi hết được ít nhất một luồng")
-    if "Luồng bị ảnh hưởng" in k and not [d for d in dong_bang(k["Luồng bị ảnh hưởng"]) if any(d)] \
-            and "không có" not in k["Luồng bị ảnh hưởng"].lower():
-        loi.append("Luồng bị ảnh hưởng trống: ghi các luồng từ FEATURE-MAP.md hoặc ghi \"không có\"")
+    ah = k.get("Bản đồ ảnh hưởng")
+    dong_ah = [d for d in dong_bang(ah or "") if any(d)]
+    if ah is not None and not dong_ah and "không có" not in ah.lower():
+        loi.append("Bản đồ ảnh hưởng trống: ghi màn và thành phần dùng chung bị ảnh hưởng (tra FEATURE-MAP.md) hoặc ghi \"không có\"")
+    if ah is not None and "Bản đồ ảnh hưởng" in khoi(than):
+        for d in dong_ah:
+            nhan = d[0].strip("` ").lower() if d else ""
+            loai = d[1].strip().lower() if len(d) > 1 else ""
+            if loai not in LOAI_ANH_HUONG:
+                loi.append(f"Bản đồ ảnh hưởng, dòng '{d[0]}': cột Loại phải là \"đổi kỳ vọng\" hoặc \"giữ nguyên\"")
+            if nhan and not RE_NHAN.match(d[0].strip("` ")):
+                canh_bao.append(f"Bản đồ ảnh hưởng, nhãn '{d[0]}' nên viết thường gạch nối như nhãn ca kiểm (ví dụ trang-tenant)")
+            if loai == "đổi kỳ vọng" and (len(d) < 3 or not d[2]):
+                loi.append(f"Bản đồ ảnh hưởng, dòng '{d[0]}': đổi kỳ vọng thì ghi đổi gì để Dum-E cập nhật ca kiểm trước khi dựng")
     if "Tiêu chí nghiệm thu" in k and not re.search(r"\bNT-\d+\b", k["Tiêu chí nghiệm thu"]):
         loi.append("Tiêu chí nghiệm thu chưa có dòng NT-n")
     giu = sorted(set(RE_GIU_CHO.findall(than)))

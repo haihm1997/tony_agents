@@ -25,7 +25,7 @@ Kiểm chứng luồng đăng nhập hai bước với anh trước khi viết b
 |---|---|---|---|
 | L1 | Đăng nhập | Đăng nhập · nhập số · bấm Tiếp tục | Đăng nhập, trạng thái thành công |
 
-## Luồng bị ảnh hưởng
+## Bản đồ ảnh hưởng
 
 Không có.
 

@@ -16,7 +16,7 @@ Vision viết hợp đồng theo [mau-hop-dong-dung.md](mau-hop-dong-dung.md), l
 | Mục đích: prototype chứng minh điều gì, cho ai xem (anh, leader, BO) | Hỏi |
 | Phạm vi: danh sách màn hoặc luồng, mỗi dòng một file | Hỏi |
 | Luồng trong phạm vi: mỗi luồng có bắt đầu, các bước, kết thúc | Hỏi; không dựng màn rời không thuộc luồng nào |
-| Luồng bị ảnh hưởng: luồng cũ lát này đụng tới, lấy từ `FEATURE-MAP.md` | Ghi "không có" nếu Vision ghi vậy; trống thì hỏi |
+| Bản đồ ảnh hưởng (kit 1.13): màn và thành phần dùng chung lát này đụng tới, mỗi dòng Loại `đổi kỳ vọng` hay `giữ nguyên` | Ghi "không có" nếu Vision ghi vậy; trống thì hỏi. Hợp đồng cũ còn mục "Luồng bị ảnh hưởng": coi mọi dòng là giữ nguyên |
 | Mỗi màn: thành phần, trường, hành động, trạng thái (rỗng, đang tải, lỗi, thành công, không có quyền) | Hỏi phần thiếu, đề xuất trạng thái hay gặp |
 | Câu chữ hiển thị đã duyệt, nguyên văn | Hỏi; không tự viết câu chữ nghiệp vụ |
 | Dữ liệu mẫu dùng chung (persona, ví dụ) | Đề xuất bộ dữ liệu giả, chờ Vision gật |
@@ -30,6 +30,16 @@ Chạy [`scripts/kiem_hop_dong.py`](scripts/kiem_hop_dong.py) trên file hợp �
 **Hai kiểm thêm trước khi dựng** (kit 1.10, mỗi cái đã lặp 2 lần):
 - **Persona probe**: mỗi dòng NT có tên persona; đối chiếu với dữ liệu nền xem persona đó có thấy nút, có quyền thao tác đó không. Lệch thì đưa vào lô hỏi Vision, không vá logic cho khớp hợp đồng.
 - **Quét thuật ngữ**: chạy script quét thuật ngữ của việc (ví dụ `thong_nhat_thuat_ngu.py --dem`) trên bảng nội dung và câu chữ của PRD; chữ trong danh sách cấm còn sót thì gộp vào lô hỏi đầu vòng, không đợi cuối vòng mới phát hiện.
+
+## Bước 1b: chuẩn bị ca kiểm theo bản đồ ảnh hưởng (kit 1.13, trước khi dựng)
+
+Anh chốt 16/12/2026: Vision báo trước màn nào bị ảnh hưởng để Dum-E không mất công sửa bộ kiểm sau khi dựng xong (v31: panel mở sẵn làm thanh giỏ thu thành nút, bộ v28 lệch, chạy xong mới biết).
+
+1. `python3 <kit>/kit/kiem_chay.py <thư mục kiểm> --ho-so <hồ sơ> --liet-ke`: khớp từng nhãn trong Bản đồ ảnh hưởng với ca kiểm có nhãn đó.
+2. Dòng **đổi kỳ vọng**: sửa kỳ vọng của các ca đó theo cột "Đổi gì" (hay đặt trước trạng thái trong helper dùng chung) **trước khi sửa prototype**. Ca chỉ đúng với bố cục cũ thì hạ xuống `tang=day-du` và ghi lý do vào báo cáo.
+3. Dòng **giữ nguyên**: không đụng ca kiểm; sau khi dựng mà lệch thì là lỗi prototype, sửa prototype.
+4. Nhãn chưa có ca kiểm nào: viết một ca `vung` ngắn cho nhãn đó (mở màn, bấm hành động chính, chụp, 0 lỗi JS).
+5. Thấy màn hay thành phần bị đụng mà bản đồ chưa có (ví dụ hàm JS dùng chung): thêm vào lô hỏi Vision nếu chưa dựng; phát hiện khi đang dựng thì cứ kiểm và ghi vào mục "Ảnh hưởng em thấy thêm" của báo cáo dựng.
 
 ## Bước 2: hỏi một lô
 
