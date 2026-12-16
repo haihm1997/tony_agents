@@ -777,6 +777,28 @@ def mo_ta_quyen_vision(hs: dict) -> str:
             "Không force, không xoá nhánh (bị chặn).")
 
 
+PHUT_KIEM_PHIEU = 25   # kit 1.11 (anh chốt 16/12/2026): hẹn một lần kiểm 25 phút sau mỗi phiếu Jarvis giao
+
+
+def lenh_python() -> str:
+    return "py" if sys.platform.startswith("win") else "python3"
+
+
+def lenh_precheck_treo(ho_so: Path | None) -> str:
+    """Lệnh precheck của mọi lần kiểm treo: mã 0 khi có chỗ treo (Orca đánh thức Jarvis), khác 0 thì bỏ lượt, không tốn token."""
+    hs_p = ho_so.resolve().as_posix() if ho_so else "<hồ sơ>"
+    return f"{lenh_python()} {(KIT / 'kit' / 'kiem_treo.py').as_posix()} --ho-so {hs_p}"
+
+
+def lenh_kiem_phieu(ho_so: Path | None) -> str:
+    """Kit 1.11: lệnh Jarvis chạy sau mỗi lần giao phiếu hay mở phiên: hẹn một lần kiểm sau 25 phút, có precheck, nên
+    phiếu đã trả thì lượt đó bỏ qua. Hết việc thì không còn lần kiểm nào; nhịp mỗi giờ chỉ là lưới an toàn."""
+    return (f'{lenh_python()} {(KIT / "kit" / "orca_gui.py").as_posix()} automations create --bot Jarvis '
+            f'--name "Kiểm phiếu <số phiếu>" --once --by "{{ISO+{PHUT_KIEM_PHIEU}}}" '
+            f'--precheck "{lenh_precheck_treo(ho_so)}" '
+            '--prompt "Kiểm treo sau phiếu <đường dẫn phiếu>: gỡ theo jarvis-dieu-phoi mục Nhịp kiểm treo." --json')
+
+
 def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path, bot: str | None = None, home: Path | None = None) -> str:
     noi_dung = mau.read_text(encoding="utf-8")
     # bỏ khối ghi chú của mẫu
@@ -793,6 +815,7 @@ def sinh_tu_mau(mau: Path, hs: dict, ho_so: Path, bot: str | None = None, home: 
         "{{BAN_GIAO}}": thu_muc_ban_giao(hs).as_posix(),
         "{{QUYEN_JARVIS}}": mo_ta_quyen_jarvis(hs),
         "{{QUYEN_VISION}}": mo_ta_quyen_vision(hs),
+        "{{LENH_KIEM_PHIEU}}": lenh_kiem_phieu(ho_so),
         "{{THU_MUC_BOT}}": (thu_muc_lam_viec(hs, bot).as_posix() if bot in BOT else ""),
         "{{NGUONG_PHIEN}}": mo_ta_nguong(hs, bot) if bot in BOT else mo_ta_nguong(hs, "vision"),
         "{{HO_SO_BOT}}": (file_ho_so_bot(home or Path.home(), hs, bot).as_posix() if co_ho_so_bot(bot)

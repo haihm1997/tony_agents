@@ -13,6 +13,18 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.11 — 16/12/2026
+
+Giãn nhịp kiểm treo của Jarvis (anh chốt 16/12/2026): không chạy định kỳ dày khi không còn việc.
+
+- Lưới an toàn đổi từ 15 phút sang mỗi giờ, 8h–22h: `orca_bot.py` in lệnh tạo automation `Kiểm treo mỗi giờ` (`0 8-22 * * *`), vẫn có `--precheck kit/kiem_treo.py`, nên giờ không có việc chỉ chạy một script, không đánh thức Jarvis, không tốn token.
+- Kiểm nhanh theo phiếu: sau mỗi lần giao phiếu hay mở phiên, Jarvis chạy lệnh trong CLAUDE.md (`{{LENH_KIEM_PHIEU}}`) hẹn một lần kiểm 25 phút sau (`--once --by {ISO+25}`) kèm cùng precheck: phiếu đã trả thì lượt bỏ qua. Tối đa 2 lần hẹn cho một phiếu rồi báo anh; hết việc thì không còn lần kiểm nào. Thay lời nhắc 10 phút không có precheck của 1.10 (lần nào cũng đánh thức Jarvis).
+- Vì sao không để Jarvis tự tắt hẳn nhịp kiểm: Orca chưa có lệnh tạm dừng hay bật lại automation, và nhịp này để gỡ đúng lúc Jarvis kẹt, không thể dựa vào Jarvis bật lại.
+
+- **Hồ sơ:** không đổi.
+- **Mở chat mới:** Jarvis (CLAUDE.md và skill `jarvis-dieu-phoi` đổi); Orca Bot bấm New chat.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` (Windows: `py`), rồi `kit/orca_bot.py --ho-so <hồ sơ>` và chạy một lần dòng `orca automations create ... "Kiểm treo mỗi giờ"` nó in. Đã tạo `Kiểm treo 15 phút` của 1.10 thì xoá trong Orca.
+
 ## 1.10.1 — 16/12/2026
 
 Bản vá hai lỗi anh gặp khi cài 1.10 trên máy công ty (Windows), bot Tony báo 16/12/2026.

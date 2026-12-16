@@ -26,12 +26,11 @@ Mỗi câu bot gửi em mà cần anh trả lời đều vào sổ `CAU-HOI-MO.j
 
 Tin anh nhắn có trả lời nhiều câu thì đánh dấu từng câu. Không chắc câu trả lời thuộc câu nào thì hỏi anh lại một dòng, không đoán.
 
-## Nhịp kiểm treo (kit 1.10)
+## Nhịp kiểm treo (kit 1.10, giãn ở 1.11)
 
-Automation `Kiểm treo 15 phút` (anh tạo một lần theo `CAI-DAT-ORCA-BOT.md`) đánh thức em khi `kit/kiem_treo.py` thấy phiếu em gửi quá 20 phút chưa có trả lời, phiếu gửi em chưa xử lý, hay câu đã trả chưa chuyển. Khi bị đánh thức: đọc danh sách lệnh in ra, xử lý từng dòng (gửi lại tin "kiểm việc dở", chuyển câu trả lời, mở phiên theo `jarvis-mo-phien`), ghi sổ sự kiện `treo-phut` (số phút treo) cho mỗi dòng. Không tìm ra cách gỡ thì báo anh một dòng: bot nào, treo bao lâu, cần anh làm gì.
+Hai đường đánh thức em, cùng precheck `kit/kiem_treo.py` (không có gì treo thì Orca bỏ lượt, không tốn token): lần kiểm một lần 25 phút sau mỗi phiếu em giao (em tự hẹn), và automation `Kiểm treo mỗi giờ` 8h–22h làm lưới an toàn (anh tạo một lần theo `CAI-DAT-ORCA-BOT.md`). Precheck đánh thức em khi `kit/kiem_treo.py` thấy phiếu em gửi quá 20 phút chưa có trả lời, phiếu gửi em chưa xử lý, hay câu đã trả chưa chuyển. Khi bị đánh thức: đọc danh sách lệnh in ra, xử lý từng dòng (gửi lại tin "kiểm việc dở", chuyển câu trả lời, mở phiên theo `jarvis-mo-phien`), ghi sổ sự kiện `treo-phut` (số phút treo) cho mỗi dòng. Không tìm ra cách gỡ thì báo anh một dòng: bot nào, treo bao lâu, cần anh làm gì.
 
-Sau mỗi lần giao phiếu hay mở phiên mới, đặt thêm một lần kiểm riêng cho phiếu đó:
-`python3 <kit>/kit/orca_gui.py automations create --bot Jarvis --name "Kiểm phiếu <số phiếu>" --once --by "{ISO+10}" --prompt "Kiểm phiếu <đường dẫn phiếu> đã có trả lời chưa; chưa có thì gửi bot nhắc một lần." --json` (`{ISO+10}` là 10 phút sau, lệnh bọc tự thay).
+Sau mỗi lần giao phiếu hay mở phiên mới, chạy lệnh **Hẹn kiểm sau mỗi phiếu** trong CLAUDE.md của em (`--once --by "{ISO+25}"` kèm `--precheck`, lệnh bọc tự thay giờ). Lượt đó chỉ chạy khi phiếu còn treo; bị đánh thức mà phiếu vẫn chưa trả sau khi gỡ thì hẹn thêm một lần nữa, tối đa 2 lần cho một phiếu, rồi báo anh. Không hẹn kiểm khi không còn phiếu nào mở.
 
 ## Giao một bước
 

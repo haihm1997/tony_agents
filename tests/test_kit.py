@@ -2203,7 +2203,6 @@ class TestKit1101(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tam)
 
     def test_phien_ban(self):
-        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.10.1")
         self.assertIn("## 1.10.1", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
         self.assertGreater(phien_ban.so("1.10.1"), phien_ban.so("1.10"))
 
@@ -2307,6 +2306,39 @@ class TestKit1101(unittest.TestCase):
                                          "--profile-db", str(db)])
         self.assertEqual(rc, 0, ra)
         self.assertNotIn("Approve for me", ra)
+
+
+class TestKit111NhipKiem(unittest.TestCase):
+    """Kit 1.11 (anh chốt 16/12/2026): nhịp kiểm treo mỗi giờ + hẹn một lần 25 phút sau mỗi phiếu, đều có precheck."""
+
+    def test_phien_ban(self):
+        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.11")
+        self.assertIn("## 1.11", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
+
+    def test_nhip_moi_gio_co_precheck(self):
+        lenh = orca_bot.lenh_nhip_kiem({}, Path("/x/ho-so.yaml"))
+        self.assertIn('--trigger "0 8-22 * * *"', lenh)
+        self.assertIn("Kiểm treo mỗi giờ", lenh)
+        self.assertNotIn("*/15", lenh)
+        self.assertIn("kiem_treo.py --ho-so", lenh.split("--precheck")[1])
+
+    def test_lenh_kiem_phieu_mot_lan_co_precheck(self):
+        lenh = cai_dat.lenh_kiem_phieu(Path("/x/ho-so.yaml"))
+        self.assertIn('--once --by "{ISO+25}"', lenh)
+        self.assertIn("--precheck", lenh)
+        self.assertIn("kiem_treo.py --ho-so", lenh)
+        self.assertIn("orca_gui.py automations create --bot Jarvis", lenh)
+
+    def test_claude_md_jarvis_co_lenh_kiem_phieu(self):
+        tam = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tam)
+        hs = {"du_an": "x", "ten_hien_thi": "X", "thu_muc": {"phase0": tam.as_posix()}, "bot_bat": {"jarvis": True}}
+        md = cai_dat.sinh_tu_mau(GOC / "bots/jarvis/CLAUDE.md", hs, tam / "hs.yaml", "jarvis", tam)
+        self.assertNotIn("{{LENH_KIEM_PHIEU}}", md)
+        self.assertIn('--once --by "{ISO+25}"', md)
+        skill = (GOC / "bots/jarvis/skills/jarvis-dieu-phoi/SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("{ISO+10}", skill)
+        self.assertNotIn("Kiểm treo 15 phút", skill)
 
 
 def time_now() -> float:

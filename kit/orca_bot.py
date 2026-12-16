@@ -310,15 +310,18 @@ def kiem_look_around(hs: dict, bot: str, nha: Path | None, cau_hinh: dict | None
             "(bật lại khi có đợt họp cần Pepper Potts tự rà).")
 
 
+TEN_NHIP_KIEM = "Kiểm treo mỗi giờ"
+LICH_NHIP_KIEM = "0 8-22 * * *"   # kit 1.11 (anh chốt 16/12/2026): lưới an toàn mỗi giờ thay cho 15 phút
+
+
 def lenh_nhip_kiem(hs: dict, ho_so: Path | None) -> str:
-    """Lệnh tạo automation 15 phút cho Jarvis (kit 1.10, V2): precheck kiem_treo.py chỉ đánh thức Jarvis khi có chỗ treo."""
-    py = "py" if sys.platform.startswith("win") else "python3"
-    hs_p = (ho_so.resolve().as_posix() if ho_so else "<hồ sơ>")
-    kt = (KIT / "kit" / "kiem_treo.py").as_posix()
-    return (f'orca automations create --bot Jarvis --name "Kiểm treo 15 phút" --trigger "*/15 8-22 * * *" '
-            f'--precheck "{py} {kt} --ho-so {hs_p}" --prompt "Nhịp kiểm treo (kit 1.10): chạy {py} {kt} --ho-so '
-            f'{hs_p}, rồi gỡ theo skill jarvis-dieu-phoi mục Nhịp kiểm treo. Cần anh thì báo một dòng; không còn gì thì im." '
-            "--json")
+    """Lệnh tạo automation mỗi giờ cho Jarvis (kit 1.10 V2, giãn ở 1.11): precheck kiem_treo.py chỉ đánh thức Jarvis khi
+    có chỗ treo, nên giờ không có việc chỉ chạy một script, không tốn token. Lần kiểm nhanh sau mỗi phiếu do Jarvis tự
+    hẹn (cai_dat.lenh_kiem_phieu)."""
+    pre = cai_dat.lenh_precheck_treo(ho_so)
+    return (f'orca automations create --bot Jarvis --name "{TEN_NHIP_KIEM}" --trigger "{LICH_NHIP_KIEM}" '
+            f'--precheck "{pre}" --prompt "Nhịp kiểm treo (kit 1.11): chạy {pre}, rồi gỡ theo skill jarvis-dieu-phoi '
+            'mục Nhịp kiểm treo. Cần anh thì báo một dòng; không còn gì thì im." --json')
 
 
 def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_so: Path | None = None,
@@ -390,7 +393,8 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
         for c in can_anh:
             print("  - " + c)
     if "jarvis" in ds and cai_dat.bot_bat(hs, "jarvis"):
-        print("\nNhịp kiểm treo của Jarvis (kit 1.10, chạy một lần; đã có thì bỏ qua, xem bằng `orca automations list`):\n  "
+        print("\nNhịp kiểm treo của Jarvis (kit 1.11, chạy một lần; đã có thì bỏ qua, xem bằng `orca automations list`; "
+              "còn automation \"Kiểm treo 15 phút\" của bản 1.10 thì xoá nó trong Orca):\n  "
               + lenh_nhip_kiem(hs, ho_so))
     print("\nTiếp theo: nối Slack và đặt Who can ask theo CAI-DAT-ORCA-BOT.md.")
     return 0

@@ -7,7 +7,7 @@ thì không gửi tin, nên không ai gỡ (FM giữ phiếu 1 giờ, Vision đ�
     python3 <kit>/kit/kiem_treo.py --ho-so <hồ sơ> [--phut 20]      # mã 0: có chỗ treo (in danh sách), 1: không có
     python3 <kit>/kit/kiem_treo.py xong <KE-HOACH.md>                 # mã 0: đủ mục Xong khi, 1: còn thiếu
 
-Lệnh đầu dùng làm `--precheck` cho automation 15 phút của Jarvis: mã 0 thì Orca đánh thức Jarvis, khác 0 thì bỏ lượt,
+Lệnh đầu dùng làm `--precheck` cho lần kiểm 25 phút sau mỗi phiếu và automation mỗi giờ của Jarvis (kit 1.11): mã 0 thì Orca đánh thức Jarvis, khác 0 thì bỏ lượt,
 không tốn lượt chạy nào khi không có gì treo. Kiểm:
   1. Phiếu Jarvis giao (`tu: jarvis`) trong việc đang mở mà quá `--phut` phút chưa có phiếu trả (`tra_loi_phieu`).
   2. Câu trong sổ câu hỏi (CAU-HOI-MO.json) anh đã trả lời mà chưa chuyển cho bot.
