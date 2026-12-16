@@ -18,7 +18,11 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
+import shutil
+import sqlite3
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -95,37 +99,213 @@ def tim_nha_bot(thu_muc_bots: Path, ten: str) -> Path | None:
 
 TEN_CHE_DO_ORCA = {"ask": "Ask for approval", "accept-edits": "Accept edits", "auto": "Approve for me",
                    "full-access": "Full access"}
+CHE_DO_AUTO = {"auto", "approve-for-me", "approveforme", "approve_for_me"}
+KHOA_CHE_DO = ("permissionMode", "permission_mode", "approvalMode", "approval_mode")
+KHOA_LOOK_AROUND = ("lookAround", "look_around", "lookAroundEnabled", "look_around_enabled")
+KHOA_TEN = ("name", "displayName", "display_name", "title")
+KHOA_MA = ("id", "botId", "bot_id", "folder", "slug", "dir", "directory", "path", "homeDir", "home")
+KHONG_XAC_DINH = object()   # đọc được nguồn nhưng không thấy trường; khác None (không có nguồn nào)
 
 
-def kiem_che_do_quyen(hs: dict, bot: str, nha: Path) -> str | None:
-    """Kit 1.9: auto mode của Orca Bot chọn trong Orca (bot.json → permissionMode), không phải settings.local.json.
+# ------------------------------------------------ cấu hình Orca Bot: profile-state.db (kit 1.10.1) hoặc bot.json
+
+def thu_muc_cau_hinh_orca(home: Path) -> list[Path]:
+    """Nơi Orca (Electron) giữ dữ liệu ứng dụng trên từng hệ điều hành. Bản Orca trên Windows lưu cấu hình bot ở
+    <đây>/profiles/<hồ sơ>/profile-state.db (SQLite), không ở ~/.orca/bots/*/bot.json."""
+    ds = []
+    if os.environ.get("APPDATA"):
+        ds.append(Path(os.environ["APPDATA"]) / "orca")
+    ds += [home / "AppData" / "Roaming" / "orca", home / "Library" / "Application Support" / "orca",
+           Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "orca", home / ".orca"]
+    ra = []
+    for d in ds:
+        if d not in ra:
+            ra.append(d)
+    return ra
+
+
+def tim_profile_db(home: Path) -> list[Path]:
+    """Mọi profile-state.db tìm thấy, hồ sơ local-default đứng đầu."""
+    ra = []
+    for d in thu_muc_cau_hinh_orca(home):
+        for f in sorted((d / "profiles").glob("*/profile-state.db"), key=lambda f: f.parent.name != "local-default"):
+            if f.is_file() and f not in ra:
+                ra.append(f)
+    return ra
+
+
+def _doc_bang(db: Path) -> list[tuple[str, dict]]:
+    """Mọi dòng của mọi bảng thành dict cột → giá trị. Mở chỉ đọc; Orca đang chạy mà khoá file thì đọc bản chép."""
+    def doc(f: Path) -> list[tuple[str, dict]]:
+        cn = sqlite3.connect(f"file:{f.as_posix()}?mode=ro", uri=True, timeout=2)
+        try:
+            ra = []
+            for (bang,) in cn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
+                cur = cn.execute(f'SELECT * FROM "{bang.replace(chr(34), chr(34) * 2)}"')
+                cot = [c[0] for c in cur.description]
+                ra += [(bang, dict(zip(cot, dong))) for dong in cur.fetchall()]
+            return ra
+        finally:
+            cn.close()
+    try:
+        return doc(db)
+    except sqlite3.Error:
+        with tempfile.TemporaryDirectory() as tam:
+            ban = Path(tam) / db.name
+            for duoi in ("", "-wal", "-shm"):
+                if Path(str(db) + duoi).is_file():
+                    shutil.copyfile(str(db) + duoi, str(ban) + duoi)
+            return doc(ban)
+
+
+def _json(v):
+    if isinstance(v, bytes):
+        try:
+            v = v.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+    if isinstance(v, str) and v.lstrip()[:1] in ("{", "["):
+        try:
+            return json.loads(v)
+        except ValueError:
+            return None
+    return None
+
+
+def _khop(d: dict, ten: str, ma: str) -> bool:
+    ten_ok = any(str(d.get(k, "")).strip().casefold() == ten.casefold() for k in KHOA_TEN)
+    ma_ok = bool(ma) and any(Path(str(d.get(k, "")).replace("\\", "/")).name.casefold() == ma.casefold()
+                             for k in KHOA_MA if d.get(k))
+    return ten_ok or ma_ok
+
+
+def _co_cau_hinh(d: dict) -> bool:
+    return any(k in d for k in KHOA_CHE_DO + KHOA_LOOK_AROUND)
+
+
+def _tim_trong(o, ten: str, ma: str, khop_cha: bool = False) -> dict | None:
+    """Tìm đệ quy bản ghi của bot trong JSON: dict khớp tên (hay thư mục nhà) có trường quyền/Look around; hoặc dict
+    con không tên nằm dưới khoá là tên/mã bot (dạng {"bots": {"<mã>": {...}}})."""
+    if isinstance(o, dict):
+        if (khop_cha or _khop(o, ten, ma)) and _co_cau_hinh(o):
+            return o
+        for k, v in o.items():
+            kq = _tim_trong(v, ten, ma, khop_cha=isinstance(k, str) and k.casefold() in {x.casefold() for x in (ten, ma) if x})
+            if kq is not None:
+                return kq
+    elif isinstance(o, list):
+        for v in o:
+            kq = _tim_trong(v, ten, ma)
+            if kq is not None:
+                return kq
+    return None
+
+
+def doc_cau_hinh_db(db: Path, ten: str, ma: str = "") -> dict | None:
+    """Bản ghi cấu hình của bot trong profile-state.db; None khi không đọc được hay không thấy bot.
+    Không phụ thuộc lược đồ: dòng có cột tên khớp, hoặc giá trị JSON (kiểu bảng khoá → giá trị) chứa bản ghi bot."""
+    try:
+        dong = _doc_bang(db)
+    except (sqlite3.Error, OSError):
+        return None
+    for _, d in dong:
+        phang = {k: (_json(v) if _json(v) is not None else v) for k, v in d.items()}
+        if _khop(phang, ten, ma):
+            # cấu hình có thể nằm trong cột JSON (config, settings, data...) của dòng khớp
+            if _co_cau_hinh(phang):
+                return phang
+            for v in phang.values():
+                if isinstance(v, dict) and _co_cau_hinh(v):
+                    return v
+        for v in phang.values():
+            kq = _tim_trong(v, ten, ma) if isinstance(v, (dict, list)) else None
+            if kq is not None:
+                return kq
+    return None
+
+
+def doc_cau_hinh_bot(nha: Path | None, ten: str, home: Path | None = None, dbs: list[Path] | None = None) -> dict | None:
+    """Cấu hình Orca của bot: profile-state.db trước (bản Orca mới, Windows), bot.json trong nhà bot làm dự phòng.
+    None khi không nguồn nào cho biết."""
+    ma = nha.name if nha else ""
+    for db in (tim_profile_db(home or Path.home()) if dbs is None else dbs):
+        kq = doc_cau_hinh_db(db, ten, ma)
+        if kq is not None:
+            return kq
+    if nha is not None:
+        try:
+            bj = json.loads((nha / "bot.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            bj = None
+        if isinstance(bj, dict) and _co_cau_hinh(bj):
+            return bj
+    return None
+
+
+def lay_che_do(cau_hinh: dict | None):
+    """Chế độ quyền ('auto', 'ask'...), hoặc KHONG_XAC_DINH khi không thấy."""
+    for k in KHOA_CHE_DO:
+        v = (cau_hinh or {}).get(k)
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    return KHONG_XAC_DINH
+
+
+def lay_look_around(cau_hinh: dict | None):
+    """True (bật), False (tắt), hoặc KHONG_XAC_DINH."""
+    for k in KHOA_LOOK_AROUND:
+        if k not in (cau_hinh or {}):
+            continue
+        v = cau_hinh[k]
+        v = _json(v) if _json(v) is not None else v
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, (int,)) and v in (0, 1):
+            return bool(v)
+        if isinstance(v, dict):
+            for kk in ("on", "enabled", "enable", "active"):
+                if isinstance(v.get(kk), bool):
+                    return v[kk]
+                if v.get(kk) in (0, 1):
+                    return bool(v[kk])
+    return KHONG_XAC_DINH
+
+
+def kiem_che_do_quyen(hs: dict, bot: str, nha: Path | None, cau_hinh: dict | None = None) -> str | None:
+    """Kit 1.9: auto mode của Orca Bot chọn trong Orca ("Approve for me"), không phải settings.local.json.
+    Kit 1.10.1: đọc profile-state.db (Windows) rồi mới tới bot.json; không đọc được thì báo không xác định, không báo sai.
     Trả câu nhắc anh khi bot nằm trong quyen.auto_mode mà Orca chưa đặt "Approve for me"; None khi đã đúng."""
     if bot not in cai_dat.bot_auto_mode(hs) or bot == "friday":
         return None
-    try:
-        che_do = json.loads((nha / "bot.json").read_text(encoding="utf-8")).get("permissionMode")
-    except (OSError, ValueError, AttributeError):
-        che_do = None
-    if che_do == "auto":
+    if cau_hinh is None:
+        cau_hinh = doc_cau_hinh_bot(nha, ten_hien_thi(bot))
+    che_do = lay_che_do(cau_hinh)
+    if che_do is KHONG_XAC_DINH:
+        return (f"{ten_hien_thi(bot)}: không xác định được chế độ quyền Orca đang đặt (không đọc được profile-state.db "
+                f"hay bot.json). Anh tự kiểm: Bots → {ten_hien_thi(bot)} → chỗ chọn quyền phải là 'Approve for me'.")
+    if che_do.casefold().replace(" ", "-") in CHE_DO_AUTO:
         return None
-    dang = TEN_CHE_DO_ORCA.get(str(che_do), "mặc định của chat (thường là Ask for approval)")
+    dang = TEN_CHE_DO_ORCA.get(che_do, che_do)
     return (f"{ten_hien_thi(bot)}: Orca đang để quyền '{dang}'. Mở Bots → {ten_hien_thi(bot)} → chỗ chọn quyền "
             "(Permission) → chọn 'Approve for me' (auto mode). Chat đang chạy thì đổi ở ô chọn quyền cạnh khung gõ.")
 
 
-def kiem_look_around(hs: dict, bot: str, nha: Path) -> str | None:
+def kiem_look_around(hs: dict, bot: str, nha: Path | None, cau_hinh: dict | None = None) -> str | None:
     """Kit 1.10 (V6): bot trong `quyen.tat_look_around` mà Orca vẫn bật Look around thì nhắc anh tắt. Lượt look-around
-    gọi Orca theo cách của Orca, không theo kit; với Pepper Potts không có đợt họp nào thì 20 lần hỏi quyền chỉ là tiếng ồn."""
+    gọi Orca theo cách của Orca, không theo kit; với Pepper Potts không có đợt họp nào thì 20 lần hỏi quyền chỉ là tiếng ồn.
+    Kit 1.10.1: đọc profile-state.db rồi bot.json; không đọc được thì báo không xác định."""
     tat = cai_dat.lay(hs, "quyen.tat_look_around", None)
     tat = [str(x) for x in tat] if isinstance(tat, list) else []
     if bot not in tat:
         return None
-    try:
-        la = (json.loads((nha / "bot.json").read_text(encoding="utf-8")).get("lookAround") or {})
-    except (OSError, ValueError, AttributeError):
-        la = {}
-    if isinstance(la, dict) and la.get("on") is False:
+    if cau_hinh is None:
+        cau_hinh = doc_cau_hinh_bot(nha, ten_hien_thi(bot))
+    la = lay_look_around(cau_hinh)
+    if la is False:
         return None
+    if la is KHONG_XAC_DINH:
+        return (f"{ten_hien_thi(bot)}: không xác định được Look around đang bật hay tắt (không đọc được profile-state.db "
+                f"hay bot.json). Anh tự kiểm: Settings → Bots → {ten_hien_thi(bot)} → Look around phải tắt.")
     return (f"{ten_hien_thi(bot)}: Look around đang bật. Mở Settings → Bots → {ten_hien_thi(bot)} → Look around → tắt "
             "(bật lại khi có đợt họp cần Pepper Potts tự rà).")
 
@@ -141,7 +321,8 @@ def lenh_nhip_kiem(hs: dict, ho_so: Path | None) -> str:
             "--json")
 
 
-def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_so: Path | None = None) -> int:
+def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_so: Path | None = None,
+         profile_db: Path | None = None) -> int:
     ds = cai_dat.lay(hs, "orca_bot", []) or []
     if not isinstance(ds, list):
         print("orca_bot trong hồ sơ phải là danh sách, ví dụ: [jarvis, friday]")
@@ -155,6 +336,7 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
         return 0
 
     buoc, can_anh, nha_da_ghi = [], [], []
+    dbs = [profile_db] if profile_db else tim_profile_db(home or Path.home())
     for bot in ds:
         ten = ten_hien_thi(bot)
         if not cai_dat.bot_bat(hs, bot):
@@ -172,7 +354,8 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
                            "rồi chạy lại lệnh này.")
             continue
         nha_da_ghi.append(nha.resolve().as_posix())
-        for nhac in (kiem_che_do_quyen(hs, bot, nha), kiem_look_around(hs, bot, nha)):
+        cau_hinh = doc_cau_hinh_bot(nha, ten, home, dbs)
+        for nhac in (kiem_che_do_quyen(hs, bot, nha, cau_hinh), kiem_look_around(hs, bot, nha, cau_hinh)):
             if nhac:
                 can_anh.append(nhac)
         if bot != "friday" and cai_dat.che_do_quyen(hs) != "tat":
@@ -219,9 +402,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--that", action="store_true", help="ghi thật (mặc định chỉ in kế hoạch)")
     ap.add_argument("--thu-muc-bots", type=Path, default=Path.home() / ".orca" / "bots",
                     help="thư mục chứa nhà các Orca Bot (mặc định ~/.orca/bots)")
+    ap.add_argument("--profile-db", type=Path, default=None,
+                    help="file profile-state.db của Orca (mặc định tự tìm, ví dụ Windows: "
+                         "%%APPDATA%%/orca/profiles/local-default/profile-state.db)")
     ap.add_argument("--home", type=Path, default=Path.home(), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
-    return chay(cai_dat.doc_ho_so(a.ho_so), a.thu_muc_bots.expanduser(), a.that, a.home, a.ho_so)
+    return chay(cai_dat.doc_ho_so(a.ho_so), a.thu_muc_bots.expanduser(), a.that, a.home, a.ho_so,
+                a.profile_db.expanduser() if a.profile_db else None)
 
 
 if __name__ == "__main__":
