@@ -2112,10 +2112,11 @@ class TestKit110Retro19(unittest.TestCase):
         nha.mkdir()
         (nha / "bot.json").write_text(json.dumps({"lookAround": {"on": True}}), encoding="utf-8")
         hs = {"quyen": {"tat_look_around": ["pepper_potts"]}}
-        self.assertTrue(orca_bot.kiem_look_around(hs, "pepper_potts", nha))
-        self.assertIsNone(orca_bot.kiem_look_around(hs, "jarvis", nha))
+        kin = self.tam / "home-trong"   # kit 1.13.1: không đọc profile-state.db thật của máy chạy test
+        self.assertTrue(orca_bot.kiem_look_around(hs, "pepper_potts", nha, home=kin))
+        self.assertIsNone(orca_bot.kiem_look_around(hs, "jarvis", nha, home=kin))
         (nha / "bot.json").write_text(json.dumps({"lookAround": {"on": False}}), encoding="utf-8")
-        self.assertIsNone(orca_bot.kiem_look_around(hs, "pepper_potts", nha))
+        self.assertIsNone(orca_bot.kiem_look_around(hs, "pepper_potts", nha, home=kin))
 
     def test_danh_sach_co_lenh_doc_va_cam_push_force(self):
         khoi = quyen.khoi_quyen("danh_sach", [self.tam], [], [], [], vai="bot_prism")
@@ -2292,6 +2293,22 @@ class TestKit1101(unittest.TestCase):
         self.assertIn("không xác định", orca_bot.kiem_look_around(hs, "jarvis", None, cj))
         self.assertNotIn("đang để quyền", orca_bot.kiem_che_do_quyen(hs, "jarvis", None, cj))
 
+    def test_da_doc_khong_thay_thi_khong_doc_lai_may_that(self):
+        # kit 1.13.1: cấu hình None (đã đọc, không nguồn nào cho biết) không được đọc lại ở thư mục nhà thật;
+        # máy có Orca thật (Jarvis đang auto) từng làm hai test đỏ và --profile-db hỏng bị bỏ qua lặng lẽ
+        home = self.tam / "home"
+        self.tao_db(home, "CREATE TABLE t (k TEXT, v TEXT)",
+                    [("bots", json.dumps({"jarvis": {"permissionMode": "auto", "lookAround": {"on": False}}}))])
+        hs = {"quyen": {"auto_mode": ["jarvis"], "tat_look_around": ["jarvis"]}}
+        from unittest import mock
+        moi_truong = {k: v for k, v in os.environ.items() if k not in ("APPDATA", "XDG_CONFIG_HOME")}
+        with mock.patch.object(orca_bot.Path, "home", return_value=home), \
+                mock.patch.dict(os.environ, moi_truong, clear=True):
+            self.assertIn("không xác định", orca_bot.kiem_che_do_quyen(hs, "jarvis", None, None))
+            self.assertIn("không xác định", orca_bot.kiem_look_around(hs, "jarvis", None, None))
+            self.assertIsNone(orca_bot.kiem_che_do_quyen(hs, "jarvis", None))            # chưa đọc: tự đọc
+        self.assertIsNone(orca_bot.kiem_look_around(hs, "jarvis", None, home=home))
+
     def test_orca_bot_main_doc_db(self):
         p0, home, bots = self.tam / "phase0", self.tam / "home", self.tam / "orca-bots"
         p0.mkdir()
@@ -2446,6 +2463,8 @@ class TestKit113BanDoAnhHuong(unittest.TestCase):
         return kiem_hop_dong.kiem(*kiem_hop_dong.doc(p))
 
     def test_phien_ban(self):
+        # từ 1.13 trở lên (không ghim đúng số: 1.10, 1.10.1, 1.11, 1.13 đều ghim, bản sau nào cũng phải sửa test)
+        self.assertGreaterEqual(phien_ban.so((GOC / "VERSION").read_text(encoding="utf-8").strip()), phien_ban.so("1.13"))
         self.assertIn("## 1.13", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
 
     def test_bang_hop_le(self):
@@ -2490,7 +2509,7 @@ class TestKit115BriefTheoLuong(unittest.TestCase):
         return (GOC / r).read_text(encoding="utf-8")
 
     def test_phien_ban(self):
-        self.assertEqual(self.doc("VERSION").strip(), "1.15")
+        self.assertGreaterEqual(phien_ban.so(self.doc("VERSION").strip()), phien_ban.so("1.15"))   # không ghim đúng số
         self.assertIn("## 1.15", self.doc("CHANGELOG.md"))
 
     def test_dinh_tuyen_luong_review_ok(self):
@@ -2556,7 +2575,7 @@ class TestKit114DonRac(unittest.TestCase):
     """Kit 1.14 (anh chốt 16/12/2026): dọn ảnh, log, phiếu 7 ngày sau khi việc đóng, chỉ chuyển vào thùng rác."""
 
     def setUp(self):
-        self.tam = Path(tempfile.mkdtemp())
+        self.tam = Path(tempfile.mkdtemp()).resolve()   # kit 1.15.1: macOS, /tmp là liên kết tới /private/tmp; don_rac trả đường dẫn đã resolve
         self.addCleanup(shutil.rmtree, self.tam)
         self.p0 = self.tam / "p0"
         self.bg = self.p0 / "_ban-giao"

@@ -105,6 +105,7 @@ KHOA_LOOK_AROUND = ("lookAround", "look_around", "lookAroundEnabled", "look_arou
 KHOA_TEN = ("name", "displayName", "display_name", "title")
 KHOA_MA = ("id", "botId", "bot_id", "folder", "slug", "dir", "directory", "path", "homeDir", "home")
 KHONG_XAC_DINH = object()   # đọc được nguồn nhưng không thấy trường; khác None (không có nguồn nào)
+CHUA_DOC = object()         # người gọi chưa đọc cấu hình: hàm kiểm tự đọc. Khác None (đã đọc, không nguồn nào cho biết)
 
 
 # ------------------------------------------------ cấu hình Orca Bot: profile-state.db (kit 1.10.1) hoặc bot.json
@@ -271,14 +272,14 @@ def lay_look_around(cau_hinh: dict | None):
     return KHONG_XAC_DINH
 
 
-def kiem_che_do_quyen(hs: dict, bot: str, nha: Path | None, cau_hinh: dict | None = None) -> str | None:
+def kiem_che_do_quyen(hs: dict, bot: str, nha: Path | None, cau_hinh=CHUA_DOC, home: Path | None = None) -> str | None:
     """Kit 1.9: auto mode của Orca Bot chọn trong Orca ("Approve for me"), không phải settings.local.json.
     Kit 1.10.1: đọc profile-state.db (Windows) rồi mới tới bot.json; không đọc được thì báo không xác định, không báo sai.
     Trả câu nhắc anh khi bot nằm trong quyen.auto_mode mà Orca chưa đặt "Approve for me"; None khi đã đúng."""
     if bot not in cai_dat.bot_auto_mode(hs) or bot == "friday":
         return None
-    if cau_hinh is None:
-        cau_hinh = doc_cau_hinh_bot(nha, ten_hien_thi(bot))
+    if cau_hinh is CHUA_DOC:   # kit 1.13.1: None nghĩa là đã đọc mà không thấy, không đọc lại ở thư mục nhà thật
+        cau_hinh = doc_cau_hinh_bot(nha, ten_hien_thi(bot), home)
     che_do = lay_che_do(cau_hinh)
     if che_do is KHONG_XAC_DINH:
         return (f"{ten_hien_thi(bot)}: không xác định được chế độ quyền Orca đang đặt (không đọc được profile-state.db "
@@ -290,7 +291,7 @@ def kiem_che_do_quyen(hs: dict, bot: str, nha: Path | None, cau_hinh: dict | Non
             "(Permission) → chọn 'Approve for me' (auto mode). Chat đang chạy thì đổi ở ô chọn quyền cạnh khung gõ.")
 
 
-def kiem_look_around(hs: dict, bot: str, nha: Path | None, cau_hinh: dict | None = None) -> str | None:
+def kiem_look_around(hs: dict, bot: str, nha: Path | None, cau_hinh=CHUA_DOC, home: Path | None = None) -> str | None:
     """Kit 1.10 (V6): bot trong `quyen.tat_look_around` mà Orca vẫn bật Look around thì nhắc anh tắt. Lượt look-around
     gọi Orca theo cách của Orca, không theo kit; với Pepper Potts không có đợt họp nào thì 20 lần hỏi quyền chỉ là tiếng ồn.
     Kit 1.10.1: đọc profile-state.db rồi bot.json; không đọc được thì báo không xác định."""
@@ -298,8 +299,8 @@ def kiem_look_around(hs: dict, bot: str, nha: Path | None, cau_hinh: dict | None
     tat = [str(x) for x in tat] if isinstance(tat, list) else []
     if bot not in tat:
         return None
-    if cau_hinh is None:
-        cau_hinh = doc_cau_hinh_bot(nha, ten_hien_thi(bot))
+    if cau_hinh is CHUA_DOC:   # kit 1.13.1: None nghĩa là đã đọc mà không thấy, không đọc lại ở thư mục nhà thật
+        cau_hinh = doc_cau_hinh_bot(nha, ten_hien_thi(bot), home)
     la = lay_look_around(cau_hinh)
     if la is False:
         return None
