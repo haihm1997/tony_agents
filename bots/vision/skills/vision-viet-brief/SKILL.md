@@ -1,6 +1,6 @@
 ---
 name: vision-viet-brief
-description: Vision điền Solution brief làm đầu vào cho lệnh import product của PRISM, sau khi anh Tony đã chốt giải pháp. Dùng khi anh nói "viết brief", "soạn solution brief", "chuẩn bị import" cho một Epic.
+description: Vision điền Solution brief làm đầu vào cho lệnh import product của PRISM, sau khi anh Tony đã chốt giải pháp. Dùng khi anh nói "viết brief", "soạn solution brief", "chuẩn bị import" cho một Epic, hoặc khi anh báo một luồng trong prototype đã review ok và cần solution brief cho PRISM ở máy khác (brief theo luồng).
 ---
 
 # Viết Solution brief
@@ -32,8 +32,27 @@ Mục tiêu đo được: lô câu hỏi làm rõ lúc import gần như trống
 8. **Chạy `vision-kiem-brief`**, sửa hết lỗi tự sửa được, rồi trình anh: tóm tắt 1 phút, kết quả linter, các điểm cần anh chốt.
 9. **Anh chốt:** tạo bản `_v0.x` (bỏ `_NHAP`), đổi status thành `Đã chốt`, bản cũ vào `_cu/`. Báo anh đường dẫn và đề nghị anh xoá file nháp.
 
+## Brief theo luồng khi prototype đã ở kho bàn giao (kit 1.15, anh chốt 17/12/2026)
+
+Áp dụng khi hồ sơ có `thu_muc.kho_ban_giao` (thư mục dự án trong kho git bàn giao, nơi có prototype HTML) và PRISM chạy ở máy khác: anh pull kho về máy đó, PRISM và dev đọc prototype ngay trong kho. Hồ sơ để trống trường này thì bỏ qua mục này.
+
+Đầu ra là **một thư mục cho mỗi luồng**, không phải một file: brief, `man-hinh.md`, PRD bản chốt của màn, `PROMPT-PRISM.md`. Khuôn cả ba phần ở [mau-man-trong-prototype.md](mau-man-trong-prototype.md). Các bước 1–9 ở trên vẫn chạy; phần khác như sau.
+
+1. **Chỉ viết khi anh báo luồng đó đã review ok.** Chưa có lời anh thì không tự mở brief cho luồng đang dựng dở. Mốc prototype là bản anh vừa duyệt: ghi tag (hay commit) của kho và đường dẫn file prototype, lấy bằng `git -C <kho> log` và `git -C <kho> tag`, không ghi theo trí nhớ.
+2. **Nháp trong thư mục Epic ở Phase 0**, thư mục con `solution-brief/<luong>/`: file brief `_NHAP` và `man-hinh_NHAP.md`. Chưa ghi gì vào kho.
+3. **Brief có mục "Màn trong prototype"** ngay sau mục 0, cùng trường `design_handoff`, và hai khối cuối mục 5: "Chỗ brief khác prototype" (dev làm theo brief, mỗi dòng có nguồn) và "Có trong prototype nhưng không làm" (công cụ xem của nguyên mẫu như chỗ đổi vai, bảng giả lập; màn của luồng khác nằm chung file). Mẫu brief của dự án chưa có các chỗ này thì chèn theo khuôn.
+4. **Chỉ màn bằng chữ, không ảnh, không HTML riêng.** Mỗi màn ghi: đường đi tới màn, vai cần chọn, trạng thái chính và cách xem. Không xuất file HTML cho từng màn, không giao Dum-E dựng bản bàn giao riêng.
+5. **`man-hinh.md` tra từ chính file prototype**, không chép từ gói đặc tả: mở file ở mốc đã ghi, lấy đúng tên menu, nút, vai, mã tình huống. Từng dòng của bảng "Chỗ brief khác prototype" cũng tra lại trong file prototype trước khi ghi.
+6. **Đường dẫn ghi hai cột**: trên máy PRISM (theo `thu_muc.ban_giao_may_prism`) và trong kho. Tên tài khoản máy luôn viết `<user>`, kể cả khi hồ sơ ghi tên thật.
+7. **Máy này không có repo PRISM** (`co_prism: false`): `effective_truth_pinned`, `sprint_target`, `product_state_at_target` ghi `[CHƯA CÓ]` kèm "ghim ở máy PRISM trước khi import"; mã cũ nhắc tới gắn `[ĐỐI CHIẾU]`. Không bịa commit, không bỏ mục 16.
+8. **Gửi Happy Hogan chấm cả thư mục** (phiếu `cham`, kèm đường dẫn brief, `man-hinh`, file prototype và mốc): nhờ đối chiếu tag, commit, đường đi và mã tình huống với prototype.
+9. **Trình anh final check** qua phiếu có bảng "file nháp → tên khi chốt trong kho". Mục Đã kiểm / Chưa kiểm ghi rõ đã mở prototype đi từng đường trong `man-hinh` hay chưa.
+10. **Anh chốt** (lời anh nguyên văn, trực tiếp hay qua phiếu Jarvis): tạo `<thu_muc.kho_ban_giao>/solution-brief/<luong>/`, chép brief `_v0.x` (status `Đã chốt`), `man-hinh.md`, bản PRD chốt của màn (chép nguyên), và `PROMPT-PRISM.md` theo đường dẫn Jarvis gửi trong phiếu. Kho có file mục lục (ví dụ `MANIFEST.md`) thì thêm dòng. **Một commit, một tag** theo quy ước của kho, cục bộ; trả Jarvis commit và tag để push (kho trong `quyen_jarvis.push`). Hồ sơ không bật Jarvis thì báo anh lệnh push.
+11. Việc tách Epic, viết US, tạo ticket là của PRISM ở máy kia; em không làm, không soạn thay.
+
 ## Không làm
 
 - Không đưa phương án đã loại, phản biện, checklist vào brief; phần đó ở Discovery summary.
 - Không sửa brief sau khi đã import.
+- Brief theo luồng: không ảnh chụp, không file HTML riêng từng màn, không ghi tên tài khoản máy thật.
 - Không chép brief vào inbox ở skill này; việc đó thuộc `vision-chay-vong`, sau khi brief qua linter lần hai tại commit đã ghim.

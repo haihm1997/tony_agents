@@ -10,9 +10,11 @@ loai_viec:
   - ma: kham-pha-giai-phap
     bot: vision
     tu_khoa: [vấn đề gốc, phương án, phản biện, khả thi, chốt giải pháp, brainstorm]
-  - ma: brief-prd
-    bot: vision
-    tu_khoa: [brief, solution brief, import, prd, "feedback: product", validate, prism, user story, epic]
+  - ma: brief-prd          # kit 1.15 (anh chốt 17/12/2026): hồ sơ có thu_muc.kho_ban_giao và anh báo một luồng đã review ok
+    bot: vision            # thì đây là brief theo luồng: Vision soạn thư mục solution-brief/<luồng>/ (brief, man-hinh, PRD chốt),
+                           # Happy Hogan chấm, anh final check, Jarvis soạn PROMPT-PRISM.md và push (jarvis-dieu-phoi mục Brief theo luồng).
+                           # Không giao Dum-E dựng HTML riêng cho từng màn.
+    tu_khoa: [brief, solution brief, solution-brief, brief luồng, review ok, luồng đã review, đã review xong, import, prd, "feedback: product", validate, prism, user story, epic]
   - ma: prototype
     bot: vision            # Vision viết hợp đồng dựng rồi giao Dum-E; Jarvis không giao thẳng Dum-E việc mới
     can_bot: dum_e

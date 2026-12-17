@@ -59,6 +59,11 @@ thu_muc:
   ban_giao: ""            # thư mục bàn giao giữa hai bot; để trống = <phase0>/_ban-giao
   mau_brief: ""           # file mẫu Solution brief đang dùng
   checklist_import: ""    # checklist cài máy và import của dự án (nếu có)
+  # Kit 1.15 (anh chốt 17/12/2026): brief theo luồng khi prototype HTML nằm trong kho git bàn giao và PRISM chạy ở máy khác
+  # (anh pull kho về máy đó). Vision ghi thư mục <kho_ban_giao>/solution-brief/<luồng>/; Jarvis push nếu kho có trong quyen_jarvis.push.
+  kho_ban_giao: ""        # thư mục dự án trong kho bàn giao trên máy này, ví dụ .../<kho>/<du-an>; trống = không dùng cách này.
+                          # Nằm ngoài Phase 0 thì thêm vào quyen.thu_muc_them
+  ban_giao_may_prism: ""  # cùng thư mục đó trên máy chạy PRISM, chỉ để tham khảo; tên tài khoản viết <user>, không ghi tên thật
   # Đợt 2. Mỗi bot một thư mục riêng, KHÔNG nằm trong phase0 hay repo PRISM
   # (Claude Code nạp cả CLAUDE.md của thư mục cha, nằm trong phase0 thì bot sẽ nhận luôn vai Vision).
   foreign_minister: ""    # trống = <thư mục cha của phase0>/<du_an>-foreign-minister

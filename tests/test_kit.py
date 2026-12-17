@@ -2483,6 +2483,67 @@ class TestKit113BanDoAnhHuong(unittest.TestCase):
         self.assertIn("Ảnh hưởng em thấy thêm", doc_("bots/dum-e-prototype-builder/skills/dume-tu-nghiem-thu/SKILL.md"))
 
 
+class TestKit115BriefTheoLuong(unittest.TestCase):
+    """Kit 1.15 (anh chốt 17/12/2026): brief theo luồng cho PRISM ở máy khác, thư mục solution-brief/<luồng>/."""
+
+    def doc(self, r: str) -> str:
+        return (GOC / r).read_text(encoding="utf-8")
+
+    def test_phien_ban(self):
+        self.assertEqual(self.doc("VERSION").strip(), "1.15")
+        self.assertIn("## 1.15", self.doc("CHANGELOG.md"))
+
+    def test_dinh_tuyen_luong_review_ok(self):
+        bang = dinh_tuyen.doc_yaml(GOC / "bots/jarvis/skills/jarvis-nhan-viec/bang-dinh-tuyen.yaml")
+        for cau in ("luồng đăng ký trên prototype anh review ok rồi",
+                    "viết solution brief luồng danh sách theo prototype v36",
+                    "soạn solution-brief cho luồng này"):
+            kq = dinh_tuyen.dinh_tuyen(cau, bang, {})
+            self.assertTrue(kq, cau)
+            self.assertEqual((kq[0].ma, kq[0].bot), ("brief-prd", "vision"), cau)
+
+    def test_skill_vision_va_khuon(self):
+        skill = self.doc("bots/vision/skills/vision-viet-brief/SKILL.md")
+        self.assertIn("## Brief theo luồng", skill)
+        for cum in ("thu_muc.kho_ban_giao", "review ok", "man-hinh.md", "PROMPT-PRISM.md", "<user>", "Một commit, một tag"):
+            self.assertIn(cum, skill)
+        self.assertIn("mau-man-trong-prototype.md", skill)
+        khuon = self.doc("bots/vision/skills/vision-viet-brief/mau-man-trong-prototype.md")
+        for cum in ("## Màn trong prototype", "design_handoff", "#### Chỗ brief khác prototype",
+                    "#### Có trong prototype nhưng không làm", "Đường dẫn trên máy PRISM", "Đường dẫn trong kho"):
+            self.assertIn(cum, khuon)
+
+    def test_jarvis(self):
+        skill = self.doc("bots/jarvis/skills/jarvis-dieu-phoi/SKILL.md")
+        self.assertIn("## Brief theo luồng cho PRISM ở máy khác", skill)
+        self.assertIn("mau-prompt-prism.md", skill)
+        khuon = self.doc("bots/jarvis/skills/jarvis-dieu-phoi/mau-prompt-prism.md")
+        self.assertIn("tính từ thư mục dự án của kho", khuon)
+        self.assertIn("không làm lại phase design", khuon)
+        self.assertIn("1c.", self.doc("bots/jarvis/skills/jarvis-nhan-viec/SKILL.md"))
+        claude = self.doc("bots/jarvis/CLAUDE.md")
+        self.assertIn("PROMPT-PRISM.md", claude)
+        self.assertIn("Brief theo luồng", claude)
+        self.assertIn("thu_muc.kho_ban_giao", self.doc("bots/vision/CLAUDE.md"))
+
+    def test_khuon_khong_lo_du_lieu_du_an(self):
+        # đường dẫn máy trong khuôn chỉ được dùng ký hiệu <user>, không có đường dẫn có tên tài khoản
+        for r in ("bots/vision/skills/vision-viet-brief/mau-man-trong-prototype.md",
+                  "bots/jarvis/skills/jarvis-dieu-phoi/mau-prompt-prism.md"):
+            self.assertIsNone(re.search(r"(?i)[A-Z]:\\\\?Users\\\\?(?!<user>)\w|/Users/\w", self.doc(r)), r)
+
+    def test_ho_so_mau_va_kiem(self):
+        hs = cai_dat.doc_ho_so(GOC / "profiles/_mau/ho-so-du-an.yaml")
+        self.assertEqual(cai_dat.lay(hs, "thu_muc.kho_ban_giao", None), "")
+        self.assertEqual(cai_dat.lay(hs, "thu_muc.ban_giao_may_prism", None), "")
+        # hồ sơ cắt của Vision và Jarvis có hai trường; Friday (Gemini) thì không
+        hs["thu_muc"]["kho_ban_giao"] = "/tmp/kho/du-an"
+        self.assertEqual(cai_dat.cat_ho_so(hs, "vision")["thu_muc"]["kho_ban_giao"], "/tmp/kho/du-an")
+        self.assertIn("kho_ban_giao", cai_dat.cat_ho_so(hs, "jarvis")["thu_muc"])
+        self.assertNotIn("kho_ban_giao", cai_dat.cat_ho_so(hs, "friday")["thu_muc"])
+        self.assertIn('lay(hs, "thu_muc.kho_ban_giao")', self.doc("kit/cai_dat.py"))
+
+
 def time_now() -> float:
     import time
     return time.time()
@@ -2535,7 +2596,6 @@ class TestKit114DonRac(unittest.TestCase):
 
     def test_phien_ban(self):
         self.assertIn("## 1.14", (GOC / "CHANGELOG.md").read_text(encoding="utf-8"))
-        self.assertEqual((GOC / "VERSION").read_text(encoding="utf-8").strip(), "1.14")
 
     def test_cho_so_tuan_roi_moi_don(self):
         self.viec_dong()

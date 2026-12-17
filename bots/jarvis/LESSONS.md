@@ -9,3 +9,4 @@ Không ghi dữ liệu dự án vào đây: thay tên người, mã Jira, tenant
 | Ngày | Tình huống | Bài học | Đã thành luật ở đâu | Mã |
 |---|---|---|---|---|
 | 03/12/2026 | Giao phiếu cho Vision, orca bot list không thấy Vision | Bot ở Projects không có trong orca bot list; tìm theo terminal list, rồi agent list, rồi worktree ps | skills/ban-giao-bot/SKILL.md mục Tìm bot nhận (PR #9) | BH-006 |
+| 17/12/2026 | Dựng HTML riêng từng màn rồi bỏ | Brief theo luồng: một thư mục, một commit | jarvis-dieu-phoi (kit 1.15) | BH-012 |
