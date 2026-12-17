@@ -13,6 +13,17 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.15.1 — 17/12/2026
+
+Bộ test đỏ 4 ca trên máy Mac có Orca thật, từ 1.10.1 tới 1.15, làm luật "test đỏ thì không commit" mất tác dụng. Hai nguyên nhân, không ca nào do hành vi bot sai ở dự án.
+
+- `kit/orca_bot.py`: `kiem_che_do_quyen` và `kiem_look_around` coi cấu hình `None` (đã đọc, không nguồn nào cho biết) như "chưa đọc" và tự đọc lại `profile-state.db` ở thư mục nhà thật. Máy có Orca thật thì câu "không xác định" không bao giờ hiện, và `--profile-db` trỏ file hỏng bị thay lặng lẽ bằng file tự tìm. Nay mặc định là `CHUA_DOC` (tự đọc), tách khỏi `None` (báo "không xác định"); thêm tham số `home` để người gọi chỉ nơi tìm.
+- `tests/test_kit.py`: test Look around truyền `home` giả, không đụng Orca thật của máy chạy test; test mới chứng minh `None` không bị đọc lại; test dọn rác dùng thư mục tạm đã `resolve()` (macOS: `/tmp` và `/var` là liên kết, `don_rac.py` trả đường dẫn đã resolve); test phiên bản 1.13 và 1.15 so "từ bản đó trở lên", không ghim đúng số.
+
+- **Hồ sơ:** không đổi.
+- **Mở chat mới:** không.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` (Windows: `py`).
+
 ## 1.15 — 17/12/2026
 
 Brief theo luồng cho PRISM ở máy khác (anh chốt 17/12/2026, đề xuất của Jarvis và hai bổ sung cùng ngày). Dự án có prototype HTML trong kho git bàn giao và PRISM chạy ở máy khác: mỗi luồng anh báo đã review ok thành một thư mục `solution-brief/<luồng>/` trong kho, anh pull về máy PRISM là đủ đầu vào. Lần chạy thật đầu tiên tốn một vòng dựng HTML riêng cho từng màn rồi bỏ, và ba lần commit, tag cho một thư mục.
