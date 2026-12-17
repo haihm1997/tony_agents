@@ -15,6 +15,10 @@ Mỗi yêu cầu trả lời được 3 câu trước khi giao: **đầu ra là 
 - Góp ý tới sau khi việc đã qua final check: không mở lại bản cũ; ghi là bản MVP mới (`MVP<n+1>`) với danh sách góp ý làm đầu vào.
 - Câu "đề xuất UX", "tooltip", "onboarding", "tài liệu hướng dẫn" đi loại `de-xuat-ux` (Vision, Friday tra mẫu trước).
 
+### 1c. Anh báo một luồng đã review ok (kit 1.14)
+
+Hồ sơ có `thu_muc.kho_ban_giao` và anh nói luồng nào trong prototype đã review ok: đó là việc **brief theo luồng** (loại `brief-prd`). Lập kế hoạch đúng 5 bước của mục "Brief theo luồng" trong `jarvis-dieu-phoi`; mỗi luồng một việc riêng. Anh nhắc nhiều luồng mà chỉ nói ok một luồng thì chỉ mở luồng đó.
+
 ## Bước 2: chọn bot
 
 ```

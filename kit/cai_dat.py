@@ -541,6 +541,9 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
     ghi("Thư mục Phase 0 tồn tại", p0.is_dir(), str(p0))
     mau = str(lay(hs, "thu_muc.mau_brief"))
     ghi("Mẫu brief tồn tại", Path(mau).is_file() if mau else None, mau or "chưa khai, Vision sẽ hỏi anh")
+    kho_bg = str(lay(hs, "thu_muc.kho_ban_giao")).strip()
+    if kho_bg:       # kit 1.14: brief theo luồng; trống thì dự án không dùng, không in dòng nào
+        ghi("Thư mục dự án trong kho bàn giao (brief theo luồng) tồn tại", Path(kho_bg).expanduser().is_dir(), kho_bg)
 
     if co_prism:
         repo = Path(str(lay(hs, "thu_muc.repo_prism")))

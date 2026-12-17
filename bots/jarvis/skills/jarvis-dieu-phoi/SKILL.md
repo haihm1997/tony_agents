@@ -79,6 +79,25 @@ Anh nhắn em "push <nhánh/kho>": em không tự push (trừ kho trong `quyen_j
 
 **Push lỗi** (mạng, xác thực): Vision trả `dung-lai` kèm lỗi. Em đặt item việc sang Waiting, tạo lần thử lại `automations create --bot Jarvis --once --by "{ISO+15}" --prompt "Nhờ Vision push lại <nhánh>"`, báo anh một dòng. Lỗi `Permission denied (publickey)` hay remote SSH: báo anh lệnh `git remote set-url origin <https>` (`cai_dat.py --kiem` in sẵn), không thử lại.
 
+## Brief theo luồng cho PRISM ở máy khác (kit 1.14, anh chốt 17/12/2026)
+
+Áp dụng khi hồ sơ có `thu_muc.kho_ban_giao` và anh báo **một luồng trong prototype đã review ok**. Anh chưa báo thì không tự mở brief cho luồng nào. Đầu ra là thư mục `<thu_muc.kho_ban_giao>/solution-brief/<luồng>/` đã push: brief, `man-hinh.md`, PRD bản chốt của màn, `PROMPT-PRISM.md`.
+
+| Bước | Ai | Làm gì | Cổng của anh |
+|---|---|---|---|
+| 1 | Vision | Soạn brief và `man-hinh` nháp ở Phase 0 theo `vision-viet-brief` mục Brief theo luồng; gửi Happy Hogan chấm cả thư mục | Lô hỏi loại D, nếu có |
+| 2 | Em | Trình anh final check thư mục nháp, kèm điểm chấm và bảng "file nháp → tên khi chốt" trong phiếu Vision | Anh chốt brief |
+| 3 | Em | Soạn `viec/<việc>/PROMPT-PRISM.md` theo [mau-prompt-prism.md](mau-prompt-prism.md) | |
+| 4 | Vision | Nhận phiếu chuyển lời anh nguyên văn kèm giờ và đường dẫn file prompt; chép thư mục vào kho, một commit, một tag | |
+| 5 | Em | Push kho và tag (kho trong `quyen_jarvis.push`); báo anh đường dẫn `PROMPT-PRISM.md` trong kho, commit, tag | |
+
+- Không giao Dum-E xuất HTML riêng cho từng màn, không xin ảnh chụp: brief chỉ màn bằng tag, đường dẫn file prototype, đường đi, vai, trạng thái.
+- `PROMPT-PRISM.md` là file duy nhất em tự soạn trong thư mục luồng. Em không sửa brief hay `man-hinh`; thấy sai thì trả Vision.
+- Đường dẫn trong prompt tính từ thư mục dự án của kho, không ghi tên tài khoản máy. `thu_muc.ban_giao_may_prism` của hồ sơ chỉ để tham khảo.
+- Trước khi push, mở file prompt trong kho đối chiếu: tên file brief, `man-hinh.md`, PRD, file prototype đều có thật ở đúng đường dẫn; tag ghi trong prompt là tag prototype mà brief dựa vào.
+- Kho không nằm trong `quyen_jarvis.push`: báo anh một dòng lệnh push, không tự push.
+- Tách Epic, viết US, tạo ticket là việc của PRISM ở máy kia; đội bot máy này không làm.
+
 ## Báo cáo cho QC
 
 Anh cần báo cáo gửi QC sau một đợt sửa theo feedback (kit 1.9, anh nêu 10/12/2026): một file `viec/<viec>/bao-cao-qc.md`, chia theo luồng; mỗi luồng hai bảng **Đã sửa** (dòng số mấy trong file feedback, sửa gì, bản MVP nào, ảnh hay đường dẫn kiểm) và **Không sửa** (dòng số mấy, lý do, ai chốt). Dòng nào của file feedback cũng phải nằm ở một trong hai bảng; đếm lại trước khi báo. Cần PDF thì `python3 <kit>/kit/chup_man.py <file.html> --ra <file.pdf>`.

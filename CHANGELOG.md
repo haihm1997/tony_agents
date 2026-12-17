@@ -13,6 +13,20 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.14 — 17/12/2026
+
+Brief theo luồng cho PRISM ở máy khác (anh chốt 17/12/2026, đề xuất của Jarvis và hai bổ sung cùng ngày). Dự án có prototype HTML trong kho git bàn giao và PRISM chạy ở máy khác: mỗi luồng anh báo đã review ok thành một thư mục `solution-brief/<luồng>/` trong kho, anh pull về máy PRISM là đủ đầu vào. Lần chạy thật đầu tiên tốn một vòng dựng HTML riêng cho từng màn rồi bỏ, và ba lần commit, tag cho một thư mục.
+
+- `vision-viet-brief`: mục **Brief theo luồng** (11 điểm) và khuôn `mau-man-trong-prototype.md`: brief có mục "Màn trong prototype", trường `design_handoff`, hai khối cuối mục 5 ("Chỗ brief khác prototype", "Có trong prototype nhưng không làm"); file `man-hinh.md` mô tả từng màn bằng đường đi, vai, trạng thái. Không ảnh chụp, không HTML riêng từng màn. Đường dẫn ghi hai cột (máy PRISM, trong kho), tên tài khoản máy viết `<user>`. Anh chốt thì Vision chép thư mục vào kho, một commit, một tag.
+- `jarvis-dieu-phoi`: mục **Brief theo luồng** (5 bước) và khuôn `mau-prompt-prism.md`: Jarvis soạn `PROMPT-PRISM.md` (đường dẫn tính từ thư mục dự án của kho), Vision chép vào cùng commit với brief, Jarvis push và báo anh đường dẫn file prompt. `jarvis-nhan-viec` bước 1c: chỉ mở brief cho luồng anh đã báo review ok.
+- `bang-dinh-tuyen.yaml`: loại `brief-prd` thêm từ khoá "solution-brief", "brief luồng", "review ok", "luồng đã review", "đã review xong" và chú thích luồng mới.
+- CLAUDE.md của Jarvis (dòng việc, ranh giới: `PROMPT-PRISM.md` là file duy nhất Jarvis tự soạn) và của Vision (bước 5, ngoại lệ ghi vào kho bàn giao sau khi anh chốt).
+- Hồ sơ mẫu: `thu_muc.kho_ban_giao`, `thu_muc.ban_giao_may_prism`. `cai_dat.py kiem` thêm một dòng khi `kho_ban_giao` có giá trị.
+
+- **Hồ sơ:** thêm hai trường không bắt buộc `thu_muc.kho_ban_giao` (trống = dự án không dùng brief theo luồng) và `thu_muc.ban_giao_may_prism` (chỉ để tham khảo, tài khoản viết `<user>`).
+- **Mở chat mới:** Vision và Jarvis (CLAUDE.md và skill đổi).
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that` (Windows: `py`). Dự án dùng brief theo luồng: điền hai trường trên vào hồ sơ rồi cài lại; mẫu brief của dự án thêm mục "Màn trong prototype" theo khuôn của `vision-viet-brief` (chưa thêm thì Vision tự chèn theo khuôn).
+
 ## 1.13 — 16/12/2026
 
 Bản đồ ảnh hưởng trong hợp đồng dựng (anh chốt 16/12/2026, thread "Tăng tốc Dum-E dựng prototype"): Vision báo trước màn nào bị ảnh hưởng và ảnh hưởng kiểu gì, để Dum-E không mất công sửa bộ kiểm sau khi dựng xong. Ví dụ v31: panel mở sẵn làm thanh giỏ thu thành nút, bộ kiểm v28 lệch, Dum-E chạy xong mới biết rồi gỡ.
