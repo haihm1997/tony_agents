@@ -8,6 +8,7 @@ liệt kê để Vision xét, ghi rõ là "CẦN XÉT".
 Cách chạy (PowerShell hoặc bash):
     python kiem_brief.py <brief.md>
     python kiem_brief.py <brief.md> --repo <repo PRISM> --commit <hash> --giai-doan ban-giao
+    python kiem_brief.py <brief.md> --tu-cu "tên cũ,mã cũ"          # kit 1.16: chữ đã đổi tên, không được còn
     python kiem_brief.py <brief.md> --json
 
 Mã thoát: 0 khi không có LỖI, 1 khi có LỖI, 2 khi không đọc được đầu vào.
@@ -248,7 +249,9 @@ def k05_kich_ban(b: Brief) -> KetQua:
         if cam.search(dong):
             kq.trang_thai = LOI
             kq.chi_tiet.append(f"§10 (dòng {so_dong} của mục): còn chỗ chờ hoặc chưa có: {dong.strip()[:90]}")
-        if ky_thuat.search(dong):
+        # tên nút, câu chữ trong ngoặc kép hay in đậm ("Tải JSON") là chữ trên màn, không phải chi tiết kỹ thuật (kit 1.16)
+        tran = re.sub(r"\"[^\"\n]*\"|“[^”\n]*”|\*\*[^*\n]+\*\*", "", dong)
+        if ky_thuat.search(tran) or re.search(r"\{\s*\"", dong):
             kq.trang_thai = LOI
             kq.chi_tiet.append(f"§10 (dòng {so_dong} của mục): chi tiết kỹ thuật: {dong.strip()[:90]}")
     dem = {n: len(re.findall(rf"\b{n}\b", muc, re.IGNORECASE)) for n in NHAN_KICH_BAN}
@@ -417,11 +420,65 @@ def k12_sprint_dich(b: Brief) -> KetQua:
     return kq
 
 
-def chay(b: Brief, repo: Repo | None, giai_doan: str) -> list[KetQua]:
+RE_CHUA_SS = re.compile(r"chưa sẵn sàng", re.IGNORECASE)
+
+
+def k13_cau_mo_tren_story(b: Brief) -> KetQua:
+    """Kit 1.16: câu còn mở nêu mã story hay AC thì chính story đó phải mang dấu, không chỉ bảng câu hỏi."""
+    kq = KetQua("K13", "Story có câu còn mở chặn sprint mang dấu 'Chưa sẵn sàng' ở chính story", DAT)
+    m15 = b.muc.get("15.3") or b.muc.get("15", "")
+    ngoai_15 = [d for k, v in b.muc.items() if k.isdigit() and k not in ("15", "16") for d in v.splitlines()]
+    for d in m15.splitlines():
+        if not re.search(r"chặn sprint", d, re.IGNORECASE) or re.search(r"không chặn|đã trả lời|đã đóng", d, re.IGNORECASE):
+            continue
+        for ma in [m for m in ma_trong(d) if m.startswith(("US-", "AC-", "FR-"))]:
+            cham = [x for x in ngoai_15 if re.search(rf"\b{ma}\b", x)]
+            if cham and not any(RE_CHUA_SS.search(x) for x in cham):
+                kq.trang_thai = LOI
+                kq.chi_tiet.append(f"{ma} có câu chặn sprint ở §15 mà dòng của nó chưa ghi 'Chưa sẵn sàng': {cham[0].strip()[:80]}")
+    return kq
+
+
+def k14_dau_vet_lab(b: Brief) -> KetQua:
+    kq = KetQua("K14", "Không còn mã gói, số bản của Lab hay nguyên mẫu mà PRISM không tra được", DAT)
+    re_lab = re.compile(r"\bPRD-[A-Z]\d*\b|\bC1\.\d+\b|\bB(?:6|7|10|11)\.\d+\b|\bMVP\s?\d+\b|\bLab\b")
+    for so_dong, dong in enumerate(b.than.splitlines(), 1):
+        if m := re_lab.search(dong):
+            kq.trang_thai = CAN_XET
+            kq.chi_tiet.append(f"dòng {so_dong}: '{m.group(0)}'")
+    return kq
+
+
+def k15_dan_chieu(b: Brief) -> KetQua:
+    kq = KetQua("K15", "Dẫn chiếu §n trỏ tới mục có thật", DAT)
+    for so_dong, dong in enumerate(b.than.splitlines(), 1):
+        if RE_TIEU_DE.match(dong):
+            continue
+        for m in re.finditer(r"§\s*(\d{1,2}(?:\.\d{1,2})*)(?!\d|\.\d|\s*(?:của|trong|file))", dong):
+            if m.group(1) not in b.muc and not re.search(rf"^\W*{re.escape(m.group(1))}\b", b.muc.get(m.group(1).split(".")[0], ""), re.M):
+                kq.trang_thai = CAN_XET
+                kq.chi_tiet.append(f"dòng {so_dong}: §{m.group(1)} không có trong brief")
+    return kq
+
+
+def k16_tu_cu(b: Brief, tu_cu: list[str]) -> KetQua:
+    kq = KetQua("K16", "Không sót tên, mã cũ sau khi đổi (--tu-cu)", DAT)
+    if not tu_cu:
+        kq.chi_tiet.append("Chưa truyền --tu-cu; brief vừa đổi tên hay đổi mã thì chạy lại kèm danh sách chữ cũ")
+    for tu in tu_cu:
+        o = [str(i) for i, d in enumerate(b.than.splitlines(), 1) if tu.lower() in d.lower()]
+        if o:
+            kq.trang_thai = LOI
+            kq.chi_tiet.append(f"còn '{tu}' ở dòng {', '.join(o[:10])}")
+    return kq
+
+
+def chay(b: Brief, repo: Repo | None, giai_doan: str, tu_cu: list[str] | None = None) -> list[KetQua]:
     return [
         k01_front_matter(b, giai_doan), k02_du_muc(b), k03_ma_gia(b), k04_ma_ton_tai(b, repo),
         k05_kich_ban(b), k06_industry_lens(b), k07_ngoai_pham_vi(b), k08_kpi(b),
         k09_must_cho_cau_hoi(b), k10_ma_bi_cham(b, repo), k11_tu_dung(b), k12_sprint_dich(b),
+        k13_cau_mo_tren_story(b), k14_dau_vet_lab(b), k15_dan_chieu(b), k16_tu_cu(b, tu_cu or []),
     ]
 
 
@@ -451,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--docs", default="docs", help="Thư mục tài liệu trong repo (mặc định: docs)")
     p.add_argument("--giai-doan", choices=["nhap", "ban-giao"], default="nhap")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--tu-cu", default="", help="tên, mã cũ đã đổi, phân tách bằng dấu phẩy")
     a = p.parse_args(argv)
     try:
         b = doc_brief(a.brief)
@@ -458,7 +516,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, subprocess.CalledProcessError) as e:
         print(f"Không đọc được đầu vào: {e}", file=sys.stderr)
         return 2
-    ds = chay(b, repo, a.giai_doan)
+    ds = chay(b, repo, a.giai_doan, [x.strip() for x in a.tu_cu.split(",") if x.strip()])
     if a.json:
         print(json.dumps([asdict(k) for k in ds], ensure_ascii=False, indent=2))
     else:

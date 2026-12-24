@@ -351,6 +351,14 @@ def che_do_quyen(hs: dict) -> str:
     return quyen.chon_che_do(str(lay(hs, "quyen.che_do", "tu_dong") or "tu_dong"))
 
 
+def che_do_quyen_an_toan(hs: dict) -> str:
+    """Như che_do_quyen, nhưng giá trị sai trong hồ sơ thì trả "tat" (dòng kiểm quyền đã báo lỗi đó)."""
+    try:
+        return che_do_quyen(hs)
+    except ValueError:
+        return "tat"
+
+
 def thu_muc_du_an(hs: dict) -> list[Path]:
     """Folder dự án: nơi bot được tự đọc, sửa, chạy lệnh không hỏi anh (anh chốt 10/12/2026).
     Repo kit không nằm trong đây: bot chỉ đọc (trừ Tony, vốn chạy trong repo kit)."""
@@ -385,6 +393,7 @@ def lenh_ngoai_sandbox() -> list[str]:
     ds += ['"${ORCA_CLI_COMMAND:-orca}" *', "${ORCA_CLI_COMMAND:-orca} *", '"$ORCA_CLI_COMMAND" *']
     # kit 1.9: lệnh bọc mọi lần gọi Orca; lệnh chụp màn chung (Chromium lỗi Mach port trong sandbox macOS)
     # kit 1.12: lệnh chạy bộ kiểm prototype (cùng lý do Chromium; tự chặn thư mục ngoài folder dự án)
+    # gop_nhanh.py (kit 1.16) không vào danh sách này: chỉ Vision có, và chỉ khi hồ sơ có quyen_vision.merge
     for ten in ("orca_gui.py", "chup_man.py", "kiem_chay.py"):
         p = (KIT / "kit" / ten).as_posix()
         ds += [f"python3 {p} *", f"python {p} *", f"py {p} *"]
@@ -443,6 +452,25 @@ def lenh_push_vision(hs: dict) -> list[str]:
     return ra
 
 
+def kho_vision_merge(hs: dict) -> list[Path]:
+    """Kho Vision được gộp nhánh theo lời anh (kit 1.16): `quyen_vision.merge`, mặc định trống. Cùng cách ghi với push."""
+    q = lay(hs, "quyen_vision", {}) or {}
+    ds = q.get("merge") if isinstance(q, dict) else None
+    return kho_vision_push({**hs, "quyen_vision": {"push": ds}}) if isinstance(ds, list) else []
+
+
+def worktree_khac(repo: Path) -> list[Path]:
+    """Các git worktree của repo ngoài thư mục chính. Orca có thể mở worker Bot PRISM ở đó, mà file quyền và hook nằm
+    trong `.claude/settings.local.json` không được git mang theo (kit 1.16)."""
+    try:
+        r = subprocess.run(["git", "-C", repo.as_posix(), "worktree", "list", "--porcelain"], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    ds = [Path(d[9:]) for d in r.stdout.splitlines() if d.startswith("worktree ")] if r.returncode == 0 else []
+    return [p for p in ds if p.is_dir() and p.resolve() != repo.resolve()]
+
+
 def remote_origin(kho: Path) -> str:
     try:
         r = subprocess.run(["git", "-C", kho.as_posix(), "remote", "get-url", "origin"], capture_output=True, text=True,
@@ -482,7 +510,9 @@ def ghi_quyen(hs: dict, ho_so: Path | None, home: Path, settings: Path, that: bo
     dung = (f'{hook} --dung-jarvis --so "{(thu_muc_bot(hs, "jarvis") / "CAU-HOI-MO.json").as_posix()}"'
             if bot == "jarvis" else "")
     khoi = quyen.khoi_quyen(che_do, thu_muc_du_an(hs), thu_muc_chi_doc(hs, ho_so, home), lenh_ngoai_sandbox(), mang,
-                            hook, dem, luu_y, dung, bot)
+                            # kit 1.16: không có sandbox thì trả lệnh ghép về cho bot viết lại, anh khỏi bấm
+                            hook + (f' --tra-lenh-ghep --bai-hoc "{bh}"' if che_do == "danh_sach" else ""),
+                            dem, luu_y, dung, bot)
     if ho_so is not None:     # chỉ file hồ sơ, không cả thư mục chứa nó (có thể là thư mục chung nhiều dự án)
         khoi["permissions"]["allow"].insert(0, f"Read({quyen.tuyet_doi(ho_so)})")
     lenh = []
@@ -493,6 +523,8 @@ def ghi_quyen(hs: dict, ho_so: Path | None, home: Path, settings: Path, that: bo
     elif bot == "vision":
         # kit 1.10 (V8, phương án A): Vision push đúng kho, đúng nhánh trong quyen_vision; không force (deny)
         lenh = lenh_push_vision(hs)
+        if kho_vision_merge(hs):
+            lenh += [f"{p} {(KIT / 'kit' / 'gop_nhanh.py').as_posix()} *" for p in ("python3", "python", "py")]
     khoi["permissions"]["allow"] += [f"Bash({l})" for l in lenh]
     if "sandbox" in khoi and lenh:
         khoi["sandbox"]["excludedCommands"] += lenh
@@ -658,6 +690,25 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
         tm = thu_muc_bot(hs, "tony")
         ghi("Tony: thư mục là repo lõi (git, có bots/)", ((tm / ".git").exists() and (tm / "bots").is_dir()) or None, str(tm))
 
+    if bot_bat(hs, "jarvis") and "jarvis" in orca_bot_ds(hs):
+        import man_hinh  # nạp muộn: cần Orca đang chạy
+        for ten, muc in ((TEN_NHIP_KIEM, "phiếu treo không ai gỡ"), (TEN_SO_TUAN, "không có sổ tuần để đo đội bot")):
+            if ten == TEN_SO_TUAN and not bot_bat(hs, "karen"):
+                continue
+            try:
+                bat = man_hinh.automation(ten)
+                ghi(f"Automation \"{ten}\"", bat or None, "đang bật" if bat else "không đọc được từ Orca" if bat is None
+                    else f"đang TẮT ({muc}): bật lại trong Orca, mục Automations")
+            except KeyError:
+                ghi(f"Automation \"{ten}\"", None, f"chưa có ({muc}): chạy kit/orca_bot.py --ho-so <hồ sơ> --tao-automation --that")
+
+    if co_prism and che_do_quyen_an_toan(hs) != "tat":
+        thieu = [p.as_posix() for p in worktree_khac(Path(str(lay(hs, "thu_muc.repo_prism"))))
+                 if not (p / ".claude" / "settings.local.json").is_file()]
+        if thieu:
+            ghi("Quyền và hook ở các worktree của repo PRISM", None,
+                "; ".join(thieu) + ": chưa có quyền tự duyệt, bot mở ở đó sẽ hỏi anh và không vào sổ. Chạy lại cai_dat.py cai --that")
+
     try:
         cd = che_do_quyen(hs)
         mo_ta = {"sandbox": "sandbox: lệnh Bash tự chạy, chỉ ghi được trong folder dự án",
@@ -773,14 +824,22 @@ def mo_ta_quyen_jarvis(hs: dict) -> str:
 def mo_ta_quyen_vision(hs: dict) -> str:
     """Khối quyen_vision thành câu cho CLAUDE.md của Vision (kit 1.10, V8 phương án A)."""
     kho = kho_vision_push(hs)
+    if gop := kho_vision_merge(hs):
+        merge = (" Được gộp vào `sprint/*` ở " + ", ".join(f"`{k.as_posix()}`" for k in gop) + " khi có lời anh, "
+                 f"chỉ bằng `{lenh_python()} {(KIT / 'kit' / 'gop_nhanh.py').as_posix()} --ho-so <hồ sơ> --kho <kho> --tu <nhánh> "
+                 "--vao sprint/<n> --loi-anh \"<nguyên văn, giờ>\"`; `main` vẫn là của anh.")
+    else:
+        merge = " Không được merge."
     if not kho:
-        return ("Không được push kho nào (hồ sơ chưa ghi `quyen_vision.push`): lệnh push của anh giao Bot PRISM như cũ.")
+        return ("Không được push kho nào (hồ sơ chưa ghi `quyen_vision.push`): lệnh push của anh giao Bot PRISM như cũ." + merge)
     nh = ", ".join(f"`{x}`" for x in nhanh_vision_push(hs))
     return ("Được push: " + ", ".join(f"`{k.as_posix()}`" for k in kho) + f", chỉ nhánh {nh}, luôn viết "
             "`git -C <kho> push origin <nhánh>` (một lệnh riêng; lệnh cài đã cho phép đúng dạng này nên không hỏi anh). "
-            "Không force, không xoá nhánh (bị chặn).")
+            "Không force, không xoá nhánh (bị chặn)." + merge)
 
 
+TEN_NHIP_KIEM = "Kiểm treo mỗi giờ"
+TEN_SO_TUAN = "Karen sổ tuần đội bot"
 PHUT_KIEM_PHIEU = 25   # kit 1.11 (anh chốt 16/12/2026): hẹn một lần kiểm 25 phút sau mỗi phiếu Jarvis giao
 
 
@@ -1025,6 +1084,10 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
                 continue
             bao = ghi_quyen(hs, ho_so, home, f, that, bot)
             (kh.canh_bao if bao.startswith("CẢNH BÁO") else kh.buoc).append(bao.removeprefix("CẢNH BÁO "))
+            if bot == "bot_prism":                       # kit 1.16: worker có thể mở ở worktree khác của repo
+                for wt in worktree_khac(f.parent.parent):
+                    bao = ghi_quyen(hs, ho_so, home, wt / ".claude" / "settings.local.json", that, bot)
+                    (kh.canh_bao if bao.startswith("CẢNH BÁO") else kh.buoc).append(bao.removeprefix("CẢNH BÁO "))
             if (f.parent.parent / ".git").exists():
                 kh.them_exclude(f.parent.parent, ".claude/settings.local.json")
                 kh.them_exclude(f.parent.parent, ".claude/*.truoc-tony-agents")
@@ -1066,7 +1129,11 @@ def cai(hs: dict, ho_so: Path, that: bool, home: Path) -> int:
     if that:
         phien_ban.ghi_da_cai(home, du_an, **phien_ban.dau_cai_moi(
             KIT, ho_so, thu_muc_da_cai(hs), [ten_bot(b) for b in BOT if bot_bat(hs, b)]),
-            model_theo_thu_muc=model_theo_thu_muc(hs))
+            model_theo_thu_muc=model_theo_thu_muc(hs),
+            # kit 1.16: lệnh bọc Orca tìm sổ giao nhận và chat điều phối từ thư mục phiên đang chạy
+            ban_giao=thu_muc_ban_giao(hs).resolve().as_posix(),
+            thu_muc_bot={b: thu_muc_lam_viec(hs, b).resolve().as_posix() for b in BOT
+                         if bot_bat(hs, b) and b != "tony" and str(thu_muc_lam_viec(hs, b)) not in ("", ".")})
     if lay(hs, "nhac_ban_moi", True) is not False:
         bao = phien_ban.them_hook(home / ".claude" / "settings.json", phien_ban.lenh_hook(KIT), that)
         (kh.canh_bao if bao.startswith("CẢNH BÁO") else kh.buoc).append(bao.removeprefix("CẢNH BÁO "))

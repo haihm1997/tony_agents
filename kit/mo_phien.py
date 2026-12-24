@@ -20,6 +20,9 @@ lệnh ghi handle mới vào danh bạ `DANH-BA-PANE.json` ở gốc thư mục 
 Kit 1.10 (V1): `--viec-dau <phiếu>` gửi phiếu đầu cùng lời mở phiên; lời mở luôn dặn "chào một dòng rồi làm ngay
 phiếu đang chờ trong cùng lượt", nên bot không còn chào xong rồi đứng.
 
+Kit 1.16: cùng bot, cùng việc trong 10 phút chỉ mở một lần (khoá `.khoa-mo-phien/` ở thư mục bàn giao), vì hai chat cùng
+nhận một tín hiệu từng mở hai phiên cho một việc. Mở lỗi thì khoá tự gỡ; cần mở lại ngay thì `--bo-khoa`.
+
 Jarvis mở phiên thay anh (kit 1.4, skill `jarvis-mo-phien`) thì thêm `--chi-khi-noi-phien-dat`: bot nào khối
 Nối phiên trong TRANG-THAI.md (hoặc file ở `--trang-thai`) chưa ĐẠT thì không mở, để không cắt ngang việc dở.
 
@@ -34,8 +37,10 @@ import json
 import os
 import shutil
 import subprocess
-from datetime import datetime
+import re
 import sys
+import time
+from datetime import datetime
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location("cai_dat", Path(__file__).resolve().parent / "cai_dat.py")
@@ -142,6 +147,35 @@ def ghi_danh_ba(hs: dict, bot: str, ket_qua: dict, viec: str) -> str:
     return gui
 
 
+PHUT_KHOA = 10
+
+
+def file_khoa(hs: dict, bot: str, viec: str) -> Path:
+    nhan = re.sub(r"[^\w-]+", "-", viec.strip().lower()).strip("-")[:60] or "khong-ten"
+    return cai_dat.thu_muc_ban_giao(hs) / ".khoa-mo-phien" / f"{bot}--{nhan}"
+
+
+def lay_khoa(hs: dict, bot: str, viec: str) -> int:
+    """0 khi lấy được khoá; ngược lại số phút từ lần mở trước (ít nhất 1). Tạo file kiểu "chưa có mới tạo" nên hai lệnh
+    chạy cùng lúc chỉ một lệnh lấy được."""
+    f = file_khoa(hs, bot, viec)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    for _ in range(2):
+        try:
+            with open(f, "x", encoding="utf-8") as h:
+                h.write(datetime.now().strftime("%Y-%m-%d %H:%M"))
+            return 0
+        except FileExistsError:
+            try:
+                tuoi = (time.time() - f.stat().st_mtime) / 60
+            except FileNotFoundError:
+                continue
+            if tuoi < PHUT_KHOA:
+                return max(1, int(tuoi))
+            f.unlink(missing_ok=True)
+    return 1
+
+
 def tim(obj, khoa: str):
     """Tìm giá trị đầu tiên của khoá trong JSON lồng (kết quả Orca có thể bọc trong result)."""
     if isinstance(obj, dict):
@@ -186,7 +220,8 @@ def lenh_doi_ten_cu(orca: str, du_lieu, ten: str, dong: bool = False, bo: set | 
                                   [orca, "terminal", "rename", "--terminal", str(o["handle"]), "--title",
                                    ten + HAU_TO_CU, "--json"])
                     return
-                sid = o.get("sessionId") or o.get("orcaSessionId")
+                # `chat rename` chỉ nhận sessionId; đưa orcaSessionId thì Orca trả agent_session_identity_required (kit 1.16)
+                sid = o.get("sessionId")
                 if sid and str(sid) not in bo:
                     ra.append([orca, "chat", "rename", "--session", str(sid), "--name", ten + HAU_TO_CU, "--json"])
                     return
@@ -206,6 +241,8 @@ def doi_ten_pane_cu(orca: str, ten: str, dong: bool = False, bo: set | None = No
     vì `chat rename` không nhận mã orca_session_id (lỗi agent_session_identity_required)."""
     bao = []
     bo = set(bo or set())
+    if cu and cu.get("orca_session_id") and not cu.get("session_id") and not cu.get("handle"):
+        bao.append(f"chat cũ \"{ten}\" không đổi tên được bằng lệnh, anh đóng tab đó khi tiện (không gửi phiếu vào đó)")
     if cu and cu.get("session_id") and str(cu["session_id"]) not in bo:
         ma, ra = chay([orca, "chat", "rename", "--session", str(cu["session_id"]), "--name", ten + HAU_TO_CU, "--json"])
         bao.append(f"đổi tên chat cũ thành \"{ten}{HAU_TO_CU}\"" if ma == 0
@@ -223,6 +260,9 @@ def doi_ten_pane_cu(orca: str, ten: str, dong: bool = False, bo: set | None = No
         for doi in lenh_doi_ten_cu(orca, du_lieu, ten, dong, bo):
             ma2, ra2 = chay(doi)
             viec = "đóng terminal cũ" if doi[2] == "close" else f"đổi tên pane cũ thành \"{ten}{HAU_TO_CU}\""
+            if "agent_session_identity_required" in ra2:
+                bao.append(f"chat cũ \"{ten}\" không đổi tên được bằng lệnh, anh đóng tab đó khi tiện (không gửi phiếu vào đó)")
+                continue
             bao.append(viec if ma2 == 0 else f"chưa {viec}: {ra2.strip()[:160]}")
     return bao
 
@@ -263,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--viec-dau", default="", help="phiếu đầu tiên (đường dẫn): bot chào xong làm ngay phiếu này (kit 1.10)")
     ap.add_argument("--dong-cu", action="store_true",
                     help="đóng terminal cũ cùng tên sau khi phiên mới mở được (kit 1.10); thiếu cờ thì chỉ đổi tên (cũ)")
+    ap.add_argument("--bo-khoa", action="store_true", help="mở dù cùng bot, cùng việc vừa mở trong 10 phút (kit 1.16)")
     a = ap.parse_args(argv)
     try:
         hs = cai_dat.doc_ho_so(a.ho_so)
@@ -296,12 +337,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {ten}:\n    {in_lenh(lenh)}\n    rồi đổi tên pane thành \"{ten}\" (chat rename hoặc terminal rename)"
                   + (", đóng terminal cũ cùng tên" if a.dong_cu else ""))
             continue
+        if a.bo_khoa:
+            file_khoa(hs, bot, a.viec).unlink(missing_ok=True)
+        phut = lay_khoa(hs, bot, a.viec)
+        if phut:
+            hong += 1
+            print(f"  {ten}: KHÔNG MỞ, phiên cho việc này vừa mở {phut} phút trước, gửi tới: "
+                  f"{(doc_danh_ba(hs).get(bot) or {}).get('gui_toi') or 'xem ' + TEN_DANH_BA}. Phiên đó hỏng thật thì thêm --bo-khoa.")
+            continue
         dong_cu = doc_danh_ba(hs).get(bot) or {}
         if not a.dong_cu:
             cu = doi_ten_pane_cu(orca, ten, cu=dong_cu)
         ma, ra = chay(lenh)
         if ma != 0:
             hong += 1
+            file_khoa(hs, bot, a.viec).unlink(missing_ok=True)
             print(f"  {ten}: KHÔNG MỞ ĐƯỢC\n    {ra.strip()[:400]}")
             if "unknown" in ra.lower() or "not a command" in ra.lower():
                 print("    Orca của anh chưa có `agent launch`: cập nhật Orca, hoặc mở tay như CAI-DAT.md.")

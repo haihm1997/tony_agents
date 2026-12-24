@@ -70,6 +70,7 @@ Lấy đúng dòng lệnh từ hồ sơ (`prism.lenh_kiem`, hoặc checklist imp
    - Blocker còn mở (mã finding, luật, nội dung).
    - Finding mới, đã đóng, mang sang; dòng Continuity (carried, new, closed).
    - Kiểm máy (validate_proposal, effective truth, scan_drift).
+   - Bảng đếm theo lớp luật và lớp lặp ở hai vòng: `python <thư mục skill>/scripts/loc_finding.py <báo cáo> --truoc <báo cáo vòng trước>` (kit 1.16; lọc thêm bằng `--muc blocker`, `--luat SEM`; không ghép `grep | sort`).
    - Dòng `Next` PRISM đề xuất.
    - Commit vừa tạo.
 

@@ -26,7 +26,7 @@ orca_bot: []              # ví dụ: [jarvis]; xem CAI-DAT-ORCA-BOT.md
 # Merge, approve, ghi Jira/Confluence/Notion/Drive và câu loại D luôn là cổng của anh, không cấp ở đây được.
 quyen_jarvis:
   push: []                # kho Jarvis được push, ví dụ: [99_ban-giao]
-  duyet_thay: []          # loại việc Jarvis duyệt thay anh, ví dụ: ["lô ghi sổ Karen không có câu loại D"]
+  duyet_thay: []          # (máy công ty: điền dòng ví dụ để Jarvis duyệt lô Karen) loại việc Jarvis duyệt thay anh, ví dụ: ["lô ghi sổ Karen không có câu loại D"]
   tu_chon_viec_tiep: false  # true: Jarvis tự chọn việc kế tiếp trong kế hoạch anh đã giao
   mo_phien: true          # kit 1.4: Jarvis tự mở phiên mới cho bot theo luật chung 18 (skill jarvis-mo-phien); false: chỉ nhắc anh
 
@@ -36,6 +36,7 @@ quyen_jarvis:
 quyen_vision:
   push: []                # ví dụ: [repo_prism] (= thu_muc.repo_prism) hay tên kho / đường dẫn tuyệt đối
   nhanh: ["docs/*", "sprint/*"]   # mẫu nhánh được push
+  merge: []               # kit 1.16: kho Vision được gộp nhánh vào sprint/* khi có lời anh, ví dụ [repo_prism]; main vẫn của anh
 
 # Sự thật của dự án anh đã chốt (kit 1.10): mọi bot đọc trước khi hỏi anh, không hỏi lại câu dựng trên tiền đề trái với đây.
 # Mỗi dòng một câu ngắn kèm nguồn, ví dụ: "OneID chỉ đăng nhập bằng SĐT hoặc VNeID (anh chốt 12/12)"

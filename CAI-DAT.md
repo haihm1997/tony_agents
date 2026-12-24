@@ -309,11 +309,11 @@ Cổng qua đợt 4 (em đề xuất, theo cách đo của các đợt trước)
 1. Kéo bản mới: `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that`. Hồ sơ không đổi. Mở chat mới cho mọi bot để nạp luật 15.
 2. Sổ nằm ở `<thư mục bài học>/su-kien.jsonl`, file tuần ở `<thư mục bài học>/so-tuan/`. Thư mục bài học là `thu_muc.bai_hoc` của hồ sơ (trống thì `<cha của Phase 0>/<du_an>-bai-hoc`), ngoài repo lõi.
 3. Khi bot trình mà anh không duyệt ngay, anh có thể gõ một nhãn ngắn ở cuối câu trả lời: `sai-nguon`, `thieu-buoc`, `sai-pham-vi`, `sai-giong`, `giao-nham`, `loi-cong-cu`. Không gõ thì bot tự đề xuất nhãn, anh sửa nếu sai.
-4. Thứ Sáu, nhắn Karen "sổ tuần đội bot". Automation (tuỳ chọn, tạo ở trạng thái tắt, bật khi chạy tay đã ổn):
+4. Lần đầu, nhắn Karen "sổ tuần đội bot" để có file đầu tiên. Ổn thì tạo automation 11:30 thứ Sáu (cùng nhịp kiểm treo của Jarvis) bằng một lệnh, kit 1.16:
    ```
-   orca automations create --name "Karen sổ tuần đội bot" --trigger weekly --time 11:30 --prompt "Làm sổ tuần đội bot theo karen-so-tuan (kể cả bước dọn rác), báo anh một dòng" --provider claude --workspace <thư mục Karen> --disabled
+   python3 kit/orca_bot.py --ho-so <hồ sơ> --tao-automation --that
    ```
-   Cờ lệnh kiểm lại bằng `orca skills get orca-cli`.
+   Lệnh chỉ tạo cái còn thiếu, đọc lại để chắc tên đúng. `cai_dat.py kiem` báo khi một trong hai đang tắt hay không có.
 5. Anh đọc file tuần, ghi nhận xét ở mục "Ghi chú của anh", soát lại không còn dữ liệu thật, rồi gửi về thread rà soát. Tony đọc file bằng `gom_bai_hoc.py --so-tuan <file>` và đề xuất lô sửa.
 
 Cách đọc file tuần: tỉ lệ duyệt ngay tăng và số can thiệp giảm qua các tuần là bot đang khá lên. Một nhãn lặp ở cùng bot hai tuần liền là chỗ cần sửa skill. Mục 4 có dòng là luật đã có mà chưa ăn: nâng lên script kiểm.

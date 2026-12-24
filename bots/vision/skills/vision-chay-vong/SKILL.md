@@ -48,7 +48,7 @@ Gửi Bot PRISM phiếu loại `chuan-bi`. Bot PRISM sẽ: chuyển về nhánh 
 1. Ghi commit hash vào `effective_truth_pinned` của brief đã chốt (đây là sửa front matter được phép; ghi vào nhật ký thay đổi của brief).
 2. Chạy `vision-kiem-brief` lần 2 tại commit đó. Có lỗi mới hoặc dải mã bị giữ chạm brief thì dừng, báo anh.
 3. Cổng trước inbox: khi hồ sơ bật `giam_khao`, brief phải có bảng chấm mới nhất của Happy Hogan ở mức ĐẠT, hoặc ĐẠT CÓ ĐIỀU KIỆN mà anh đã ghi chấp nhận. Chưa có thì gửi chấm trước, không chép vào inbox.
-4. Đọc sổ tay PRISM (mục "Sổ tay PRISM" dưới). Mẫu finding đã lặp từ 2 lần trở lên mà brief còn dính thì sửa trước khi chép. Mẫu chưa lặp thì để PRISM bắt; anh chốt không bắt buộc bắt hết trước PRISM.
+4. Brief cho màn cỡ "tạo mới" nên ra 4–6 story; nhiều hơn thì tách brief trước khi import (kit 1.16: story càng nhiều, validate càng nhiều vòng). Đọc sổ tay PRISM (mục "Sổ tay PRISM" dưới). Mẫu finding đã lặp từ 2 lần trở lên mà brief còn dính thì sửa trước khi chép. Mẫu chưa lặp thì để PRISM bắt; anh chốt không bắt buộc bắt hết trước PRISM.
 5. Chép brief đã chốt thành `product.md` trong thư mục inbox riêng (`prism.thu_muc_inbox`), **chỉ đúng file đó**. Bản trong thư mục Phase 0 giữ nguyên làm bản gốc.
 
 ## Bước 3: phiếu import
@@ -63,6 +63,7 @@ Với mỗi phiếu Bot PRISM trả về có câu hỏi hoặc finding: chạy s
 
 - **Một lô feedback cho mỗi vòng validate.** Gom mọi câu trả lời và mọi sửa của vòng đó vào một phiếu; câu nào còn chờ anh thì chờ đủ rồi mới gửi, trừ khi câu đó không chạm phần đang sửa.
 - **Sửa một chỗ thì tìm mọi chỗ.** Trước khi ghi phiếu feedback, `grep` trong proposal mọi nơi nhắc cùng nội dung (tên trường, mã luật, con số, câu thông báo) và liệt kê hết vào phiếu. Sửa sót một nơi là nguồn finding mới thường gặp nhất.
+- **Quét trước validate.** Repo PRISM có `effective_truth.py` thì nhờ Bot PRISM chạy với `--upstream-drafts`, sửa hết chỗ nó báo rồi mới validate.
 - **AC là chuẩn.** Khi AC và prototype lệch nhau, sửa prototype theo AC (giao Dum-E qua `vision-giao-prototype`), không sửa AC theo prototype, trừ khi anh nói khác.
 - Spec worker không cấm subagent: Bot PRISM được dùng subagent cho việc một lượt (đọc báo cáo validate dài, tra chéo nhiều file).
 
@@ -78,7 +79,8 @@ Sau mỗi vòng validate, cập nhật bảng "Số finding theo vòng" trong `T
 |---|---|
 | Phần mình hết blocker, warn còn lại anh đã chấp nhận hoặc không có | Bước 6 |
 | Còn blocker phần mình, vòng < 5, số mới đang giảm | Quay bước 4 |
-| Vòng thứ 5 xong mà còn blocker | Dừng, phiếu `ket-thuc` trạng thái `dung-lai`, kèm danh sách câu còn kẹt. Chỉ chạy vòng 6 trở đi khi anh cho phép bằng lời trong phiếu trả lời; ghi câu đó và giờ vào `TRANG-THAI.md`, ghi sổ sự kiện cổng `tran-vong` |
+| Một lớp luật (ví dụ SEM-1) có finding mới ở **hai vòng liền** (`loc_finding.py --truoc` của Bot PRISM in sẵn) | Chưa sửa từng finding. Rà cả nhóm: liệt kê mọi chỗ trong proposal thuộc lớp đó, sửa hết trong một phiếu feedback, rồi mới validate (kit 1.16) |
+| Vòng thứ 5 xong mà còn blocker | **Bắt buộc dừng** và báo anh, kể cả khi chỉ còn một blocker (kit 1.16: có PRD chạy tới 14 vòng): phiếu `ket-thuc` trạng thái `dung-lai`, kèm danh sách câu còn kẹt. Chỉ chạy vòng 6 trở đi khi anh cho phép bằng lời trong phiếu trả lời; ghi câu đó và giờ vào `TRANG-THAI.md`, ghi sổ sự kiện cổng `tran-vong` |
 | Số finding mới của phần mình không giảm qua 2 vòng liên tiếp | Dừng sớm như trên, ghi lý do "vòng lặp không hội tụ" |
 | Bot PRISM báo bất thường (file lạ bị đụng, mã trùng, hook từ chối) | Dừng, chuyển nguyên bằng chứng cho anh, không tự xử lý |
 

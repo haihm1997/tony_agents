@@ -13,6 +13,23 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.16 — 24/12/2026
+
+Retro kit 1.10 đến 1.15.1 trên hai máy: 12 vấn đề, anh chốt xử lý hết trong một bản và nâng số câu hỏi mỗi lượt từ 4 lên 8.
+
+- **Kiểm treo đúng chỗ.** `kiem_treo.py` viết lại: nhận việc đã đóng ở một nơi (`kit/viec.py`), biết phiếu đã trả qua sổ giao nhận mà lệnh gửi tự ghi (`SO-GIAO-NHAN.jsonl`), đọc màn của pane để thấy bot dừng ở hộp quyền, đăng nhập, hết hạn mức. Chỉ đánh thức Jarvis khi có chỗ mới hay chỗ cũ quá 4 giờ. Lệnh `dong` đóng việc trong một bước.
+- **Bài học tới được bot.** `luu_y.py` nhận thêm khuôn `- 22/12 (v45): ...`, hiểu "đề xuất, chờ anh duyệt" là chưa thành luật, chỉ đọc bảng có cột Bài học; `--soat` chỉ dòng sai khuôn, `--da-vao` đánh dấu bài đã thành luật.
+- **Bớt bấm quyền trên Windows.** Hook trả lại lệnh ghép kèm cách viết đúng để bot tự sửa. Quyền và hook được ghi cả vào các worktree của repo PRISM. `loc_finding.py` thay lệnh ghép lọc finding.
+- **Gửi đúng nơi, không gửi vào chỗ chết.** Lệnh gửi tự điền chat đã giao phiếu, từ chối khi pane mất, đang đăng nhập, hết hạn mức và in cách khôi phục. Cùng bot cùng việc trong 10 phút chỉ mở một phiên. `so-phieu` cấp số phiếu không trùng.
+- **Prototype.** `kiem_chay.py` soát cú pháp trước, in file và md5 đang kiểm, dừng khi ca trỏ bản khác, `--tu-cu` tìm chữ cũ; `--day-du` cần `--file` và bộ `ca_bat_buoc.py` (bấm mọi dòng, dữ liệu bản cũ, canh hàng, đường kẻ, tương phản). Jarvis tự mở và bấm thử trước khi trình anh.
+- **Brief và PRISM.** `kiem_brief.py` thêm K13–K16, thôi báo nhầm chữ JSON trên tên nút; `kiem_goi.py` thêm G8–G10 và chạy cho cả brief công ty. Lớp lỗi lặp hai vòng thì rà cả nhóm; hết vòng 5 bắt buộc dừng báo anh.
+- **Quyền và phạm vi.** `KE-HOACH.md` có mục "Uỷ quyền cho việc này". Góp ý chỉ áp màn anh nêu. Câu mở trong brief, câu consent, câu nới chốt chặn luôn là của anh. Vision gộp nhánh vào `sprint/*` bằng `gop_nhanh.py` khi hồ sơ cho phép, mặc định tắt.
+- **Số đo và lỗi nhỏ.** `orca_bot.py --tao-automation` tạo nhịp kiểm treo và sổ tuần; `cai_dat.py kiem` báo khi chúng tắt. Sổ sự kiện không ghi trùng một lần duyệt. `so_jira.py --the` so comment đã đăng với bản duyệt.
+
+- **Hồ sơ:** thêm trường `quyen_vision.merge` (mặc định trống, không cần sửa hồ sơ cũ).
+- **Mở chat mới:** mọi bot.
+- **Anh làm tay:** chạy `python3 kit/cap_nhat.py --ho-so <hồ sơ> --that`, rồi `python3 kit/orca_bot.py --ho-so <hồ sơ> --that` và `python3 kit/orca_bot.py --ho-so <hồ sơ> --tao-automation --that` (Windows: `py`). Automation nào lệnh báo đang TẮT thì bật lại trong Orca. Muốn Jarvis duyệt lô ghi sổ thay anh thì điền `quyen_jarvis.duyet_thay`. Muốn Vision gộp nhánh sprint thì điền `quyen_vision.merge`.
+
 ## 1.15.1 — 17/12/2026
 
 Bộ test đỏ 4 ca trên máy Mac có Orca thật, từ 1.10.1 tới 1.15, làm luật "test đỏ thì không commit" mất tác dụng. Hai nguyên nhân, không ca nào do hành vi bot sai ở dự án.

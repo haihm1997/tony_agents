@@ -8,6 +8,9 @@
 Sổ là file `<thư mục bài học>/su-kien.jsonl`, mỗi dòng một sự kiện, chỉ thêm, không sửa dòng cũ.
 Thư mục bài học nằm ngoài repo lõi (hồ sơ thu_muc.bai_hoc). Karen tổng hợp sổ thành file tuần bằng so_tuan.py.
 
+Kit 1.16: hai bot cùng ghi một lần duyệt (cùng việc, cổng, kết quả, câu của anh, trong ngày) thì chỉ giữ dòng đầu;
+lệnh sau báo "đã có" và thoát 0. Sổ từng có 2–3 dòng cho một câu của anh nên tỉ lệ duyệt ngay bị lệch.
+
 Mã thoát: 0 đã ghi; 1 sai giá trị, thiếu nhãn khi anh không duyệt ngay, hoặc câu của anh lộ email, số điện thoại.
 """
 
@@ -85,6 +88,32 @@ def kiem(sk: dict) -> list[str]:
     return loi
 
 
+def da_co(thu_muc: Path, sk: dict) -> str:
+    """Bot đã ghi đúng lần duyệt này trong cùng ngày; rỗng khi chưa ai ghi. Không có câu của anh thì chỉ coi là trùng khi
+    cùng bot, cùng phút (hai lần duyệt ngay ở một cổng trong ngày là chuyện thường)."""
+    if sk.get("loai") != "cong":
+        return ""
+    cau = re.sub(r"\W+", " ", str(sk.get("cau_anh", "")).lower()).strip()
+    try:
+        dong = (thu_muc / TEN_SO).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return ""
+    for d in reversed(dong):
+        try:
+            x = json.loads(d)
+        except ValueError:
+            continue
+        if not isinstance(x, dict) or any(x.get(k) != sk.get(k) for k in ("loai", "viec", "cong", "ket_qua")):
+            continue
+        if cau:
+            if re.sub(r"\W+", " ", str(x.get("cau_anh", "")).lower()).strip() == cau \
+                    and str(x.get("luc", ""))[:10] == sk["luc"][:10]:
+                return str(x.get("bot"))
+        elif x.get("bot") == sk["bot"] and x.get("luc") == sk["luc"] and not x.get("cau_anh"):
+            return str(x.get("bot"))
+    return ""
+
+
 def ghi(thu_muc: Path, sk: dict) -> Path:
     thu_muc.mkdir(parents=True, exist_ok=True)
     p = thu_muc / TEN_SO
@@ -127,6 +156,9 @@ def main(argv: list[str] | None = None) -> int:
         for x in loi:
             print(f"LỖI: {x}")
         return 1
+    if ai := da_co(a.bai_hoc, sk):
+        print(f"Lần duyệt này {ai} đã ghi, không ghi lại")
+        return 0
     print(f"Đã ghi vào {ghi(a.bai_hoc, sk)}")
     return 0
 

@@ -11,7 +11,10 @@ thúc lượt khi sổ còn câu anh đã trả lời mà chưa chuyển, hoặc
     python3 <kit>/kit/so_cau_hoi.py --so <sổ> tra --ma C3 --cau-anh "<câu anh nguyên văn>"
     python3 <kit>/kit/so_cau_hoi.py --so <sổ> chuyen --ma C3          # sau khi đã reply nguyên văn tới bot
     python3 <kit>/kit/so_cau_hoi.py --so <sổ> doi-chieu               # đã đọc lời mới, không câu nào được trả lời
+    python3 <kit>/kit/so_cau_hoi.py --so <sổ> huy --ma C3 --ly-do "<vì sao không cần hỏi nữa>"     # kit 1.16
     python3 <kit>/kit/so_cau_hoi.py --so <sổ> xem
+
+"Đã chuyển" chưa phải là bot đã nhận: kiem_treo.py báo khi bot không có tin nào sau 20 phút (kit 1.16).
 
 `--ma` nhận nhiều mã cách nhau dấu phẩy. Mã thoát: 0 xong, 1 sai mã hay thiếu tham số, 2 sổ hỏng.
 """
@@ -28,7 +31,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 TEN_SO = "CAU-HOI-MO.json"
-MO, DA_TRA, DA_CHUYEN = "mo", "da-tra", "da-chuyen"
+MO, DA_TRA, DA_CHUYEN, HUY = "mo", "da-tra", "da-chuyen", "huy"
 
 
 def bay_gio() -> str:
@@ -56,7 +59,7 @@ def doc(p: Path) -> dict:
 def ghi(p: Path, d: dict) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     # câu đã chuyển quá 30 dòng thì bỏ bớt cho sổ gọn (lịch sử đầy đủ ở nhật ký bàn giao và lo-<ma>.md)
-    xong = [c for c in d["cau"] if c.get("trang_thai") == DA_CHUYEN]
+    xong = [c for c in d["cau"] if c.get("trang_thai") in (DA_CHUYEN, HUY)]
     if len(xong) > 30:
         bo = {id(c) for c in xong[:-30]}
         d["cau"] = [c for c in d["cau"] if id(c) not in bo]
@@ -67,6 +70,13 @@ def ghi(p: Path, d: dict) -> None:
 
 def dang_mo(d: dict) -> list[dict]:
     return [c for c in d.get("cau", []) if c.get("trang_thai") in (MO, DA_TRA)]
+
+
+def cua_viec(c: dict, viec: str) -> bool:
+    """Câu thuộc việc `viec`: mã lô `<viec>-Q<n>`, phiếu nằm trong thư mục việc, hay câu nhắc tên việc."""
+    lo = str(c.get("lo", ""))
+    return bool(viec) and (lo == viec or lo.startswith(viec + "-Q") or viec in Path(str(c.get("phieu", ""))).parts
+                           or viec in str(c.get("cau", "")))
 
 
 def ly_do_chan(d: dict, loi_moi_luc: str = "") -> str:
@@ -102,6 +112,9 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--cau-anh", required=True)
     c = sub.add_parser("chuyen")
     c.add_argument("--ma", required=True)
+    h = sub.add_parser("huy")
+    h.add_argument("--ma", required=True)
+    h.add_argument("--ly-do", required=True)
     sub.add_parser("doi-chieu")
     sub.add_parser("xem")
     a = ap.parse_args(argv)
@@ -139,6 +152,8 @@ def main(argv: list[str] | None = None) -> int:
         x = theo_ma[k]
         if a.lenh == "tra":
             x.update(trang_thai=DA_TRA, cau_anh=a.cau_anh.strip()[:500], tra_luc=bay_gio())
+        elif a.lenh == "huy":
+            x.update(trang_thai=HUY, ly_do=a.ly_do.strip()[:200], huy_luc=bay_gio())
         else:
             x.update(trang_thai=DA_CHUYEN, chuyen_luc=bay_gio())
     d["doi_chieu_luc"] = bay_gio()

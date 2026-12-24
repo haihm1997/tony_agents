@@ -40,13 +40,17 @@ Kết quả mỗi dòng là một trong: ĐẠT, LỖI, CẦN XÉT, CẢNH BÁO,
 | K10 | Khối đang dẫn tới mã bị chạm mà §16 chưa có; pack DRAFT trùng mã | SEM-1, XS-1 |
 | K11 | Không ảnh, không dẫn chiếu mơ hồ, không phần khám phá | File tự đứng được |
 | K12 | Sprint đích thống nhất | Phân loại "Conflicting" lúc import |
+| K13 | Story có câu chặn sprint thì chính dòng story ghi "Chưa sẵn sàng", không chỉ bảng §15 | PROD-1 |
+| K14 | Không còn mã gói, số bản của Lab, nguyên mẫu | File tự đứng được |
+| K15 | Dẫn chiếu §n trỏ tới mục có thật | LINK-1 |
+| K16 | Không sót tên, mã cũ (`--tu-cu "a,b"`, bắt buộc truyền khi brief vừa đổi tên) | Từ dùng thống nhất |
 
-## Bước 1b: kiểm gói đặc tả (dự án không PRISM, gói có B6, B10, B11)
+## Bước 1b: kiểm quy tắc và kịch bản (mọi gói và brief có kịch bản mã 10.x.y)
 
-Với gói đặc tả kiểu Lab (quy tắc ở B6, kịch bản ở B10, câu chữ ở B11), chạy thêm trước khi gửi chấm:
+Chạy thêm trước khi gửi chấm, cho gói đặc tả kiểu Lab (B6, B10, B11) và cả brief công ty (§6, §10, §11; kit 1.16: luật không có kịch bản là lớp finding lặp nhiều nhất của PRISM):
 
 ```
-python <thư mục skill>/scripts/kiem_goi.py <gói.md> [--goi PRD-X] [--json]
+python <thư mục skill>/scripts/kiem_goi.py <gói.md> [--goi PRD-X] [--tu-cu "tên cũ"] [--json]
 ```
 
 | Mã | Kiểm | Mức |
@@ -58,6 +62,9 @@ python <thư mục skill>/scripts/kiem_goi.py <gói.md> [--goi PRD-X] [--json]
 | G5 | "[GIẢ ĐỊNH]", "em suy luận" ở mục 5–16 có C1.n đi kèm | CẢNH BÁO |
 | G6 | Nhóm kịch bản có Happy; nhóm từ 3 dòng có Error | CẢNH BÁO |
 | G7 | Không dùng câu "Ngoài phạm vi nguyên mẫu" | LỖI |
+| G8 | Mỗi kịch bản một điều kiện, không nối bằng "hoặc" | CẢNH BÁO |
+| G9 | Mã kịch bản dẫn ở mục khác có thật ở mục 10 | LỖI |
+| G10 | Không sót tên, mã cũ truyền qua `--tu-cu` | LỖI |
 
 Mã thoát 0 là sạch, 1 là còn LỖI, 2 là không đọc được file. Còn LỖI thì sửa rồi chạy lại, không gửi chấm. Lưu kết quả vào `kiem/kiem-goi-lan-<n>.md`. Phần script đã kiểm thì không tự kiểm tay lại (ví dụ "mỗi Must có Happy và Error" đã nằm trong G6).
 
