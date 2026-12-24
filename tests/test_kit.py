@@ -1531,6 +1531,36 @@ class TestKit14NgheCanh(unittest.TestCase):
         self.assertEqual(rc, 1, ra)
         self.assertIn("VƯỢT", ra)
 
+    def test_do_ngu_canh_khong_theo_duong_dan_may(self):
+        """Kit 1.16.1: máy đường dẫn dài và ngắn phải ra cùng số đo, và bot còn khoảng dư để thêm chữ."""
+        def do_o(goc: Path) -> dict[str, int]:
+            kit = goc / "kit-loi"
+            shutil.copytree(GOC, kit, ignore=shutil.ignore_patterns(".git", "__pycache__", "tests"))
+            p0, home, hs_f = goc / "phase0", goc / "home", goc / "ho-so" / "du-an-gia.yaml"
+            p0.mkdir()
+            hs_f.parent.mkdir()
+            hs_f.write_text(self.hs.read_text(encoding="utf-8").replace((self.tam / "phase0").as_posix(), p0.as_posix()),
+                            encoding="utf-8")
+            ma = ("import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import cai_dat, do_ngu_canh as d; "
+                  "hs, home = Path(sys.argv[2]), Path(sys.argv[3]); "
+                  "assert cai_dat.main(['cai', '--ho-so', str(hs), '--home', str(home), '--that']) == 0; "
+                  "h = cai_dat.doc_ho_so(hs); print('KQ', *[f\"{b}={d.do_bot(h, b, home, hs)['ky_tu_nap']}\" "
+                  "for b in ('vision', 'jarvis', 'karen', 'happy_hogan')])")
+            r = subprocess.run([sys.executable, "-c", ma, str(kit / "kit"), str(hs_f), str(home)], capture_output=True,
+                               text=True, encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            dong = next(d for d in r.stdout.splitlines() if d.startswith("KQ "))
+            return {k: int(v) for k, v in (x.split("=") for x in dong.split()[1:])}
+
+        ngan, dai = self.tam / "a", self.tam / "thu-muc-nguoi-dung" / "Desktop-cong-viec" / "du-an-ten-kha-dai"
+        ngan.mkdir()
+        dai.mkdir(parents=True)
+        so_ngan, so_dai = do_o(ngan), do_o(dai)
+        self.assertEqual(so_ngan, so_dai)
+        tran = do_ngu_canh.NGAN_SACH_MAC_DINH * do_ngu_canh.KY_TU_MOI_TOKEN
+        for bot, so in so_ngan.items():
+            self.assertLessEqual(so, tran, bot)
+
     def test_orca_bot_chep_skill_vao_nha(self):
         self.cai()
         nha = self.tam / "orca-bots" / "jarvis"

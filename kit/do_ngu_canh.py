@@ -6,6 +6,8 @@ cha; các file CLAUDE.md của bot bảo đọc đầu phiên (luật chung, ma 
 phần lưu ý chờ duyệt hook đầu phiên in ra (kit 1.10, kit/luu_y.py, trần khoảng 450 token);
 và mô tả của các skill bot thấy. Đổi ra token theo tỷ lệ khoảng 2,2 ký tự tiếng Việt mỗi token (sai số ±25%;
 số chính xác: gõ /context trong phiên của bot).
+Đường dẫn thư mục của máy (repo lõi, thư mục nhà, thư mục dự án) tính cố định 30 ký tự mỗi chỗ, để cùng một bản kit ra
+cùng kết luận trên mọi máy (kit 1.16.1).
 
     python3 kit/do_ngu_canh.py --ho-so <hồ sơ>                  # bảng tóm tắt mọi bot đang bật
     python3 kit/do_ngu_canh.py --ho-so <hồ sơ> --chi-tiet       # thêm từng file
@@ -37,6 +39,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 KY_TU_MOI_TOKEN = 2.2
 NGAN_SACH_MAC_DINH = 15000
+KY_TU_MOI_GOC = 30
 RE_IMPORT = re.compile(r"(?:^|\s)@(~?[\w./\\:\-]+\.md)\b")
 RE_DUONG_DAN = re.compile(r"`([^`\n]+?\.(?:md|yaml|yml))`")
 
@@ -50,6 +53,30 @@ def doc(p: Path) -> str:
         return p.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
+
+
+def goc_may(hs: dict, ho_so: Path | None, home: Path) -> list[str]:
+    """Các thư mục gốc của máy có thể nằm trong file nạp, dài trước ngắn sau để thư mục con được thay trước thư mục cha."""
+    tm = hs.get("thu_muc") if isinstance(hs.get("thu_muc"), dict) else {}
+    ds = [cai_dat.KIT, home, *(Path(v).expanduser() for v in tm.values() if isinstance(v, str) and v.strip()),
+          cai_dat.thu_muc_ban_giao(hs), cai_dat.thu_muc_bai_hoc(hs),
+          *(cai_dat.thu_muc_lam_viec(hs, b) for b in cai_dat.BOT if cai_dat.bot_bat(hs, b))]
+    if ho_so:
+        ds.append(ho_so.absolute().parent)
+    ra = set()
+    for p in ds:
+        if p.is_absolute() and p != Path(p.anchor):
+            for q in (p, p.resolve()):
+                ra |= {str(q), q.as_posix()}
+    return sorted(ra, key=lambda x: (-len(x), x))
+
+
+def dem_ky_tu(chu: str, goc: list[str]) -> int:
+    """Số ký tự của file nạp, mỗi thư mục gốc của máy tính KY_TU_MOI_GOC ký tự."""
+    if not goc:
+        return len(chu)
+    mau = re.compile("(?:" + "|".join(re.escape(g) for g in goc) + r")(?![\w.-])")
+    return len(mau.sub("x" * KY_TU_MOI_GOC, chu))
 
 
 def file_tu_nap(tm: Path, home: Path, ten: tuple[str, ...]) -> list[Path]:
@@ -99,7 +126,8 @@ def mo_ta_skill(thu_muc: Path) -> tuple[int, int]:
     return so, ky_tu
 
 
-def do_bot(hs: dict, bot: str, home: Path) -> dict:
+def do_bot(hs: dict, bot: str, home: Path, ho_so: Path | None = None) -> dict:
+    goc = goc_may(hs, ho_so, home)
     tm = cai_dat.thu_muc_lam_viec(hs, bot)
     gemini = bot == "friday" and cai_dat.friday_agent(hs) != "claude"
     ten_ngu_canh = ("AGENTS.md", "GEMINI.md") if gemini else ("CLAUDE.md", "CLAUDE.local.md")
@@ -129,13 +157,13 @@ def do_bot(hs: dict, bot: str, home: Path) -> dict:
     for d in nha_skill:
         s, k = mo_ta_skill(d)
         so_skill, ky_tu_skill = so_skill + s, ky_tu_skill + k
-    file_ds = [(p, len(doc(p))) for p in tu_nap + doc_dau]
+    file_ds = [(p, dem_ky_tu(doc(p), goc)) for p in tu_nap + doc_dau]
     if not gemini:
         # kit 1.10 (V14): lưu ý chờ duyệt hook SessionStart in vào ngữ cảnh; đo đúng phần sẽ nạp
         ly = luu_y.in_luu_y(cai_dat.thu_muc_bai_hoc(hs), bot)
         if ly:
             file_ds.append((Path(cai_dat.thu_muc_bai_hoc(hs)) / f"{luu_y.TEN_FILE.get(bot, bot)}.md (lưu ý, hook)",
-                            len(ly)))
+                            dem_ky_tu(ly, goc)))
     kt_nap = sum(k for _, k in file_ds)
     return {"bot": bot, "thu_muc": tm, "file": file_ds, "ky_tu_nap": kt_nap, "so_skill": so_skill,
             "ky_tu_skill": ky_tu_skill, "token_nap": token(kt_nap), "token_skill": token(ky_tu_skill)}
@@ -163,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{'Bot':26} {'File nạp':>9} {'≈ token':>8} {'Skill thấy':>10} {'≈ token':>8}  Ghi chú")
     vuot = 0
     for bot in ds:
-        r = do_bot(hs, bot, a.home)
+        r = do_bot(hs, bot, a.home, a.ho_so)
         ghi_chu = ""
         if r["token_nap"] > ngan_sach:
             vuot += 1
