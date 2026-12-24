@@ -709,6 +709,14 @@ def kiem(hs: dict, duong_dan_ho_so: Path) -> int:
             ghi("Quyền và hook ở các worktree của repo PRISM", None,
                 "; ".join(thieu) + ": chưa có quyền tự duyệt, bot mở ở đó sẽ hỏi anh và không vào sổ. Chạy lại cai_dat.py cai --that")
 
+    for bot in BOT_RIENG:
+        f = thu_muc_bot(hs, bot) / "TRANG-THAI.md"
+        if bot_bat(hs, bot) and f.is_file():
+            n = len(f.read_text(encoding="utf-8", errors="replace"))
+            if n > TRAN_TRANG_THAI:
+                ghi(f"{BOT_RIENG[bot]}: TRANG-THAI.md gọn", None,
+                    f"{n} ký tự, nạp lại ở mỗi phiên mới: chạy kit/gon_trang_thai.py --ho-so <hồ sơ> --that")
+
     try:
         cd = che_do_quyen(hs)
         mo_ta = {"sandbox": "sandbox: lệnh Bash tự chạy, chỉ ghi được trong folder dự án",
@@ -839,6 +847,7 @@ def mo_ta_quyen_vision(hs: dict) -> str:
 
 
 TEN_NHIP_KIEM = "Kiểm treo mỗi giờ"
+TRAN_TRANG_THAI = 12000   # ký tự; quá thì `kiem` cảnh báo (kit 1.17)
 TEN_SO_TUAN = "Karen sổ tuần đội bot"
 PHUT_KIEM_PHIEU = 25   # kit 1.11 (anh chốt 16/12/2026): hẹn một lần kiểm 25 phút sau mỗi phiếu Jarvis giao
 

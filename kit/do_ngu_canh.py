@@ -30,6 +30,10 @@ cai_dat = importlib.util.module_from_spec(_spec)
 sys.modules.setdefault("cai_dat", cai_dat)
 _spec.loader.exec_module(cai_dat)
 
+_spec_v = importlib.util.spec_from_file_location("viec", Path(__file__).resolve().parent / "viec.py")
+viec = importlib.util.module_from_spec(_spec_v)
+_spec_v.loader.exec_module(viec)
+
 _spec_ly = importlib.util.spec_from_file_location("luu_y", Path(__file__).resolve().parent / "luu_y.py")
 luu_y = importlib.util.module_from_spec(_spec_ly)
 _spec_ly.loader.exec_module(luu_y)
@@ -138,14 +142,20 @@ def do_bot(hs: dict, bot: str, home: Path, ho_so: Path | None = None) -> dict:
         vai = doc(tm / "CLAUDE.local.md")
     else:
         vai = doc(tm / ("AGENTS.md" if gemini else "CLAUDE.md"))
+    if not any(d.startswith("Đầu mỗi phiên") for d in vai.splitlines()):
+        # dự án có CLAUDE.md riêng nạp vai của kit bằng @import (kit 1.17: trước đó bỏ sót luật chung, ma trận của Vision)
+        vai = next((n for n in map(doc, tu_nap) if any(d.startswith("Đầu mỗi phiên") for d in n.splitlines())), vai)
     doc_dau = [p for p in file_doc_dau_phien(vai, tm) if p.resolve() not in {x.resolve() for x in tu_nap}]
     them = []
     if (tm / "TRANG-THAI.md").is_file():
         them.append(tm / "TRANG-THAI.md")
     if bot == "vision":
-        them += sorted(cai_dat.thu_muc_ban_giao(hs).glob("*/TRANG-THAI.md"))
+        # bot chỉ đọc việc đang mở; việc đã đóng không tính (kit 1.17)
+        viec_jarvis = cai_dat.thu_muc_bot(hs, "jarvis") / "viec"
+        them += [p for p in sorted(cai_dat.thu_muc_ban_giao(hs).glob("*/TRANG-THAI.md"))
+                 if not viec.dau_dong(p.parent) and not viec.dau_dong(viec_jarvis / p.parent.name)]
     if bot == "jarvis":
-        them += sorted((tm / "viec").glob("*/KE-HOACH.md"))
+        them += [p for p in sorted((tm / "viec").glob("*/KE-HOACH.md")) if not viec.dau_dong(p.parent)]
         vtt = cai_dat.thu_muc_ban_giao(hs) / "_viec-truc-tiep.md"
         if vtt.is_file():
             them.append(vtt)
@@ -206,7 +216,8 @@ def main(argv: list[str] | None = None) -> int:
     print("\nChưa tính: nền Claude Code (system prompt, công cụ; thường 15–25 nghìn token) và thân skill bot gọi "
           "trong phiên (ban-giao-bot khoảng 4 nghìn token).")
     if vuot:
-        print(f"{vuot} bot vượt ngân sách: chạy lại với --chi-tiet để xem file nào lớn, gửi Tony (bot) đề xuất cắt.")
+        print(f"{vuot} bot vượt ngân sách: chạy lại với --chi-tiet để xem file nào lớn. TRANG-THAI.md lớn thì chạy "
+              "kit/gon_trang_thai.py --ho-so <hồ sơ> --that; file khác thì gửi Tony (bot) đề xuất cắt.")
     return 1 if vuot else 0
 
 

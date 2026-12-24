@@ -1418,6 +1418,7 @@ if __name__ == "__main__":
 
 kiem_noi_phien = nap("kiem_noi_phien", GOC / "skills/ban-giao-bot/scripts/kiem_noi_phien.py")
 do_ngu_canh = nap("do_ngu_canh", GOC / "kit/do_ngu_canh.py")
+gon_trang_thai = nap("gon_trang_thai", GOC / "kit/gon_trang_thai.py")
 
 
 class TestKit14NgheCanh(unittest.TestCase):
@@ -1560,6 +1561,75 @@ class TestKit14NgheCanh(unittest.TestCase):
         tran = do_ngu_canh.NGAN_SACH_MAC_DINH * do_ngu_canh.KY_TU_MOI_TOKEN
         for bot, so in so_ngan.items():
             self.assertLessEqual(so, tran, bot)
+
+    def _viec_mo_va_dong(self, hs: dict) -> None:
+        viec_j = cai_dat.thu_muc_bot(hs, "jarvis") / "viec"
+        for ten, chu in (("2026-12-01-cu", "Đóng lúc 2026-12-02 10:00\n"), ("2026-12-20-mo", "## Xong khi\n\n- [ ] Còn\n")):
+            (viec_j / ten).mkdir(parents=True)
+            (viec_j / ten / "KE-HOACH.md").write_text(chu, encoding="utf-8")
+
+    def test_do_ngu_canh_chi_tinh_viec_mo_va_vai_import(self):
+        """Kit 1.17: việc đã đóng không tính; CLAUDE.md của dự án nạp vai bằng @import thì vẫn tính luật chung."""
+        self.cai()
+        hs = cai_dat.doc_ho_so(self.hs)
+        self._viec_mo_va_dong(hs)
+        for ten in ("2026-12-01-cu", "2026-12-20-mo"):
+            bg = cai_dat.thu_muc_ban_giao(hs) / ten
+            bg.mkdir(parents=True)
+            (bg / "TRANG-THAI.md").write_text("x\n", encoding="utf-8")
+        for bot in ("jarvis", "vision"):
+            file = [str(p) for p, _ in do_ngu_canh.do_bot(hs, bot, self.home, self.hs)["file"]]
+            self.assertTrue(any("2026-12-20-mo" in f for f in file), bot)
+            self.assertFalse(any("2026-12-01-cu" in f for f in file), bot)
+        p0 = self.tam / "phase0"
+        (p0 / "CLAUDE.md").rename(p0 / "CLAUDE.tony-agents-moi.md")
+        (p0 / "CLAUDE.md").write_text("# Dự án\n\nVai: @CLAUDE.tony-agents-moi.md\n", encoding="utf-8")
+        ten_file = {p.name for p, _ in do_ngu_canh.do_bot(hs, "vision", self.home, self.hs)["file"]}
+        self.assertLessEqual({"luat-chung.md", "ma-tran-doi-bot.md", "CLAUDE.tony-agents-moi.md"}, ten_file)
+
+    def test_gon_trang_thai(self):
+        """Kit 1.17: chuyển dòng của việc đã đóng, không mất dòng nào, không đụng việc mở, Nối phiên, mục chờ anh."""
+        self.cai()
+        hs = cai_dat.doc_ho_so(self.hs)
+        self._viec_mo_va_dong(hs)
+        f = cai_dat.thu_muc_bot(hs, "karen") / "TRANG-THAI.md"
+        dai = "| Kết quả | " + "chữ dài " * 300 + "|"
+        goc = "\n".join([
+            "# Trạng thái", "", "## Nối phiên", "", "- Việc và bước: 2026-12-01-cu", "",
+            "## Đang chấm", "", "| Việc | Kết luận |", "|---|---|",
+            "| 2026-12-01-cu, gói A | ĐẠT, 1 câu chờ anh |", "| 2026-12-20-mo, gói B | đang chấm |",
+            "| 2026-12-01-cu và 2026-12-20-mo | chung |", "| 2026-11-01-khong-ro | xong |",
+            "| 2026-11-02-khong-ro | chờ anh, xong |", "", "- `cham/2026-12-01-cu-prd-b/vong-1.yaml`", "",
+            "## Lô ghi sổ", "", "| Lô | Trạng thái (chờ anh / đã ghi / bỏ) |", "|---|---|",
+            "| lô 1 | đã ghi (anh duyệt) |", "| lô 2 | chờ anh |", "",
+            "## Đề xuất chờ anh duyệt", "", "| Ngày | File |", "|---|---|", "| 2026-12-01 | 2026-12-01-cu |", "",
+            "## Lần rà", "", "| Trường | Giá trị |", "|---|---|", dai, "",
+            "## Việc đã xong", "", "| Việc | Kết quả |", "|---|---|", "| Việc K | tốt |", ""])
+        f.write_text(goc, encoding="utf-8")
+
+        def chay(*x):
+            return im_lang(gon_trang_thai.main, ["--ho-so", str(self.hs), "--bot", "karen", *x])
+
+        rc, ra = chay()
+        self.assertEqual((rc, f.read_text(encoding="utf-8")), (0, goc), ra)
+        rc, ra = chay("--that")
+        self.assertEqual((rc, f.read_text(encoding="utf-8")), (1, goc), ra)      # vừa ghi: bot có thể đang dùng
+        os.utime(f, (time.time() - 3600,) * 2)
+        rc, ra = chay("--that")
+        self.assertEqual(rc, 0, ra)
+        moi = f.read_text(encoding="utf-8")
+        luu = next((f.parent / "_cu").glob("TRANG-THAI_*.md")).read_text(encoding="utf-8")
+        for con in ("- Việc và bước: 2026-12-01-cu", "gói B", "| chung |", "2026-11-02-khong-ro", "| lô 2 |",
+                    "| 2026-12-01 | 2026-12-01-cu |"):
+            self.assertIn(con, moi)
+        for di in ("gói A", "2026-11-01-khong-ro", "cu-prd-b/vong-1", "| lô 1 |", "| Việc K |", dai):
+            self.assertIn(di, luu)
+            self.assertNotIn(di, moi)
+        self.assertEqual([d for d in goc.splitlines() if d not in (moi + luu).splitlines()], [])
+        os.utime(f, (time.time() - 3600,) * 2)
+        self.assertIn("không có gì để chuyển", chay("--that")[1])               # chạy lại không đổi gì
+        f.write_text("x" * (cai_dat.TRAN_TRANG_THAI + 1), encoding="utf-8")
+        self.assertIn("gon_trang_thai.py", im_lang(cai_dat.main, ["kiem", "--ho-so", str(self.hs)])[1])
 
     def test_orca_bot_chep_skill_vao_nha(self):
         self.cai()

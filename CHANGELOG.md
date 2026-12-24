@@ -13,6 +13,17 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.17 — 24/12/2026
+
+Bốn bot vượt ngân sách ngữ cảnh đầu phiên ở dự án thật (đo trên máy Mac 24/12).
+
+- **Dọn file trạng thái.** Lệnh mới `kit/gon_trang_thai.py` chuyển nguyên văn dòng của việc đã đóng khỏi `TRANG-THAI.md` sang `_cu/TRANG-THAI_<YYYY-MM>.md`. Không đụng khối Nối phiên và các mục chờ anh; file bot vừa ghi trong 2 phút thì bỏ qua. Karen chạy mỗi thứ Sáu cùng dọn rác. `cai_dat.py kiem` cảnh báo khi file quá 12000 ký tự.
+- **Phép đo đúng hơn.** `do_ngu_canh.py` không đếm việc đã đóng (Jarvis từng bị báo 68 nghìn token vì mấy chục kế hoạch cũ bot không đọc), và đếm đủ luật chung, ma trận khi `CLAUDE.md` của dự án nạp vai Vision bằng `@import`.
+
+- **Hồ sơ:** không đổi.
+- **Mở chat mới:** Karen (skill sổ tuần đổi); bot khác mở phiên sau sẽ nạp file đã gọn.
+- **Anh làm tay:** chạy một lần `python3 kit/gon_trang_thai.py --ho-so <hồ sơ> --that` sau khi cập nhật.
+
 ## 1.16.1 — 24/12/2026
 
 Sửa ca `test_do_ngu_canh` đỏ trên máy Mac sau khi lên 1.16.
