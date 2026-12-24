@@ -311,8 +311,54 @@ def kiem_look_around(hs: dict, bot: str, nha: Path | None, cau_hinh=CHUA_DOC, ho
             "(bật lại khi có đợt họp cần Pepper Potts tự rà).")
 
 
-TEN_NHIP_KIEM = "Kiểm treo mỗi giờ"
+TEN_NHIP_KIEM = cai_dat.TEN_NHIP_KIEM
 LICH_NHIP_KIEM = "0 8-22 * * *"   # kit 1.11 (anh chốt 16/12/2026): lưới an toàn mỗi giờ thay cho 15 phút
+
+
+def cac_automation(hs: dict, ho_so: Path | None) -> dict[str, list[str]]:
+    """tên → tham số `automations create` của các automation đội bot cần (kit 1.16)."""
+    pre = cai_dat.lenh_precheck_treo(ho_so)
+    ra = {TEN_NHIP_KIEM: ["automations", "create", "--bot", "Jarvis", "--name", TEN_NHIP_KIEM, "--trigger", LICH_NHIP_KIEM,
+                          "--precheck", pre, "--prompt",
+                          f"Nhịp kiểm treo (kit 1.11): chạy {pre}, rồi gỡ theo skill jarvis-dieu-phoi mục Nhịp kiểm treo. "
+                          "Cần anh thì báo một dòng; không còn gì thì im.", "--json"]}
+    if cai_dat.bot_bat(hs, "karen"):
+        ra[cai_dat.TEN_SO_TUAN] = [
+            "automations", "create", "--name", cai_dat.TEN_SO_TUAN, "--trigger", "30 11 * * 5", "--prompt",
+            "Làm sổ tuần đội bot theo karen-so-tuan (kể cả bước dọn rác), báo anh một dòng", "--provider", "claude",
+            "--workspace", cai_dat.thu_muc_bot(hs, "karen").as_posix(), "--json"]
+    return ra
+
+
+def tao_automation(hs: dict, ho_so: Path | None, that: bool) -> int:
+    """Kit 1.16: tạo automation còn thiếu, đọc lại để chắc tên đúng (Windows từng lưu tên tiếng Việt hỏng khi chép lệnh
+    qua terminal). Không đụng automation đã có, kể cả đang tắt."""
+    import man_hinh
+    hong = 0
+    for ten, tham_so in cac_automation(hs, ho_so).items():
+        try:
+            bat = man_hinh.automation(ten)
+            if bat is None:
+                hong += 1
+            print(f"  {ten}: " + ("đã có, đang bật" if bat else "Orca không trả lời, mở Orca rồi chạy lại" if bat is None
+                                  else "đã có nhưng đang TẮT, anh bật lại trong Orca mục Automations"))
+            continue
+        except KeyError:
+            pass
+        if not that:
+            print(f"  {ten}: chưa có, sẽ tạo (thêm --that)")
+            continue
+        ma, ra = man_hinh.goi(tham_so)
+        try:
+            co = man_hinh.automation(ten)
+        except KeyError:
+            co = None
+        if co is None:
+            hong += 1
+            print(f"  {ten}: CHƯA TẠO ĐƯỢC (mã {ma}): {ra.strip()[:300]}")
+        else:
+            print(f"  {ten}: đã tạo" + ("" if co else ", đang TẮT, anh bật trong Orca"))
+    return 1 if hong else 0
 
 
 def lenh_nhip_kiem(hs: dict, ho_so: Path | None) -> str:
@@ -339,7 +385,7 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
         print("Hồ sơ chưa có bot nào trong orca_bot: không có gì để làm.")
         return 0
 
-    buoc, can_anh, nha_da_ghi = [], [], []
+    buoc, can_anh, nha_da_ghi, nha_orca = [], [], [], {}
     dbs = [profile_db] if profile_db else tim_profile_db(home or Path.home())
     for bot in ds:
         ten = ten_hien_thi(bot)
@@ -358,6 +404,7 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
                            "rồi chạy lại lệnh này.")
             continue
         nha_da_ghi.append(nha.resolve().as_posix())
+        nha_orca[bot] = nha_da_ghi[-1]
         cau_hinh = doc_cau_hinh_bot(nha, ten, home, dbs)
         for nhac in (kiem_che_do_quyen(hs, bot, nha, cau_hinh), kiem_look_around(hs, bot, nha, cau_hinh)):
             if nhac:
@@ -385,7 +432,8 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
     du_an = str(cai_dat.lay(hs, "du_an")).strip()
     if that and nha_da_ghi and du_an:
         # để hook nhắc bản mới (kit/phien_ban.py nhac) nhận ra cả phiên mở trong nhà của Orca Bot
-        cai_dat.phien_ban.ghi_da_cai(home or Path.home(), du_an, thu_muc_orca=sorted(nha_da_ghi))
+        cai_dat.phien_ban.ghi_da_cai(home or Path.home(), du_an, thu_muc_orca=sorted(nha_da_ghi),
+                                       nha_orca=nha_orca)       # kit 1.16: sổ giao nhận biết bot nào gửi
     print(("ĐÃ GHI" if that else "KẾ HOẠCH (chưa ghi gì; thêm --that để ghi thật)") + " SOUL.md cho Orca Bot:\n")
     for b in buoc or ["(không có bước nào)"]:
         print("  " + b)
@@ -396,7 +444,8 @@ def chay(hs: dict, thu_muc_bots: Path, that: bool, home: Path | None = None, ho_
     if "jarvis" in ds and cai_dat.bot_bat(hs, "jarvis"):
         print("\nNhịp kiểm treo của Jarvis (kit 1.11, chạy một lần; đã có thì bỏ qua, xem bằng `orca automations list`; "
               "còn automation \"Kiểm treo 15 phút\" của bản 1.10 thì xoá nó trong Orca):\n  "
-              + lenh_nhip_kiem(hs, ho_so))
+              + lenh_nhip_kiem(hs, ho_so)
+              + "\n  (kit 1.16: để lệnh tự tạo cả nhịp này lẫn sổ tuần của Karen: thêm --tao-automation --that)")
     print("\nTiếp theo: nối Slack và đặt Who can ask theo CAI-DAT-ORCA-BOT.md.")
     return 0
 
@@ -411,7 +460,11 @@ def main(argv: list[str] | None = None) -> int:
                     help="file profile-state.db của Orca (mặc định tự tìm, ví dụ Windows: "
                          "%%APPDATA%%/orca/profiles/local-default/profile-state.db)")
     ap.add_argument("--home", type=Path, default=Path.home(), help=argparse.SUPPRESS)
+    ap.add_argument("--tao-automation", action="store_true",
+                    help="chỉ tạo automation còn thiếu: nhịp kiểm treo, sổ tuần của Karen (kit 1.16)")
     a = ap.parse_args(argv)
+    if a.tao_automation:
+        return tao_automation(cai_dat.doc_ho_so(a.ho_so), a.ho_so, a.that)
     return chay(cai_dat.doc_ho_so(a.ho_so), a.thu_muc_bots.expanduser(), a.that, a.home, a.ho_so,
                 a.profile_db.expanduser() if a.profile_db else None)
 

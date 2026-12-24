@@ -27,6 +27,13 @@ Kit 1.10 (retro kit 1.9, anh chốt 16/12/2026) thêm:
   - Stop của Jarvis (`--dung-jarvis --so <CAU-HOI-MO.json>`): chặn kết thúc lượt khi sổ câu hỏi còn câu anh đã trả lời
     mà chưa chuyển, hay có lời mới mà chưa đối chiếu (kit/so_cau_hoi.py, V3). Chặn một lần mỗi lượt.
 
+Kit 1.16 (retro 24/12/2026):
+  - PreToolUse `--tra-lenh-ghep` (lệnh cài chỉ thêm ở máy không có sandbox, tức Windows): lệnh ghép có gán biến, `$(...)`
+    hay `cd` đứng trước lệnh khác thì trả "deny" kèm cách viết đúng, để bot tự viết lại thay vì anh phải bấm. Claude Code
+    không nhớ được quyền cho dạng này nên lần nào cũng hỏi. Máy có sandbox thì lệnh đó tự chạy, không cần trả.
+  - Lỗi trong hook ghi vào `<thư mục bài học>/.hook-loi.log` khi biết thư mục bài học (trước đây im lặng, nên không biết
+    vì sao hai lần hỏi quyền của Bot PRISM không vào sổ).
+
 Không bao giờ làm hỏng phiên: lỗi gì cũng thoát 0, không in gì.
 """
 
@@ -187,6 +194,52 @@ def danh_gia(lenh: str, cwd: str = "") -> bool:
         else:
             return False
     return co_orca
+
+
+CACH_VIET = ("Mỗi lần gọi Bash một lệnh, viết thẳng giá trị vào lệnh. Thay biến bằng đường dẫn tuyệt đối; thay `cd X && git ...` "
+             "bằng `git -C X ...`; script thì gọi bằng đường dẫn tuyệt đối; cần đứng ở thư mục khác thì gọi `cd X` thành một "
+             "lệnh riêng trước. Lọc, đếm nhiều bước thì ghi script .py vào `cong-cu/` rồi chạy `py <script>`. Cần giờ thì "
+             "`orca_gui.py gio`.")
+
+
+def lenh_ghep(lenh: str) -> str:
+    """Lý do trả lại một lệnh ghép (kit 1.16); rỗng khi để Claude Code xử như thường. Không chắc thì không trả."""
+    if "<<" in lenh:                                         # heredoc: nội dung bên trong không phải lệnh
+        return ""
+    trong_nhay_don = re.sub(r"'[^']*'", "''", lenh)          # chữ trong nháy đơn không được shell thay
+    if "$(" in trong_nhay_don or "`" in trong_nhay_don:
+        return "lệnh có `$(...)`"
+    lx = shlex.shlex(lenh.replace("\\\n", " ").replace("\n", " ; "), posix=True, punctuation_chars=";&|")
+    lx.whitespace_split = True
+    lx.commenters = ""
+    try:
+        tu = list(lx)
+    except ValueError:
+        return ""
+    nhom: list[list[str]] = [[]]
+    for t in tu:
+        if t in TACH:
+            nhom.append([])
+        else:
+            nhom[-1].append(t)
+    nhom = [n for n in nhom if n]
+    for i, n in enumerate(nhom):
+        if all(GAN.match(t) for t in n):
+            return f"lệnh gán biến `{n[0][:40]}` rồi mới gọi lệnh khác" if len(nhom) > 1 else ""
+        if n[0] == "cd" and i + 1 < len(nhom):
+            return "lệnh `cd` ghép với lệnh khác"
+    return ""
+
+
+def ghi_loi(argv: list[str], e: Exception) -> None:
+    """Một dòng lỗi vào `.hook-loi.log` của thư mục bài học; không biết thư mục thì thôi."""
+    try:
+        bh = doc_co(argv).get("--bai-hoc")
+        if bh and bh is not True:
+            with (Path(str(bh)) / ".hook-loi.log").open("a", encoding="utf-8") as f:
+                f.write(f"{datetime.now():%Y-%m-%d %H:%M} {' '.join(argv)[:120]}: {type(e).__name__}: {e}\n")
+    except Exception:  # noqa: BLE001
+        pass
 
 
 TEN_BOT_SO = {"bot_prism": "bot-prism", "foreign_minister": "foreign-minister", "happy_hogan": "happy-hogan",
@@ -352,8 +405,14 @@ def main(argv: list[str] | None = None) -> int:
                 "permissionDecision": "allow",
                 "permissionDecisionReason": "tony_agents: lệnh gọi Orca (kit/hook_quyen.py)",
                 "updatedInput": vao_tool}}))
-    except Exception:  # noqa: BLE001 — hook không bao giờ được làm hỏng phiên
-        pass
+        elif "--tra-lenh-ghep" in argv and (ly_do := lenh_ghep(lenh)):
+            print(json.dumps({"hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": f"tony_agents (luật chung 22): {ly_do}, Claude Code sẽ hỏi anh lần nào cũng "
+                                            f"vậy. {CACH_VIET}"}}, ensure_ascii=False))
+    except Exception as e:  # noqa: BLE001 — hook không bao giờ được làm hỏng phiên
+        ghi_loi(argv, e)
     return 0
 
 

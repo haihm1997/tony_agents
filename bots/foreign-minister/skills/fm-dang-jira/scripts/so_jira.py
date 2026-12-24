@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """So story trên Jira với file nguồn đã duyệt, sau khi ghi (hoặc trước khi ghi lô mới).
 
+    python so_jira.py --the <thư mục thẻ> --jira <thư mục comment đọc lại từ Jira>        # kit 1.16: comment
     python so_jira.py --nguon <thư mục hay file .story.md đã duyệt> --jira <thư mục .story.md đọc lại từ Jira> [--json]
 
 Cả hai phía theo khung story của fm-soat-dor (front matter issue, title, priority; ## Description; ## Acceptance
@@ -10,6 +11,9 @@ Ghép theo trường issue. Mỗi story một kết luận:
   LỆCH <trường>        nêu trường lệch và câu đầu tiên khác nhau;
   CHƯA CÓ TRÊN JIRA    file nguồn có mà bản Jira không có;
   CHỈ CÓ TRÊN JIRA     bản Jira có mà nguồn không có (không phải lỗi, để anh biết).
+
+Với `--the`: mỗi thẻ `trang_thai: da-dang` so khối "Nháp trả lời" với `<tên file thẻ>` cùng tên ở thư mục --jira
+(nguyên văn comment đọc lại). Lệch từ hay thiếu file thì báo; chỉ khác khoảng trắng, dấu định dạng (*, _, `) thì KHỚP.
 
 Mã thoát 0 khi mọi story KHỚP; 1 khi có LỆCH hay CHƯA CÓ TRÊN JIRA; 2 khi không đọc được file. Chỉ đọc file.
 """
@@ -78,6 +82,30 @@ def so(nguon: dict, jira: dict) -> list[str]:
     return lech
 
 
+def chuan_comment(s: str) -> str:
+    return chuan(re.sub(r"[*_`]", "", s))
+
+
+def so_the(the: Path, jira: list[Path]) -> list[dict]:
+    """Thẻ đã đăng so với comment đọc lại (kit 1.16)."""
+    ra = []
+    for f in sorted(the.glob("*.md")) if the.is_dir() else [the]:
+        chu = f.read_text(encoding="utf-8")
+        if not re.search(r"^trang_thai:\s*da-dang\b", chu, re.M):
+            continue
+        m = re.search(r"^## Nháp trả lời\s*$(.*?)(?=^## |\Z)", chu, re.M | re.S)
+        khoi = re.search(r"```[^\n]*\n(.*?)```", m.group(1), re.S) if m else None
+        nhap = khoi.group(1) if khoi else (m.group(1) if m else "")
+        doc = next((g for p in jira for g in ([p / f.name, p / f"{f.stem}.txt"] if p.is_dir() else [p]) if g.is_file()), None)
+        if doc is None:
+            ra.append({"issue": f.stem, "ket_luan": "CHƯA CÓ TRÊN JIRA", "lech": ["chưa có bản đọc lại của comment này"]})
+            continue
+        that = doc.read_text(encoding="utf-8")
+        lech = [] if chuan_comment(nhap) == chuan_comment(that) else [cau_khac(nhap.strip(), that.strip())]
+        ra.append({"issue": f.stem, "ket_luan": "LỆCH" if lech else "KHỚP", "lech": lech})
+    return ra
+
+
 def gom(duong: list[Path]) -> dict[str, dict]:
     ra = {}
     for p in duong:
@@ -90,16 +118,20 @@ def gom(duong: list[Path]) -> dict[str, dict]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--nguon", type=Path, nargs="+", required=True)
+    ap.add_argument("--nguon", type=Path, nargs="+")
+    ap.add_argument("--the", type=Path, help="thư mục thẻ câu hỏi: so comment đã đăng thay vì story")
     ap.add_argument("--jira", type=Path, nargs="+", required=True)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if bool(a.nguon) == bool(a.the):
+        print("Cần đúng một trong --nguon (story) và --the (comment)")
+        return 2
     try:
-        nguon, jira = gom(a.nguon), gom(a.jira)
+        ket_qua = so_the(a.the, a.jira) if a.the else []
+        nguon, jira = ({}, {}) if a.the else (gom(a.nguon), gom(a.jira))
     except OSError as e:
         print(f"Không đọc được: {e}")
         return 2
-    ket_qua = []
     for k in sorted(set(nguon) | set(jira)):
         if k not in jira:
             ket_qua.append({"issue": k, "ket_luan": "CHƯA CÓ TRÊN JIRA", "lech": []})
@@ -116,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
             for x in kq["lech"]:
                 print("  - " + x)
         khop = sum(1 for kq in ket_qua if kq["ket_luan"] == "KHỚP")
-        print(f"\n{khop}/{len(ket_qua)} story khớp.")
+        print(f"\n{khop}/{len(ket_qua)} {'comment' if a.the else 'story'} khớp.")
     return 1 if any(kq["ket_luan"] in ("LỆCH", "CHƯA CÓ TRÊN JIRA") for kq in ket_qua) else 0
 
 

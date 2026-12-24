@@ -41,7 +41,7 @@ Lỗi khi ghi (quyền, mạng, site) thì báo anh nguyên văn lỗi, không t
 
 ## Sau khi đăng
 
-1. Đọc lại comment hoặc Description vừa ghi, so với bản duyệt (lô thì dùng `so_jira.py`). Lệch thì báo anh.
+1. Đọc lại comment hoặc Description vừa ghi, so với bản duyệt bằng `so_jira.py`: story dùng `--nguon`; comment thì lưu nguyên văn bản đọc lại thành `<thư mục việc>/jira-doc-lai/<tên file thẻ>` rồi chạy `--the <thư mục thẻ> --jira <thư mục đó>` (kit 1.16). Lệch thì báo anh.
 2. Ghi vào thẻ: `trang_thai: da-dang`, `link_da_dang`.
 3. Cập nhật `TRANG-THAI.md`: id comment, link, ngày.
 4. Gửi anh một dòng kèm link.

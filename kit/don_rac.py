@@ -22,7 +22,7 @@ dõi, `TRANG-THAI*.md`, `NHAT-KY-BAN-GIAO.md`, `KE-HOACH.md`, hợp đồng dự
 prototype HTML, script dựng và bộ kiểm.
 
 Việc đóng khi có một trong các dấu: `TRANG-THAI.md` ở giai đoạn `ket-thuc`; có phiếu `loai: ket-thuc`;
-`KE-HOACH.md` của Jarvis có dòng "đóng lúc"; hay (prototype) đã có việc mới hơn cùng trường `prototype:` trong hợp
+`KE-HOACH.md` của Jarvis có dấu đóng (kit/viec.py); hay (prototype) đã có việc mới hơn cùng trường `prototype:` trong hợp
 đồng dựng. Việc đủ tuổi khi file mới nhất trong việc đã cũ hơn `ngay` ngày, và sổ tuần của tuần đó đã ra (để Karen
 bù sổ sự kiện từ phiếu trước khi phiếu bị dọn). Việc im lâu mà chưa có dấu đóng thì chỉ liệt kê, không dọn.
 
@@ -52,12 +52,14 @@ if cai_dat is None:
     sys.modules["cai_dat"] = cai_dat
     _spec.loader.exec_module(cai_dat)
 
+import viec as viec_  # noqa: E402  (cai_dat đã thêm kit/ vào sys.path) kit 1.16: một chỗ quyết định "việc đã đóng", chung với kiem_treo.py
+front_matter, dau_dong, RE_PHIEU = viec_.front_matter, viec_.dau_dong, viec_.RE_PHIEU
+
 NGAY_MAC_DINH = 7
 THUNG = "_thung-rac"
 NHAT_KY_DON = "NHAT-KY-DON.md"
 NGAY_IM_LAU = 30                    # việc im quá số ngày này mà chưa đóng: liệt kê để Jarvis hay anh đóng
 RE_VIEC = re.compile(r"^\d{4}-\d{2}-\d{2}-")
-RE_PHIEU = re.compile(r"^\d{2,3}-[a-z0-9-]+-den-[a-z0-9-]+\.md$")
 DUOI_ANH = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 THU_MUC_RAC = {"anh", "out", "kiem"}          # cả thư mục: ảnh chụp, log kiem_chay, kết quả lệnh kiểm (.txt)
 RE_FILE_RAC = [re.compile(p) for p in (
@@ -68,21 +70,6 @@ RE_FILE_RAC = [re.compile(p) for p in (
 )]
 # giữ dù nằm trong thư mục rác: tom-tat.md nhỏ, Vision dẫn trong biên bản; bộ kiểm (.py) là nguồn
 GIU_TRONG_THU_MUC_RAC = re.compile(r"(^tom-tat\.md$|\.py$|\.sh$|\.js$)")
-RE_FM = re.compile(r"\A---\s*\n(.*?)\n---", re.S)
-RE_DONG = re.compile(r"^([a-z_]+)\s*:\s*(.*?)\s*$", re.M)
-RE_GIAI_DOAN = re.compile(r"^\|\s*Giai đoạn\s*\|\s*([a-z-]+)\s*\|", re.M)
-
-
-def front_matter(p: Path) -> dict:
-    try:
-        with open(p, encoding="utf-8", errors="replace") as f:
-            dau = f.read(4000)
-    except OSError:
-        return {}
-    m = RE_FM.match(dau)
-    if not m:
-        return {}
-    return {k: v.strip().strip("'\"").split("#")[0].strip() for k, v in RE_DONG.findall(m.group(1))}
 
 
 # ---------------------------------------------------------------- tìm việc và dấu đóng
@@ -105,21 +92,6 @@ def cac_file(tm: Path):
         if THUNG in p.parts or not p.is_file():
             continue
         yield p
-
-
-def dau_dong(tm: Path) -> str:
-    tt = tm / "TRANG-THAI.md"
-    if tt.is_file():
-        m = RE_GIAI_DOAN.search(tt.read_text(encoding="utf-8", errors="replace"))
-        if m and m.group(1) == "ket-thuc":
-            return "TRANG-THAI ở giai đoạn ket-thuc"
-    kh = tm / "KE-HOACH.md"
-    if kh.is_file() and re.search(r"đóng lúc", kh.read_text(encoding="utf-8", errors="replace"), re.I):
-        return "KE-HOACH có dòng đóng lúc"
-    for p in sorted(tm.glob("[0-9]*-*.md")):
-        if RE_PHIEU.match(p.name) and front_matter(p).get("loai") == "ket-thuc":
-            return f"phiếu ket-thuc {p.name}"
-    return ""
 
 
 def nguyen_mau_moi_nhat(ban_giao: Path) -> dict[str, str]:

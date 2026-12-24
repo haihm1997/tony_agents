@@ -13,6 +13,7 @@ Mỗi yêu cầu trả lời được 3 câu trước khi giao: **đầu ra là 
 
 - Góp ý mà tương tác chưa rõ (ví dụ "thêm tooltip", "thêm hướng dẫn" nhưng không nói hiện lúc nào, ở đâu, đóng ra sao): hỏi anh **một câu** có 2–3 phương án trước khi giao, không để Dum-E đoán rồi làm lại.
 - Góp ý tới sau khi việc đã qua final check: không mở lại bản cũ; ghi là bản MVP mới (`MVP<n+1>`) với danh sách góp ý làm đầu vào.
+- **Góp ý chỉ áp cho màn anh nêu** (kit 1.16). Thấy màn khác có cùng chỗ đó thì làm màn anh nêu trước, hỏi một câu "có áp luôn cho <các màn> không", không tự mở rộng và cũng không im lặng bỏ qua.
 - Câu "đề xuất UX", "tooltip", "onboarding", "tài liệu hướng dẫn" đi loại `de-xuat-ux` (Vision, Friday tra mẫu trước).
 
 ### 1c. Anh báo một luồng đã review ok (kit 1.15)
@@ -45,6 +46,7 @@ Ghi `viec/<YYYY-MM-DD>-<ten-ngan>/KE-HOACH.md`:
 viec: <YYYY-MM-DD>-<ten-ngan>
 yeu_cau: "<câu của anh, nguyên văn>"
 mo_luc: <YYYY-MM-DD HH:MM>
+chat_dieu_phoi: <id chat này, xem bằng orca_gui.py bot chats --bot Jarvis>
 ---
 # Kế hoạch: <tên việc>
 
@@ -54,10 +56,15 @@ mo_luc: <YYYY-MM-DD HH:MM>
 |---|---|---|---|---|---|---|
 | 1 | Pepper Potts | biên bản <link> | file tổng hợp | duyệt trước khi gửi Vision | chưa giao | |
 
+## Uỷ quyền cho việc này
+<không có, hoặc mỗi dòng: "<câu của anh, nguyên văn>" (giờ) · được làm: <việc cụ thể> · không gồm: <...>>
+
 ## Xong khi
 - [ ] <đầu ra 1 kiểm được> · bằng chứng: <đường dẫn hay lệnh kiểm>
 - [ ] <đầu ra 2> · bằng chứng:
 ```
+
+Mục `## Uỷ quyền cho việc này` (kit 1.16): anh nói cho phép điều gì trong việc này ("commit luôn", "cứ duyệt lô Karen") thì chép nguyên văn vào đây, và chép vào phiếu giao bước liên quan, để các chat và bot sau không hỏi lại. Chỉ có hiệu lực trong việc này, đúng phạm vi câu của anh, hết khi việc đóng; không suy rộng, không tự thêm dòng nếu anh chưa nói. Câu loại D, `main`, `approve` và ghi ra hệ thống ngoài vẫn hỏi từng lần.
 
 Mục `## Xong khi` (kit 1.10) là danh sách kiểm được, không phải câu chung chung: mỗi dòng một đầu ra, đánh `[x]` và ghi bằng chứng khi xong. `kit/kiem_treo.py xong` đọc mục này trước khi cho đóng việc. Item Orca của việc ghi cùng nội dung vào `--done-means`.
 

@@ -13,9 +13,12 @@ công ty (mục §6, §7, §10, §11): tìm mục theo số, không theo tên.
     G5  Mỗi [GIẢ ĐỊNH] hay "em suy luận" có dẫn tới dòng C1 (dạng C1.n)
     G6  Mỗi nhóm kịch bản (10.x) có ít nhất một Happy và một Error
     G7  Không có chuỗi "Ngoài phạm vi nguyên mẫu" (dùng "Chưa làm ở lát này" kèm lý do)
+    G8  Mỗi kịch bản một điều kiện (cột Điều kiện không nối bằng "hoặc", "hay là")  [kit 1.16]
+    G9  Mã kịch bản 10.x.y dẫn ở mọi mục khác đều có thật  [kit 1.16]
+    G10 Không sót tên, mã cũ truyền qua --tu-cu  [kit 1.16]
 
 Cách chạy:
-    python kiem_goi.py <gói.md> [--goi PRD-G] [--json]
+    python kiem_goi.py <gói.md> [--goi PRD-G] [--tu-cu "tên cũ,mã cũ"] [--json]
 
 Mã thoát: 0 khi không có LỖI, 1 khi có LỖI, 2 khi không đọc được đầu vào. Script chỉ đọc.
 """
@@ -119,7 +122,7 @@ def thieu(ma: set[str], kb: dict) -> list[str]:
     return ra
 
 
-def kiem(van_ban: str, goi: str = "") -> list[KetQua]:
+def kiem(van_ban: str, goi: str = "", tu_cu: list[str] | None = None) -> list[KetQua]:
     dong = van_ban.splitlines()
     muc = tach_muc(dong)
     d10, d11 = doan(dong, muc, "10"), doan(dong, muc, "11")
@@ -220,6 +223,31 @@ def kiem(van_ban: str, goi: str = "") -> list[KetQua]:
             if c.lower() in d.lower():
                 g7.loi(f"Dòng {i + 1}: có \"{c}\"; ghi \"Chưa làm ở lát này\" kèm lý do")
     ds.append(g7)
+
+    g8 = KetQua("G8", "Mỗi kịch bản một điều kiện")
+    for ma, (so, _, o) in kb.items():
+        dk = re.sub(r"\"[^\"]*\"|“[^”]*”", "", o[2]) if len(o) > 3 else ""
+        if re.search(r"\b(?:hoặc|hay là)\b", dk, re.IGNORECASE):
+            g8.loi(f"Dòng {so}: kịch bản {ma} gộp nhiều điều kiện, tách thành từng dòng: \"{dk[:80]}\"", CANH_BAO)
+    ds.append(g8)
+
+    g9 = KetQua("G9", "Mã kịch bản dẫn ở mục khác có thật")
+    trong_10 = {so for so, _ in d10} | {so for so, _ in d11}
+    if kb:
+        for i, d in enumerate(dong):
+            if i <= het_fm or i + 1 in trong_10 or "Kịch bản" in d or RE_TIEU_DE.match(d):
+                continue                                       # mục 11 và dòng Kịch bản: của Quy tắc đã xét ở G1, G2
+            ma = {m for m in ma_duoc_dan(d) if m.count(".") >= 2}
+            for m in thieu(ma, kb):
+                g9.loi(f"Dòng {i + 1}: dẫn kịch bản {m} không có ở mục 10")
+    ds.append(g9)
+
+    g10 = KetQua("G10", "Không sót tên, mã cũ")
+    for tu in tu_cu or []:
+        o = [str(i) for i, d in enumerate(dong, 1) if tu.lower() in d.lower()]
+        if o:
+            g10.loi(f"còn \"{tu}\" ở dòng {', '.join(o[:10])}")
+    ds.append(g10)
     return ds
 
 
@@ -228,6 +256,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("goi_md", type=Path)
     ap.add_argument("--goi", default="", help="mã gói đang kiểm, ví dụ PRD-G, để không tự báo chính nó ở G4")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--tu-cu", default="", help="tên, mã cũ đã đổi, phân tách bằng dấu phẩy")
     a = ap.parse_args(argv)
     try:
         van_ban = a.goi_md.read_text(encoding="utf-8")
@@ -238,7 +267,7 @@ def main(argv: list[str] | None = None) -> int:
     if not goi:
         m = re.search(r"\(PRD-([A-Z][0-9A-Z]*)", van_ban[:3000])
         goi = f"PRD-{m.group(1)}" if m else ""
-    ds = kiem(van_ban, goi)
+    ds = kiem(van_ban, goi, [x.strip() for x in a.tu_cu.split(",") if x.strip()])
     if a.json:
         print(json.dumps([asdict(k) for k in ds], ensure_ascii=False, indent=2))
     else:

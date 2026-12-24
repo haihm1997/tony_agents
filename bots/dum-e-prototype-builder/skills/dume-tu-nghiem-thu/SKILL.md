@@ -21,9 +21,13 @@ Kiểm theo phạm vi của hợp đồng, không chạy lại cả dự án (an
 | Tầng | Khi nào | Lệnh | Cỡ màn |
 |---|---|---|---|
 | Vòng dựng | Mỗi lần sửa xong, kể cả vòng sửa theo biên bản | `kiem_chay.py ... --nhan <vùng chạm>`: ca `smoke` + ca `vung` có nhãn trùng màn trong Phạm vi và **mọi nhãn trong Bản đồ ảnh hưởng** (kit 1.13) | một cỡ (cỡ đầu trong nhãn, mặc định 1440) |
-| Vòng cuối | Một lần, ngay trước khi gửi phiếu `xong` cho Vision | `kiem_chay.py ... --day-du` | mọi cỡ trong nhãn |
+| Vòng cuối | Một lần, ngay trước khi gửi phiếu `xong` cho Vision | `kiem_chay.py ... --file <bản.html> --file-cu <bản trước> --day-du` | mọi cỡ trong nhãn |
 
 Vòng sửa chỉ đổi câu chữ hay CSS một chỗ: tầng vòng dựng với nhãn của màn đó là đủ, rồi vòng cuối. Ca Lệch thì sửa và chạy lại đúng ca đó bằng `--chi <script>`, không chạy lại cả lượt. Bộ kiểm cũ lệch chỉ vì bố cục mới (không phải lỗi chức năng): sửa helper dùng chung một chỗ hoặc hạ ca đó xuống `tang=day-du` kèm ghi chú trong báo cáo, không viết bộ mới cho từng bản.
+
+**Bộ ca bắt buộc** (kit 1.16, retro 24/12: bộ kiểm đạt hết mà anh mở ra vẫn thấy lỗi). Việc nào cũng chép [scripts/ca_bat_buoc.py](scripts/ca_bat_buoc.py) vào thư mục kiểm, sửa khối CẦN SỬA (đủ màn trong Phạm vi và Bản đồ ảnh hưởng). Ca này bấm mọi dòng của mọi danh sách, mở bản mới trên dữ liệu bản cũ, đo canh hàng, đường kẻ, tương phản. `--day-du` từ chối chạy khi thiếu ca này.
+
+**Đúng bản đang kiểm**: ca đọc đường dẫn từ biến `KIEM_FILE` (bản trước: `KIEM_FILE_CU`), không ghi cứng tên file. `kiem_chay.py` soát cú pháp mọi ca và script trước khi chạy, in tên file kèm md5, dừng khi ca trỏ bản khác. Vừa đổi tên màn hay thuật ngữ thì thêm `--tu-cu "tên cũ"`.
 
 Viết ca kiểm mới: dòng nhãn trong 15 dòng đầu, ví dụ `# kiem: tang=vung; nhan=trang-tenant,huong-dan; co=1366,1440`. Nhãn là tên luồng hay màn theo `FEATURE-MAP.md` (chữ thường, gạch nối). Mỗi việc giữ 3–6 ca `smoke` (mở được, đổi màn, giữ người đăng nhập và tenant, 0 lỗi JS, 0 request ngoài). Script nhận cỡ màn ở tham số đầu, in `LỆCH ...` cho ca hỏng. Script cũ còn dùng thì thêm dòng nhãn; script gỡ lỗi (`dbg*.py`) không gắn nhãn.
 

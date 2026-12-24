@@ -25,7 +25,7 @@ Nguồn để tự trả lời, theo thứ tự nguồn chân lý của hồ sơ
 |---|---|---|
 | **1. Tự xử lý** | Câu chữ, mốc, tên cũ còn sót; trích nguồn thiếu đường dẫn (LINK-1); đếm lệch nhãn Industry Lens (PROD-5); mục ngoài phạm vi thiếu nhãn (PROD-6); thiếu marker bảng Assumption (DOC-3); AC thiếu thao tác hoặc gộp hai hành động mà cách tách là hiển nhiên; brief ghi hai chỗ khác nhau mà front matter đã phân xử | Soạn câu trả lời kèm nguồn, không thêm ý ngoài brief. Báo anh trong tóm tắt, không hỏi |
 | **2. Đề xuất, anh duyệt** | Mã cùng luật bị sót ở §16 (liệt kê hết từ effective truth, đề xuất "sửa theo brief"); tài liệu khác hành vi dev đã làm hoặc design đã duyệt (tra Jira Done, api-specs, design); tách hoặc gộp AC theo AC Form Contract khi có hơn một cách; persona ngoài danh sách; KPI thiếu số nền (sửa hay chấp nhận warn bằng văn bản) | Đưa vào lô hỏi anh, mỗi câu có **một phương án đề xuất** và nguồn. Anh trả "đồng ý" hoặc sửa |
-| **3. Anh quyết** | Ca biên và vòng đời chưa định nghĩa; điều kiện thời gian tính theo sự kiện nào; phạm vi áp theo cách tích hợp; chặn sprint này hay hoãn; đi tiếp hay hoãn khi đụng pack DRAFT khác | Đưa vào lô hỏi, nêu 2–3 phương án (a), (b), (c) và hệ quả, có thể ghi phương án em nghiêng về kèm lý do, nhưng không tự chọn |
+| **3. Anh quyết** | Ca biên và vòng đời chưa định nghĩa; điều kiện thời gian tính theo sự kiện nào; phạm vi áp theo cách tích hợp; chặn sprint này hay hoãn; đi tiếp hay hoãn khi đụng pack DRAFT khác | Đưa vào lô hỏi, nêu 2–3 phương án (a), (b), (c), hệ quả và phương án em đề xuất kèm lý do, nhưng không tự chọn |
 | **3b. Anh quyết hướng, người khác chốt** | Bằng chứng an ninh, nguyên tắc không lộ tài khoản, phụ thuộc hệ thống ngoài | Như mức 3, ghi rõ cần SA, Security hay Legal chốt; đề xuất chuyển vào sổ hoãn nếu chưa chốt được trong sprint |
 
 Không chắc câu thuộc mức nào thì xếp lên mức cao hơn. Không có nguồn thì không bao giờ xếp mức 1.
@@ -64,6 +64,7 @@ Ghi phiếu `NN-vision-den-anh.md`, loại `hoi-anh`, theo khung:
 - Ví dụ: <một khách giả định, một tình huống cụ thể>
 - Tiền đề: <điều câu hỏi dựa vào> (nguồn: <file#mục, hay lời anh lúc HH:MM>)
 - Phương án: (a) ... hệ quả ...; (b) ...; (c) ...
+- Em đề xuất: (<x>) vì <lý do>
 - Cần ai chốt thêm: <SA/Security/Legal nếu có>
 
 ## Em đề xuất, anh gật hoặc sửa (mức 2)
@@ -84,7 +85,7 @@ Dùng dữ liệu giả hoặc mô tả trong ví dụ, không đưa dữ liệu
 
 Không có câu nào mức 2, 3 thì không gửi lô hỏi, đi thẳng bước 4.
 
-Trước khi gửi lô (luật chung 6 và 17, kit 1.10): tối đa 4 câu cần anh một lần, mỗi câu một quyết định; câu nào cũng có dòng **Tiền đề** kèm nguồn, tiền đề không có nguồn thì nhờ Happy Hogan hay Friday tra trước, chưa hỏi anh. Đọc lại cả lô một lượt như người chưa biết gì về việc: câu nào phải nhớ mã mới hiểu thì viết lại.
+Trước khi gửi lô (luật chung 6 và 17, kit 1.10): tối đa 8 câu cần anh một lần (anh chốt 24/12/2026), mỗi câu một quyết định, câu nào cũng có phương án và đề xuất; câu nào cũng có dòng **Tiền đề** kèm nguồn, tiền đề không có nguồn thì nhờ Happy Hogan hay Friday tra trước, chưa hỏi anh. Đọc lại cả lô một lượt như người chưa biết gì về việc: câu nào phải nhớ mã mới hiểu thì viết lại.
 
 **Sau khi anh trả lời lô:** soát lại mọi bản nháp đã viết trước đó (brief, câu trả lời mức 1, phiếu chờ gửi) xem còn chỗ dựa trên tiền đề anh vừa bác không; sửa trước khi gửi bước sau.
 

@@ -23,7 +23,7 @@ Bot nhóm C (Karen, Friday, chính em) không mở theo PRD: chỉ theo phiếu 
 
 1. Hồ sơ cho phép: `quyen_jarvis.mo_phien` không phải `false` (câu quyền trong CLAUDE.md của em). Không có quyền thì báo anh một dòng lệnh cần chạy, như cũ.
 2. Bot không dở việc: không còn phiếu nào em gửi mà bot chưa trả, và khối Nối phiên của bot ĐẠT. Lệnh mở bên dưới tự kiểm khối này; chưa ĐẠT thì nhờ bot ghi Nối phiên (phiếu `hoi`, một câu), chờ bot trả rồi mới mở.
-3. Đã mở phiên mới cho cùng bot trong 30 phút qua thì không mở thêm; báo anh, có thể lặp vòng.
+3. Cùng bot, cùng việc trong 10 phút thì lệnh tự từ chối và in địa chỉ phiên vừa mở (kit 1.16): gửi tới đó. Đã mở cho cùng bot trong 30 phút qua thì không mở thêm; báo anh, có thể lặp vòng.
 
 ## 3. Lệnh
 

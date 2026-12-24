@@ -21,9 +21,17 @@ dòng `# kiem:` (thư viện dùng chung, script gỡ lỗi) không chạy. Scri
 và biến môi trường `KIEM_CO`; in dòng bắt đầu bằng `LỆCH` hay `LỖI` cho ca hỏng; mã thoát khác 0 cũng tính là hỏng.
 
     python3 <kit>/kit/kiem_chay.py <thư mục kiểm> --ho-so <hồ sơ> --nhan tao-tenant,huong-dan     # vòng dựng
-    python3 <kit>/kit/kiem_chay.py <thư mục kiểm> --ho-so <hồ sơ> --day-du                         # vòng cuối
+    python3 <kit>/kit/kiem_chay.py <thư mục kiểm> --ho-so <hồ sơ> --file <bản.html> --day-du       # vòng cuối
     python3 <kit>/kit/kiem_chay.py <thư mục kiểm> --ho-so <hồ sơ> --chi nt34.py --co 1366          # chạy lại một ca
     python3 <kit>/kit/kiem_chay.py <thư mục kiểm> --ho-so <hồ sơ> --liet-ke                        # xem ca và nhãn
+
+Kit 1.16 (retro 24/12/2026: chạy đủ bộ rồi mới biết ca hỏng cú pháp, hay ca vẫn mở bản HTML cũ):
+  - Trước khi chạy: soát cú pháp mọi ca sẽ chạy (.py) và script .js trong thư mục kiểm, cùng <script> trong file `--file`
+    (cần Node trên máy; không có Node thì bỏ phần JS và nói rõ).
+  - `--file <bản HTML đang kiểm>`: in đường dẫn, md5, đặt biến `KIEM_FILE` cho ca. Ca nào ghi cứng tên bản khác của cùng
+    nguyên mẫu thì dừng, chưa chạy. `--file-cu <bản trước>` đặt `KIEM_FILE_CU` cho ca nâng cấp dữ liệu.
+  - `--tu-cu "tên cũ,thuật ngữ cũ"`: quét chữ cũ còn sót trong `--file`, thấy thì dừng.
+  - `--day-du` bắt buộc có `--file` và bộ ca bắt buộc (nhãn `bat-buoc`, khuôn `ca_bat_buoc.py` của dume-tu-nghiem-thu).
 
 Lệnh chạy ngoài sandbox (Chromium lỗi Mach port trong sandbox macOS) bằng một rule cố định, nên chỉ nhận thư mục kiểm
 nằm trong folder dự án của hồ sơ (anh chốt 10/12/2026: trong folder dự án thì tự làm).
@@ -33,11 +41,14 @@ Mã thoát: 0 mọi ca đạt (hoặc chỉ liệt kê); 1 có ca lệch, lỗi 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -144,10 +155,66 @@ def trong_folder_du_an(hs: dict, p: Path) -> bool:
     return False
 
 
-def chay_mot(c: Ca, co: int, thu_ra: Path, het_gio: int) -> KetQua:
+RE_BAN = re.compile(r"([\w.-]*?)_v(\d+)([\w-]*)\.html")
+RE_SCRIPT = re.compile(r"<script(?P<tt>[^>]*)>(?P<ma>.*?)</script>", re.S | re.I)
+
+
+def goc_ten(ten: str) -> tuple[str, int] | None:
+    """(tên nguyên mẫu bỏ ngày, số bản) của `2026-12-05_dang-nhap_v3.html`."""
+    m = RE_BAN.search(ten)
+    return (re.sub(r"^\d{4}-\d{2}-\d{2}_", "", m.group(1)), int(m.group(2))) if m else None
+
+
+def soat_cu_phap(ca: list[Ca], thu_muc: Path, html: Path | None) -> tuple[list[str], str]:
+    """(lỗi cú pháp, ghi chú) trước khi mở trình duyệt lần nào."""
+    loi, ghi_chu = [], ""
+    for c in ca:
+        try:
+            compile(c.file.read_text(encoding="utf-8"), c.file.name, "exec")
+        except (SyntaxError, ValueError) as e:
+            loi.append(f"{c.file.name}: {e}")
+    js = [(f.name, f.read_text(encoding="utf-8", errors="replace"), f.suffix) for f in sorted(thu_muc.glob("*.js"))]
+    if html is not None:
+        for i, m in enumerate(RE_SCRIPT.finditer(html.read_text(encoding="utf-8", errors="replace")), 1):
+            tt = m.group("tt").lower()
+            kieu = re.search(r"type\s*=\s*[\"']?([\w/+-]+)", tt)
+            if m.group("ma").strip() and (not kieu or kieu.group(1) in ("module", "text/javascript", "application/javascript")):
+                js.append((f"{html.name} <script> thứ {i}", m.group("ma"),
+                           ".mjs" if kieu and kieu.group(1) == "module" else ".js"))
+    if js and not shutil.which("node"):
+        return loi, "máy không có Node nên chưa soát cú pháp JS"
+    with tempfile.TemporaryDirectory() as t:
+        for ten, ma, duoi in js:
+            f = Path(t) / f"x{duoi}"
+            f.write_text(ma, encoding="utf-8")
+            r = subprocess.run(["node", "--check", f.as_posix()], capture_output=True, text=True, encoding="utf-8",
+                               errors="replace")
+            if r.returncode != 0:
+                dong = [d for d in r.stderr.splitlines() if d.strip()]
+                so = re.search(r":(\d+)$", dong[0]) if dong else None
+                loi.append(f"{ten}: {next((d for d in dong if 'Error' in d), 'lỗi cú pháp')}"
+                           + (f" (dòng {so.group(1)})" if so else ""))
+    return loi, ghi_chu
+
+
+def tro_ban_khac(ca: list[Ca], html: Path) -> list[str]:
+    """Ca ghi cứng tên một bản khác của cùng nguyên mẫu (đang kiểm v31 mà ca mở v30)."""
+    dang = goc_ten(html.name)
+    ra = []
+    for c in ca:
+        chu = c.file.read_text(encoding="utf-8", errors="replace")
+        # dòng nhắc KIEM_FILE_CU cố ý mở bản trước (ca nâng cấp dữ liệu)
+        for m in RE_BAN.finditer("\n".join(d for d in chu.splitlines() if "KIEM_FILE_CU" not in d)):
+            g = goc_ten(m.group(0))
+            if dang and g and g[0] == dang[0] and g[1] != dang[1]:
+                ra.append(f"{c.file.name} trỏ {m.group(0)}")
+    return sorted(set(ra))
+
+
+def chay_mot(c: Ca, co: int, thu_ra: Path, het_gio: int, them: dict | None = None) -> KetQua:
     log = thu_ra / f"{c.file.stem}_{co}.txt"
     bat_dau = time.monotonic()
-    env = dict(os.environ, KIEM_CO=str(co), PYTHONIOENCODING="utf-8")
+    env = dict(os.environ, KIEM_CO=str(co), PYTHONIOENCODING="utf-8", **(them or {}))
     try:
         with open(log, "w", encoding="utf-8") as out:
             ma = subprocess.run([sys.executable, c.file.name, str(co)], cwd=c.file.parent, stdout=out,
@@ -185,6 +252,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--song-song", type=int, default=0, help="số script chạy cùng lúc (mặc định min(4, số nhân))")
     ap.add_argument("--het-gio", type=int, default=600, help="giây tối đa mỗi script (mặc định 600)")
     ap.add_argument("--liet-ke", action="store_true", help="chỉ in ca và nhãn, không chạy")
+    ap.add_argument("--file", type=Path, help="bản HTML đang kiểm (kit 1.16); bắt buộc với --day-du")
+    ap.add_argument("--file-cu", type=Path, help="bản HTML trước đó, cho ca nâng cấp dữ liệu")
+    ap.add_argument("--tu-cu", default="", help="tên, thuật ngữ cũ không được còn trong --file, phân tách bằng dấu phẩy")
     a = ap.parse_args(argv)
 
     try:
@@ -217,6 +287,40 @@ def main(argv: list[str] | None = None) -> int:
         print("LỖI không có ca nào khớp. Xem nhãn bằng --liet-ke; script cần dòng `# kiem: tang=...; nhan=...`")
         return 2
 
+    if a.day_du and a.file is None:
+        print("LỖI --day-du cần --file <bản HTML đang kiểm>, để chắc bộ kiểm chạy trên đúng bản sẽ trình")
+        return 2
+    them, file_dong = {}, ""
+    for co_ten, f in (("KIEM_FILE", a.file), ("KIEM_FILE_CU", a.file_cu)):
+        if f is None:
+            continue
+        f = f.expanduser().resolve()
+        if not f.is_file() or not trong_folder_du_an(hs, f):
+            print(f"LỖI {f} không có thật hay nằm ngoài folder dự án")
+            return 2
+        them[co_ten] = f.as_posix()
+        if co_ten == "KIEM_FILE":
+            file_dong = f"Đang kiểm: {f} · md5 {hashlib.md5(f.read_bytes()).hexdigest()[:10]}"
+            print(file_dong)
+    html = Path(them["KIEM_FILE"]) if "KIEM_FILE" in them else None
+    truoc, ghi_chu = soat_cu_phap(chon_ca, tm, html)
+    if html is not None:
+        truoc += [f"{x}, không phải bản đang kiểm: đọc biến KIEM_FILE thay cho tên ghi cứng" for x in tro_ban_khac(chon_ca, html)]
+        noi = html.read_text(encoding="utf-8", errors="replace")
+        for tu in (x.strip() for x in a.tu_cu.split(",")):
+            if tu and tu.lower() in noi.lower():
+                ds = [str(i) for i, d in enumerate(noi.splitlines(), 1) if tu.lower() in d.lower()]
+                truoc.append(f"còn chữ cũ \"{tu}\" ở dòng {', '.join(ds[:8])}" + (f" và {len(ds) - 8} dòng nữa" if len(ds) > 8 else ""))
+    if a.day_du and not any("bat-buoc" in c.nhan for c in chon_ca):
+        truoc.append("chưa có bộ ca bắt buộc (nhãn `bat-buoc`): chép ca_bat_buoc.py của skill dume-tu-nghiem-thu vào thư mục kiểm")
+    if ghi_chu:
+        print(f"LƯU Ý: {ghi_chu}")
+    if truoc:
+        print("CHƯA CHẠY, sửa trước:")
+        for x in truoc:
+            print(f"  - {x}")
+        return 2
+
     viec = [(c, co) for c in chon_ca for co in co_chay(c, a.co, a.day_du)]
     thu_ra = tm / "out"
     thu_ra.mkdir(exist_ok=True)
@@ -225,14 +329,14 @@ def main(argv: list[str] | None = None) -> int:
     # ca dài chạy trước để tổng thời gian ngắn nhất: ước theo cỡ file
     viec.sort(key=lambda x: -x[0].file.stat().st_size)
     with ThreadPoolExecutor(max_workers=max(1, n)) as ex:
-        kq = list(ex.map(lambda x: chay_mot(x[0], x[1], thu_ra, a.het_gio), viec))
+        kq = list(ex.map(lambda x: chay_mot(x[0], x[1], thu_ra, a.het_gio, them), viec))
     tong = time.monotonic() - bat_dau
 
     hong = [k for k in kq if not k.dat]
     che_do = "đầy đủ" if a.day_du else (f"chỉ {', '.join(sorted(chi))}" if chi else f"vùng {', '.join(sorted(nhan))} + smoke")
     dau = (f"{len(kq) - len(hong)}/{len(kq)} lượt đạt · {che_do} · {n} song song · {tong:.0f} giây · "
            f"{datetime.now():%d/%m/%Y %H:%M}")
-    tt = ["# Tóm tắt kiểm", "", dau, ""] + bang(kq)
+    tt = ["# Tóm tắt kiểm", "", dau, ""] + ([file_dong, ""] if file_dong else []) + bang(kq)
     if khong:
         tt += ["", f"Không nhãn (không chạy): {', '.join(f.name for f in khong)}"]
     (thu_ra / "tom-tat.md").write_text("\n".join(tt) + "\n", encoding="utf-8")

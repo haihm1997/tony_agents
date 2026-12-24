@@ -20,6 +20,8 @@ Sau khi anh chốt giải pháp (cổng 1). Mở thư mục việc trong thư m�
   - `đổi kỳ vọng`: lát này cố ý đổi bố cục, câu chữ hay luật ở đó; ghi rõ đổi gì nhìn thấy được (ví dụ "panel mở sẵn lần đầu nên dưới 1440 px thanh giỏ thu thành nút"). Dum-E sửa ca kiểm cũ trước khi dựng.
   - `giữ nguyên`: không được đổi, chỉ kiểm lại; lệch là lỗi.
   Cách tra: (1) màn có chung trường hay quy tắc với lát mới; (2) màn cùng dùng thành phần lát này sửa (cột Thành phần dùng chung); (3) màn mở từ, hay dẫn tới, màn trong Phạm vi. Nhãn viết thường gạch nối, đúng tên màn trong FEATURE-MAP (nhãn ca kiểm của Dum-E dùng cùng tên). Chỉ các dòng này được kiểm lại; không chạy lại cả dự án.
+- **Phạm vi góp ý** (kit 1.16): góp ý của anh chỉ áp màn anh nêu. Màn khác có cùng chỗ đó thì ghi vào phiếu trả "có áp luôn cho <màn> không", không đưa vào hợp đồng khi anh chưa trả lời.
+- **Bản gửi dev** không có nút, thanh giả lập trạng thái; điều khiển giả lập chỉ ở bản nội bộ.
 - Nút trên luồng mà lát này chưa làm: ghi vào Ngoài phạm vi, Dum-E hiện nhãn "Chưa làm ở lát này".
 - **AC là chuẩn:** khi đang có AC hay gói đặc tả đã chốt mà prototype lệch, sửa prototype theo AC.
 - Dữ liệu mẫu dùng chung: dùng đúng persona và ví dụ sẽ dùng ở mục 10–11 của brief, để brief và prototype khớp nhau.
@@ -38,6 +40,7 @@ Khi Dum-E trả phiếu `dung` trạng thái `xong`:
 
 1. **Dựa vào bộ kiểm của Dum-E, soát bằng mắt** (kit 1.12, anh chốt 16/12/2026: Vision chạy lại script riêng sau Dum-E là kiểm hai lần cùng một thứ):
    - Đối chiếu bảng "Bản đồ ảnh hưởng" của báo cáo dựng với hợp đồng: dòng nào cũng có kết luận và ca kiểm.
+   - Dòng `Đang kiểm:` trong `out/tom-tat.md` có md5 trùng file đang nghiệm thu, và có ca `ca_bat_buoc.py` (kit 1.16); thiếu thì Trả lại.
    - Đọc `out/tom-tat.md` của lượt `--day-du` trong báo cáo dựng: đủ ca của mọi dòng NT, mọi ca Đạt, giờ chạy sau lần sửa file HTML cuối. Thiếu ca, có ca Lệch hay lượt chạy cũ hơn file thì Trả lại, không tự chạy bù.
    - Mở file HTML (trình duyệt của phiên hoặc ảnh `chup_man.py`), đi bằng mắt luồng chính trong phạm vi và soát điều script không bắt được: vị trí và nhãn hành động chính, câu chữ, bố cục, cảm giác dùng thật. Đối chiếu ảnh trong báo cáo với hợp đồng.
    - Chỉ chạy lại ca của dòng NT em nghi (ảnh và kết luận không khớp, ca viết sai ý hợp đồng): `python3 <kit>/kit/kiem_chay.py <thư mục kiểm> --ho-so <hồ sơ> --chi <script>`. Không viết bộ kiểm riêng của Vision, không chạy lại cả bộ.
