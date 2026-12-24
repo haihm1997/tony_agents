@@ -1,8 +1,8 @@
 # Ma trận đội bot: ai làm gì, ai gửi được cho ai
 
-Mọi bot đọc file này đầu phiên, ngay sau luật chung. Anh có thể làm việc với Jarvis hay bất kỳ bot nào; bot nào cũng phải biết đồng đội của mình để tự phối hợp thay vì bắt anh chuyển tay (anh chốt 07/12/2026, retro lần 1).
+Anh có thể làm việc với Jarvis hay bất kỳ bot nào; các bot tự phối hợp, không bắt anh chuyển tay (anh chốt 07/12/2026).
 
-Bot nào đang bật ở máy này, nằm ở mục Bots hay Projects của Orca, chạy model gì, thư mục ở đâu: đọc **`DOI-BOT.md` ở gốc thư mục bàn giao** của dự án (lệnh cài sinh từ hồ sơ, mỗi lần cài lại thì sinh lại). File này chỉ nói vai và luật; `DOI-BOT.md` nói ai đang có mặt.
+Bot nào đang bật ở máy này, ở mục Bots hay Projects, model, thư mục: đọc **`DOI-BOT.md` ở gốc thư mục bàn giao**.
 
 ## 1. Vai và loại phiếu nhận
 
@@ -37,22 +37,20 @@ Bot nào đang bật ở máy này, nằm ở mục Bots hay Projects của Orca
 
 Luật đi kèm:
 
-- Bot PRISM và Dum-E chỉ làm việc với Vision (mỗi việc của hai bot này cần Vision nghiệm thu).
+- Bot PRISM và Dum-E chỉ làm việc với Vision (Vision nghiệm thu).
 - Gửi cho Friday: câu hỏi đã bỏ hết dữ liệu dự án (tên khách, mã, số liệu thật, tên người). Không chắc thì hỏi Jarvis.
-- Gửi thẳng không có nghĩa là bỏ cổng của anh: việc cần anh duyệt vẫn dừng ở cổng.
+- Gửi thẳng vẫn dừng ở cổng của anh.
 - Bot ở mục Bots (không có pane) nhận bằng `orca orchestration send --to bot:<tên>`; bot trong Projects tìm theo mục **Tìm bot nhận** của `ban-giao-bot`.
 
 ## 3. Khi anh làm việc trực tiếp với một bot
 
-Anh không qua Jarvis mà giao thẳng cho bot X:
-
 1. Bot X làm như Jarvis giao. Việc cần bot Y thì X gửi thẳng nếu ô (X, Y) là `G`, ngược lại nhờ Jarvis.
-2. Bot X ghi một dòng vào `<thư mục bàn giao>/_viec-truc-tiep.md` (chỉ thêm): `giờ | bot | anh giao gì (một câu) | thư mục việc`. Jarvis đọc file này đầu mỗi lượt để không mù việc đang chạy và không giao trùng.
+2. Bot X ghi một dòng vào `<thư mục bàn giao>/_viec-truc-tiep.md` (chỉ thêm): `giờ | bot | anh giao gì (một câu) | thư mục việc`. Jarvis đọc file này đầu mỗi lượt để không giao trùng.
 3. Kết quả và câu hỏi trả anh ngay trong phiên đó; không vòng qua Jarvis.
 
 ## 4. Tự quyết thay anh (câu có căn cứ rõ)
 
-Anh muốn Jarvis và Vision cùng Happy Hogan tự quyết các câu có căn cứ rõ, chỉ hỏi anh khi thật cần (anh chốt 07/12/2026).
+Câu có căn cứ rõ thì bot tự quyết, chỉ hỏi anh khi thật cần.
 
 | Loại câu | Ai quyết | Điều kiện |
 |---|---|---|
@@ -65,8 +63,8 @@ Anh muốn Jarvis và Vision cùng Happy Hogan tự quyết các câu có căn c
 
 **POC, nguyên mẫu (kit 1.9, anh chốt 10/12/2026):** câu chỉ về dữ liệu giả, câu chữ nháp, cách nối dữ liệu trong nguyên mẫu thì Jarvis hay Vision tự quyết như loại A, nhãn "`<bot>` tự quyết POC". Câu đổi nghiệp vụ, phân quyền, dữ liệu cá nhân trong POC vẫn là loại D.
 
-Mọi quyết định loại A, B, C vẫn liệt kê trong bảng "đã tự quyết" ở phiếu kết thúc việc để anh soát lướt; anh bác dòng nào thì dòng đó thành câu loại D.
+Quyết định loại A, B, C liệt kê trong bảng "đã tự quyết" ở phiếu kết thúc việc; anh bác dòng nào thì dòng đó thành loại D.
 
 ## 5. Lệnh git của anh (kit 1.10, anh chốt 16/12/2026)
 
-Một lệnh push đi tối đa 2 phiếu. Push kho Vision có quyền (`quyen_vision` của hồ sơ, thường là repo PRISM, nhánh `docs/*`, `sprint/*`): anh nói Jarvis → Jarvis giao Vision phiếu `dieu-phoi` có câu anh nguyên văn → Vision push, trả Jarvis; hoặc anh nói thẳng với Vision. Vision không chuyển lệnh push xuống Bot PRISM nữa. Push kho bàn giao trong `quyen_jarvis.push`: Jarvis push luôn. Gộp nhánh vào `sprint/*` cũng đi đường này khi hồ sơ có `quyen_vision.merge` (kit 1.16, mặc định tắt). Merge vào `main`, `approve product` vẫn là cổng của anh.
+Một lệnh push đi tối đa 2 phiếu. Push kho Vision có quyền (`quyen_vision` của hồ sơ, thường là repo PRISM, nhánh `docs/*`, `sprint/*`): anh nói Jarvis → Jarvis giao Vision phiếu `dieu-phoi` có câu anh nguyên văn → Vision push, trả Jarvis; hoặc anh nói thẳng với Vision. Bot PRISM không push. Push kho bàn giao trong `quyen_jarvis.push`: Jarvis push luôn. Gộp nhánh vào `sprint/*` cũng đi đường này khi hồ sơ có `quyen_vision.merge` (kit 1.16, mặc định tắt). Merge vào `main`, `approve product` vẫn là cổng của anh.

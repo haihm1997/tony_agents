@@ -13,6 +13,17 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 - **Mở chat mới:** những bot cần mở chat mới để nạp bản mới (mặc định: mọi bot có CLAUDE.md hay skill đổi).
 - **Anh làm tay:** việc lệnh không tự làm được, hoặc "không".
 
+## 1.16.1 — 24/12/2026
+
+Sửa ca `test_do_ngu_canh` đỏ trên máy Mac sau khi lên 1.16.
+
+- **Số đo không theo đường dẫn máy.** `do_ngu_canh.py` tính mỗi đường dẫn thư mục của máy (repo lõi, thư mục nhà, thư mục dự án) cố định 30 ký tự. Trước đó máy có đường dẫn dài ra số lớn hơn vài trăm ký tự nên cùng một bản kit xanh ở máy này, đỏ ở máy kia. Thêm test đo ở hai nơi có đường dẫn ngắn và dài.
+- **Lấy lại khoảng dư.** `ma-tran-doi-bot.md` bỏ chữ giải thích và chữ trùng, luật giữ nguyên. Vision và Jarvis còn dư hơn 500 ký tự so với ngân sách 15000 token; ngân sách không đổi.
+
+- **Hồ sơ:** không đổi.
+- **Mở chat mới:** không bắt buộc, luật không đổi.
+- **Anh làm tay:** không.
+
 ## 1.16 — 24/12/2026
 
 Retro kit 1.10 đến 1.15.1 trên hai máy: 12 vấn đề, anh chốt xử lý hết trong một bản và nâng số câu hỏi mỗi lượt từ 4 lên 8.
