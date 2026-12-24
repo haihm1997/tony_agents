@@ -41,6 +41,14 @@ Lệnh chuyển ảnh chụp, log kiểm và phiếu của các việc đã đó
 
 Thêm vào tin báo ở bước 4 đúng một vế: "dọn <n> file, <MB>" (lấy từ dòng đầu lệnh in), và "thùng rác đang <MB>" khi lệnh in dòng Thùng rác. Không có gì để dọn thì không thêm. Lệnh in dòng "Im ... ngày mà chưa có dấu đóng" thì gửi danh sách đó cho Jarvis bằng một phiếu (việc nào cần đóng), không hỏi anh. Dọn nhầm thì `--khoi-phuc <ngày>` trả lại.
 
+Rồi dọn file trạng thái của cả đội (kit 1.17, luật chung 11):
+
+```
+python3 <bộ kit>/kit/gon_trang_thai.py --ho-so <hồ sơ dự án> --that
+```
+
+Lệnh chuyển nguyên văn dòng của việc đã đóng sang `_cu/TRANG-THAI_<YYYY-MM>.md` của từng bot, giữ lại việc đóng trong 7 ngày gần nhất (Happy Hogan chuyển hết). Dòng "bỏ qua: file vừa được ghi" thì chạy lại một lần sau 5 phút.
+
 ## Nhịp
 
 Thứ Sáu, chạy sau `karen-bao-cao-tuan`. Dọn rác (bước 5) đi cùng nhịp này, không có automation riêng. Tạo automation Orca ở trạng thái tắt, bật khi chạy tay đã ổn (CAI-DAT.md mục Sổ tuần đội bot).

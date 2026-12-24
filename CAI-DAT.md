@@ -365,7 +365,7 @@ python3 kit/do_ngu_canh.py --ho-so <hồ sơ>               # bảng mọi bot
 python3 kit/do_ngu_canh.py --ho-so <hồ sơ> --chi-tiet    # thêm từng file, lớn trước
 ```
 
-Lệnh đếm CLAUDE.md Claude Code tự nạp (cả thư mục cha, ví dụ CLAUDE.md của Lab), file bot đọc đầu phiên và mô tả skill bot thấy, đổi ra token ước lượng. Bot vượt `ngan_sach_nap` (mặc định 15000 token) thì gửi kết quả cho Tony (bot) để đề xuất cắt. Số chính xác: gõ `/context` trong phiên của bot.
+Lệnh đếm CLAUDE.md Claude Code tự nạp (cả thư mục cha, ví dụ CLAUDE.md của Lab), file bot đọc đầu phiên và mô tả skill bot thấy, đổi ra token ước lượng. Bot vượt `ngan_sach_nap` (mặc định 40000 token) thì dọn lịch sử trước bằng `kit/gon_trang_thai.py`, chưa đủ thì gửi kết quả cho Tony (bot). Không rút luật hay vai cho vừa số; muốn bớt câu nào thì anh duyệt đúng câu đó. Số chính xác: gõ `/context` trong phiên của bot.
 
 ## Gỡ cài
 
