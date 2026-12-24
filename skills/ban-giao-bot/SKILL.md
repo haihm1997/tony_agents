@@ -48,7 +48,7 @@ tao_luc: 2026-12-05 14:20     # lấy bằng `orca_gui.py gio`, không gõ tay
 ---
 ```
 
-Phiếu nào cũng là file, kể cả phiếu điểm danh. Tin orchestration chỉ mang 2–3 câu và đường dẫn phiếu. Chỉ gửi khi người nhận phải làm gì hoặc phải biết để làm đúng, không gửi "đã nhận" suông.
+Phiếu nào cũng là file, kể cả phiếu điểm danh. Tin orchestration chỉ mang 2–3 câu và đường dẫn phiếu, không chép lại thân phiếu. Chỉ gửi phiếu khi người nhận phải làm gì hoặc phải biết để làm đúng; không gửi phiếu "status" hay "đã nhận" suông.
 
 Thân phiếu mở đầu bằng **Tóm tắt 3 dòng**, sau đó là phần chi tiết theo loại phiếu (skill của từng bot quy định phần chi tiết). Kết quả lệnh dài thì để file trong `kiem/` và dẫn đường dẫn, không dán cả khối vào phiếu.
 
@@ -89,7 +89,7 @@ Mỗi lần gửi, bot gửi thêm một dòng vào `NHAT-KY-BAN-GIAO.md` (mẫu
 
 Chỉ thêm dòng, không sửa dòng cũ. Nhật ký này ở lại máy, không lên Notion.
 
-**Mỗi nội dung ghi một nơi.** Nội dung nằm trong phiếu hoặc đầu ra (bảng chấm, báo cáo dựng); nhật ký chỉ một dòng trỏ tới phiếu; `TRANG-THAI.md` chỉ đổi khi việc đổi giai đoạn hoặc đổi người đang chờ.
+**Mỗi nội dung ghi một nơi** (retro 07/12/2026: một bước từng được ghi lại ở 4 nơi). Nội dung nằm trong phiếu hoặc đầu ra (bảng chấm, báo cáo dựng); nhật ký chỉ một dòng trỏ tới phiếu; `TRANG-THAI.md` chỉ đổi khi việc đổi giai đoạn hoặc đổi người đang chờ. Không chép tóm tắt sang nhật ký chung của Jarvis hay nhật ký đồng bộ khác.
 
 ## 5. Trạng thái vòng
 
@@ -109,7 +109,7 @@ Chưa nối kênh thì chỉ báo trong phiên Orca; Orca tự báo lên máy v�
 ## 7. Luật
 
 - Phiếu là nguồn chính thức của lượt bàn giao; tin nhắn chỉ là chuông báo.
-- **Phiếu trả về người giao việc gốc**. Phiếu giao ghi `tra_cho: <tên pane hay bot:<tên> --chat <id>>` của người giao việc gốc. Bot nhận trả bằng `orca orchestration send --type handoff --to <tra_cho>`; chỉ dùng `reply` khi người gửi tin chính là `tra_cho`. Lệnh gửi tự điền `--chat` từ phiếu gốc và ghi sổ giao nhận (kit 1.16); in `CHƯA GỬI` thì làm theo dòng đó. Jarvis mở phiên hay chuyển phiếu thay Vision thì ghi `tra_cho: Vision`.
+- **Phiếu trả về người giao việc gốc** (kit 1.9, retro 08–10/12: MVP đứng 20 phút ba lần vì Dum-E `reply` về Jarvis, Vision không được đánh thức). Phiếu giao ghi `tra_cho: <tên pane hay bot:<tên> --chat <id>>` của người giao việc gốc. Bot nhận trả bằng `orca orchestration send --type handoff --to <tra_cho>`; chỉ dùng `reply` khi người gửi tin chính là `tra_cho`. Lệnh gửi tự điền `--chat` từ phiếu gốc và ghi sổ giao nhận (kit 1.16); in `CHƯA GỬI` thì làm theo dòng đó. Jarvis mở phiên hay chuyển phiếu thay Vision thì ghi `tra_cho: Vision`.
 - Không xoá (trừ luật 25), không sửa phiếu đã gửi. Sai thì gửi phiếu mới, front matter `thay_cho: NN`.
 - **Nhận phiếu `bo_sung_cho`** (câu trả lời hay yêu cầu tới sau khi đã làm theo phiếu trước): trước khi sửa, chạy bước kiểm ảnh hưởng: liệt kê mọi chỗ đã làm chạm điểm mới (tìm chuỗi mọi chỗ nhắc cùng nội dung, không chỉ chỗ đã nêu), ghi danh sách vào phiếu trả, sửa đúng các chỗ đó. Không làm lại từ đầu; không bỏ qua chỗ ngoài danh sách đã nêu.
 - Nhận lô câu trả lời chưa đủ nhóm (`nhom_da_tra` < N): chỉ làm phần không bị nhóm còn thiếu chặn.

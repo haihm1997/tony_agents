@@ -47,7 +47,7 @@ Rồi dọn file trạng thái của cả đội (kit 1.17, luật chung 11):
 python3 <bộ kit>/kit/gon_trang_thai.py --ho-so <hồ sơ dự án> --that
 ```
 
-Lệnh chuyển nguyên văn dòng của việc đã đóng sang `_cu/TRANG-THAI_<YYYY-MM>.md` của từng bot. Dòng "bỏ qua: file vừa được ghi" thì chạy lại một lần sau 5 phút.
+Lệnh chuyển nguyên văn dòng của việc đã đóng sang `_cu/TRANG-THAI_<YYYY-MM>.md` của từng bot, giữ lại việc đóng trong 7 ngày gần nhất (Happy Hogan chuyển hết). Dòng "bỏ qua: file vừa được ghi" thì chạy lại một lần sau 5 phút.
 
 ## Nhịp
 

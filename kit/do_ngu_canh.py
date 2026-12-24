@@ -13,7 +13,9 @@ cùng kết luận trên mọi máy (kit 1.16.1).
     python3 kit/do_ngu_canh.py --ho-so <hồ sơ> --chi-tiet       # thêm từng file
     python3 kit/do_ngu_canh.py --ho-so <hồ sơ> --bot vision
 
-Ngân sách: `ngan_sach_nap` của hồ sơ (token, mặc định 15000) cho phần CLAUDE.md và file đọc đầu phiên.
+Ngân sách: `ngan_sach_nap` của hồ sơ (token, mặc định 40000) cho phần CLAUDE.md và file đọc đầu phiên. Vượt thì dọn lịch sử
+việc đã đóng trước; không rút chữ của luật và vai để cho vừa (kit 1.17, anh chốt 25/12/2026). Hồ sơ còn ghi 15000 là mặc định
+cũ của mẫu, tính như 40000.
 Mã thoát: 0 mọi bot trong ngân sách, 1 có bot vượt, 2 hồ sơ lỗi.
 """
 
@@ -42,7 +44,9 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 KY_TU_MOI_TOKEN = 2.2
-NGAN_SACH_MAC_DINH = 15000
+NGAN_SACH_MAC_DINH = 40000   # khoảng 7% ngưỡng phiên 600 nghìn của Opus
+NGAN_SACH_CU = 15000         # mặc định trước kit 1.17, mẫu hồ sơ ghi sẵn vào hồ sơ của từng máy
+NGAN_SACH_LOI = 20000        # trần phần luật và vai của kit, khi chưa có dữ liệu dự án; bộ test giữ
 KY_TU_MOI_GOC = 30
 RE_IMPORT = re.compile(r"(?:^|\s)@(~?[\w./\\:\-]+\.md)\b")
 RE_DUONG_DAN = re.compile(r"`([^`\n]+?\.(?:md|yaml|yml))`")
@@ -193,6 +197,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     chi = [x.strip() for x in a.bot.split(",")] if a.bot else None
     ngan_sach = int(cai_dat.lay(hs, "ngan_sach_nap", NGAN_SACH_MAC_DINH) or NGAN_SACH_MAC_DINH)
+    if ngan_sach == NGAN_SACH_CU:
+        ngan_sach = NGAN_SACH_MAC_DINH
     ds = [b for b in cai_dat.BOT if cai_dat.bot_bat(hs, b) and (not chi or b in chi)]
     if not ds:
         print("Không có bot nào để đo (kiểm bot_bat hoặc --bot).")
@@ -217,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
           "trong phiên (ban-giao-bot khoảng 4 nghìn token).")
     if vuot:
         print(f"{vuot} bot vượt ngân sách: chạy lại với --chi-tiet để xem file nào lớn. TRANG-THAI.md lớn thì chạy "
-              "kit/gon_trang_thai.py --ho-so <hồ sơ> --that; file khác thì gửi Tony (bot) đề xuất cắt.")
+              "kit/gon_trang_thai.py --ho-so <hồ sơ> --that; file khác thì gửi Tony (bot). Không rút luật hay vai để cho vừa; muốn bớt câu nào thì đưa anh duyệt đúng câu đó.")
     return 1 if vuot else 0
 
 

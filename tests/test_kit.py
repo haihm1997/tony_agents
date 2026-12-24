@@ -18,7 +18,7 @@ import tempfile
 import time
 import unittest
 from contextlib import redirect_stdout
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 GOC = Path(__file__).resolve().parent.parent
@@ -1495,7 +1495,7 @@ class TestKit14NgheCanh(unittest.TestCase):
 
     def test_ban_giao_bot_gon_va_loai_phieu_tach_ra(self):
         skill = (GOC / "skills/ban-giao-bot/SKILL.md").read_text(encoding="utf-8")
-        self.assertLess(len(skill), 10500)
+        self.assertLess(len(skill), 14000)
         self.assertIn("loai-phieu.md", skill)
         self.assertIn("## 8. Sổ sự kiện", skill)                               # luật chung 15 trỏ mục 8
         self.assertIn("Tìm bot nhận", skill)                                    # ma trận trỏ mục này
@@ -1527,7 +1527,7 @@ class TestKit14NgheCanh(unittest.TestCase):
         r = do_ngu_canh.do_bot(cai_dat.doc_ho_so(self.hs), "karen", self.home)
         self.assertEqual(r["so_skill"], 1 + len(cai_dat.skill_rieng("karen")))   # ban-giao-bot + skill của Karen
         # thư mục cha có CLAUDE.md thì cũng bị tính (Claude Code tự nạp)
-        (self.tam / "CLAUDE.md").write_text("x" * 50000, encoding="utf-8")
+        (self.tam / "CLAUDE.md").write_text("x" * 100000, encoding="utf-8")
         rc, ra = im_lang(do_ngu_canh.main, ["--ho-so", str(self.hs), "--home", str(self.home), "--bot", "karen"])
         self.assertEqual(rc, 1, ra)
         self.assertIn("VƯỢT", ra)
@@ -1558,7 +1558,7 @@ class TestKit14NgheCanh(unittest.TestCase):
         dai.mkdir(parents=True)
         so_ngan, so_dai = do_o(ngan), do_o(dai)
         self.assertEqual(so_ngan, so_dai)
-        tran = do_ngu_canh.NGAN_SACH_MAC_DINH * do_ngu_canh.KY_TU_MOI_TOKEN
+        tran = do_ngu_canh.NGAN_SACH_LOI * do_ngu_canh.KY_TU_MOI_TOKEN
         for bot, so in so_ngan.items():
             self.assertLessEqual(so, tran, bot)
 
@@ -1592,6 +1592,7 @@ class TestKit14NgheCanh(unittest.TestCase):
         self.cai()
         hs = cai_dat.doc_ho_so(self.hs)
         self._viec_mo_va_dong(hs)
+        hom_nay = datetime.now().date()
         f = cai_dat.thu_muc_bot(hs, "karen") / "TRANG-THAI.md"
         dai = "| Kết quả | " + "chữ dài " * 300 + "|"
         goc = "\n".join([
@@ -1604,7 +1605,8 @@ class TestKit14NgheCanh(unittest.TestCase):
             "| lô 1 | đã ghi (anh duyệt) |", "| lô 2 | chờ anh |", "",
             "## Đề xuất chờ anh duyệt", "", "| Ngày | File |", "|---|---|", "| 2026-12-01 | 2026-12-01-cu |", "",
             "## Lần rà", "", "| Trường | Giá trị |", "|---|---|", dai, "",
-            "## Việc đã xong", "", "| Việc | Kết quả |", "|---|---|", "| Việc K | tốt |", ""])
+            "## Việc đã xong", "", "| Việc | Kết quả |", "|---|---|", "| Việc K | tốt |",
+            f"| Việc L | đóng {hom_nay - timedelta(days=2)} |", f"| Việc M | đóng {hom_nay - timedelta(days=9)} |", ""])
         f.write_text(goc, encoding="utf-8")
 
         def chay(*x):
@@ -1620,14 +1622,18 @@ class TestKit14NgheCanh(unittest.TestCase):
         moi = f.read_text(encoding="utf-8")
         luu = next((f.parent / "_cu").glob("TRANG-THAI_*.md")).read_text(encoding="utf-8")
         for con in ("- Việc và bước: 2026-12-01-cu", "gói B", "| chung |", "2026-11-02-khong-ro", "| lô 2 |",
-                    "| 2026-12-01 | 2026-12-01-cu |"):
+                    "| 2026-12-01 | 2026-12-01-cu |", "| Việc L |", "`_cu/TRANG-THAI_"):
             self.assertIn(con, moi)
-        for di in ("gói A", "2026-11-01-khong-ro", "cu-prd-b/vong-1", "| lô 1 |", "| Việc K |", dai):
+        for di in ("gói A", "2026-11-01-khong-ro", "cu-prd-b/vong-1", "| lô 1 |", "| Việc K |", "| Việc M |", dai):
             self.assertIn(di, luu)
             self.assertNotIn(di, moi)
         self.assertEqual([d for d in goc.splitlines() if d not in (moi + luu).splitlines()], [])
         os.utime(f, (time.time() - 3600,) * 2)
         self.assertIn("không có gì để chuyển", chay("--that")[1])               # chạy lại không đổi gì
+        # Happy Hogan chuyển hết, kể cả việc vừa đóng; dòng trỏ tới _cu chỉ có một
+        het = gon_trang_thai.don(moi, [], hom_nay, chuyen_het=True)
+        self.assertIn("| Việc L |", het[1])
+        self.assertEqual(het[0].count(gon_trang_thai.DAU_TRO), 1)
         f.write_text("x" * (cai_dat.TRAN_TRANG_THAI + 1), encoding="utf-8")
         self.assertIn("gon_trang_thai.py", im_lang(cai_dat.main, ["kiem", "--ho-so", str(self.hs)])[1])
 

@@ -15,13 +15,15 @@ Mỗi mục có ba dòng cố định để lệnh `cap-nhat` in cho anh:
 
 ## 1.17 — 24/12/2026
 
-Bốn bot vượt ngân sách ngữ cảnh đầu phiên ở dự án thật (đo trên máy Mac 24/12).
+Bốn bot vượt ngân sách ngữ cảnh đầu phiên ở dự án thật. Anh chốt: độ chính xác của bot đứng trước số token nạp. Vì vậy bản này dọn lịch sử việc cũ, trả lại chữ luật đã rút và nâng ngân sách.
 
-- **Dọn file trạng thái.** Lệnh mới `kit/gon_trang_thai.py` chuyển nguyên văn dòng của việc đã đóng khỏi `TRANG-THAI.md` sang `_cu/TRANG-THAI_<YYYY-MM>.md`. Không đụng khối Nối phiên và các mục chờ anh; file bot vừa ghi trong 2 phút thì bỏ qua. Karen chạy mỗi thứ Sáu cùng dọn rác. `cai_dat.py kiem` cảnh báo khi file quá 12000 ký tự.
+- **Dọn file trạng thái.** Lệnh mới `kit/gon_trang_thai.py` chuyển nguyên văn dòng của việc đã đóng khỏi `TRANG-THAI.md` sang `_cu/TRANG-THAI_<YYYY-MM>.md`, để lại một dòng trỏ tới đó. Việc đóng trong 7 ngày gần nhất được giữ để bot còn mạch việc; riêng Happy Hogan chuyển hết để chấm độc lập. Không đụng khối Nối phiên và các mục chờ anh; file bot vừa ghi trong 2 phút thì bỏ qua. Karen chạy mỗi thứ Sáu cùng dọn rác. `cai_dat.py kiem` cảnh báo khi file quá 12000 ký tự.
+- **Trả lại chữ luật.** Khôi phục câu "không chép tóm tắt sang nhật ký chung của Jarvis" và các lý do, ví dụ đã rút ở 1.16 và 1.16.1 trong `luat-chung.md`, `ma-tran-doi-bot.md`, `ban-giao-bot`.
+- **Ngân sách mới.** Cảnh báo ở dự án thật: 40000 token (trước 15000). Phần luật và vai của kit: tối đa 20000 token, bộ test giữ. Vượt thì dọn lịch sử, không rút luật cho vừa số; muốn bớt câu nào thì anh duyệt đúng câu đó.
 - **Phép đo đúng hơn.** `do_ngu_canh.py` không đếm việc đã đóng (Jarvis từng bị báo 68 nghìn token vì mấy chục kế hoạch cũ bot không đọc), và đếm đủ luật chung, ma trận khi `CLAUDE.md` của dự án nạp vai Vision bằng `@import`.
 
-- **Hồ sơ:** không đổi.
-- **Mở chat mới:** Karen (skill sổ tuần đổi); bot khác mở phiên sau sẽ nạp file đã gọn.
+- **Hồ sơ:** không phải sửa. `ngan_sach_nap: 15000` là mặc định cũ, lệnh đo tính như 40000.
+- **Mở chat mới:** mọi bot, để nạp luật bản mới; làm khi bot xong việc đang dở.
 - **Anh làm tay:** chạy một lần `python3 kit/gon_trang_thai.py --ho-so <hồ sơ> --that` sau khi cập nhật.
 
 ## 1.16.1 — 24/12/2026
